@@ -145,11 +145,14 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   for (let i = 0; i < NP; i++) { pa[i] = r() * 6.283; pr[i] = r(); }
   const pgeo = new THREE.BufferGeometry(); pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
   const pts = new THREE.Points(pgeo, new THREE.PointsMaterial({ color: 0xbfeaff, size: 0.12, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; el.arena.group.add(pts);
+  // repo ground sigil (elements-ko fx.sigils, arcane): reveals and grows with the hole
+  const SG = el.fx.sigils.acquire({ style: 'arcane', radius: 1.2, intensity: 2.6, reveal: 0.3, color: new THREE.Color('#8fe6ff') });
   g_spin = (dt, R) => {
+    if (SG) { SG.pos.set(g.px, 0.015, g.pz); SG.radius = R * 1.4; SG.reveal = 0.3 + 0.7 * sstep(0.9, 3.2, R); SG.intensity = 2.2 + 0.8 * sstep(1.5, 3.5, R); SG.rotation += dt * 0.25; }
     L1.rotation.y += dt * 0.5; L2.rotation.y -= dt * 0.35; L3.rotation.y -= dt * 0.9; L4.rotation.y += dt * 0.2;
-    L2.material.opacity = 0.8 * sstep(1.2, 2.0, R); L2.visible = L2.material.opacity > 0.01;
-    L3.material.opacity = 0.8 * sstep(2.0, 3.0, R); L3.visible = L3.material.opacity > 0.01;
-    L4.material.opacity = 0.8 * sstep(3.0, 3.8, R); L4.visible = L4.material.opacity > 0.01;
+    L2.material.opacity = 0.8 * sstep(1.0, 1.3, R) * (1 - sstep(1.4, 2.0, R)); L2.visible = L2.material.opacity > 0.01;
+    L3.visible = false;
+    L4.visible = false;
     const cnt = Math.round(10 + sstep(0.9, 4.2, R) * 80); pgeo.setDrawRange(0, cnt);
     const spd = 0.5 + 0.12 * R;
     for (let i = 0; i < NP; i++) { pr[i] -= dt * spd * (0.4 + 0.6 * pa[i] % 1); pa[i] += dt * (1.5 + 2 * (1 - pr[i])); if (pr[i] <= 0.05) { pr[i] = 1; pa[i] = r() * 6.283; } const rr = R * (0.2 + 1.5 * pr[i]); ppos[i * 3] = g.px + Math.cos(pa[i]) * rr; ppos[i * 3 + 1] = 0.08 + pr[i] * 0.25; ppos[i * 3 + 2] = g.pz + Math.sin(pa[i]) * rr; }
