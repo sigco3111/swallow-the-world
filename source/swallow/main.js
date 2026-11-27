@@ -3,17 +3,18 @@ const $ = (id) => document.getElementById(id);
 let g = null, org = null, saved = false, maxCombo = 0;
 const KEY = 'swallow-runs-v1';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-const store = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-200))); } catch {} };
+let storeOk = true;
+const store = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-200))); const ok = localStorage.getItem(KEY) !== null; storeOk = storeOk && ok; return ok; } catch { storeOk = false; return false; } };
 const fmt = (v, d = 0) => Number(v).toFixed(d);
 function record(s) {
   const runs = load(), prev = runs.filter((r) => r.win), best = Math.max(0, ...runs.map((r) => r.score));
   const used = (g.timeLimit || 90) - s.time;
   const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10 };
-  runs.push(run); store(runs);
+  runs.push(run); const ok = store(runs);
   const bits = [];
   if (run.score > best) bits.push('최고 점수 갱신!');
   if (run.win && (!prev.length || run.used < Math.min(...prev.map((r) => r.used)))) bits.push('최단 시간 기록!');
-  $('rec').textContent = (runs.length) + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '');
+  $('rec').textContent = (runs.length) + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
 }
 function dash() {
   const r = load(), n = r.length, w = r.filter((x) => x.win);
@@ -23,6 +24,7 @@ function dash() {
   const last = r.slice(-14), mx = Math.max(1, ...last.map((x) => x.score));
   $('chart').innerHTML = last.length ? last.map((x) => '<i class="' + (x.win ? '' : 'l') + '" style="height:' + Math.max(4, x.score / mx * 100) + '%"></i>').join('') : '<span style="margin:auto;font-size:13px">아직 기록이 없습니다</span>';
   $('recent').innerHTML = last.length ? '최근 점수 (파랑 달성, 빨강 시간 종료)<br>' + last.slice().reverse().slice(0, 6).map((x, i) => (n - i) + '회차 ' + x.score + '점 · ' + fmt(x.diam, 1) + 'm · ' + (x.win ? '달성 ' + fmt(x.used, 1) + '초' : '시간 종료')).join('<br>') : '';
+  if (!storeOk) $('recent').innerHTML += '<br>이 브라우저에서는 기록이 저장되지 않습니다. 지난 기록은 남지 않습니다.';
   $('dash').style.display = 'flex';
 }
 const stats = (s) => {
