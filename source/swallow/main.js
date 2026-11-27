@@ -3,6 +3,9 @@ const $ = (id) => document.getElementById(id);
 let g = null, org = null, saved = false, maxCombo = 0;
 const KEY = 'swallow-runs-v1';
 const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }];
+const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'], [350, '거리 청소부', '#9dffb8'], [750, '도시 삼키미', '#ffe08a'], [1400, '폭풍의 눈', '#ffa5d8'], [2400, '세상 끝 회오리', '#d3b8ff']];
+const xpOf = (runs) => runs.reduce((a, x) => a + Math.floor(x.score / 10) + (x.win ? 50 : 0), 0);
+const lvOf = (xp) => { let i = 0; while (i + 1 < LV.length && xp >= LV[i + 1][0]) i++; return i; };
 let mode = 0;
 try { mode = Math.min(2, Math.max(0, +localStorage.getItem('swallow-mode') || 0)); } catch {}
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
@@ -10,14 +13,14 @@ let storeOk = true;
 const store = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-200))); const ok = localStorage.getItem(KEY) !== null; storeOk = storeOk && ok; return ok; } catch { storeOk = false; return false; } };
 const fmt = (v, d = 0) => Number(v).toFixed(d);
 function record(s) {
-  const runs = load(), prev = runs.filter((r) => (r.mode || 0) === mode && r.win), best = Math.max(0, ...runs.filter((r) => (r.mode || 0) === mode).map((r) => r.score));
+  const xp0 = xpOf(load()), runs = load(), prev = runs.filter((r) => (r.mode || 0) === mode && r.win), best = Math.max(0, ...runs.filter((r) => (r.mode || 0) === mode).map((r) => r.score));
   const used = (g.timeLimit || 90) - s.time, bc = g.byCat || {};
   const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10, mode, prop: bc.prop || 0, car: bc.car || 0, bld: bc.bld || 0 };
   runs.push(run); const ok = store(runs);
   const bits = [];
   if (run.score > best) bits.push('최고 점수 갱신!');
   if (run.win && (!prev.length || run.used < Math.min(...prev.map((r) => r.used)))) bits.push('최단 시간 기록!');
-  $('rec').textContent = MODES[mode].n + ' ' + (runs.length) + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
+  $('rec').textContent = MODES[mode].n + ' ' + (runs.length) + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(xpOf(runs)) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(xpOf(runs))][1] : ' · +' + (Math.floor(run.score / 10) + (run.win ? 50 : 0)) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
 }
 function dash() {
   const r = load(), n = r.length, w = r.filter((x) => x.win);
@@ -25,6 +28,9 @@ function dash() {
   const bm = (k) => { const x = r.filter((v) => (v.mode || 0) === k); return x.length ? Math.max(...x.map((v) => v.score)) : '-'; };
   const tot = (k) => r.reduce((a, x) => a + (x[k] || 0), 0);
   const cards = [['플레이', n + '회'], ['달성', n ? Math.round(w.length / n * 100) + '%' : '-'], ['최고 점수', n ? Math.max(...r.map((x) => x.score)) : '-'], ['평균 점수', n ? Math.round(sum('score') / n) : '-'], ['최대 지름', n ? fmt(Math.max(...r.map((x) => x.diam)), 1) + 'm' : '-'], ['최단 달성', w.length ? fmt(Math.min(...w.map((x) => x.used)), 1) + '초' : '-'], ['삼킨 물체', sum('eaten') + '개'], ['최고 연속', n ? 'x' + Math.max(...r.map((x) => x.combo)) : '-'], ['총 시간', Math.round(sum('used') / 60 * 10) / 10 + '분'], ['기본 최고', bm(0)], ['속전속결 최고', bm(1)], ['마라톤 최고', bm(2)], ['소품 삼킴', tot('prop') + '개'], ['차량 삼킴', tot('car') + '개'], ['건물 삼킴', tot('bld') + '개']];
+  const xp = xpOf(r), li = lvOf(xp), nx = LV[li + 1];
+  $('lvl').innerHTML = '<b>' + LV[li][1] + '</b> · 레벨 ' + (li + 1) + '<br><span>경험치 ' + xp + (nx ? ' / 다음 ' + nx[0] : ' · 최고 레벨') + '</span>';
+  $('lvl').style.borderColor = LV[li][2];
   $('cards').innerHTML = cards.map(([a, b]) => '<div class="cd"><b>' + b + '</b><span>' + a + '</span></div>').join('');
   const last = r.slice(-14), mx = Math.max(1, ...last.map((x) => x.score));
   $('chart').innerHTML = last.length ? last.map((x) => '<i class="' + (x.win ? '' : 'l') + '" style="height:' + Math.max(4, x.score / mx * 100) + '%"></i>').join('') : '<span style="margin:auto;font-size:13px">아직 기록이 없습니다</span>';
@@ -48,7 +54,7 @@ try {
 const showMode = () => document.querySelectorAll('.md').forEach((b) => b.classList.toggle('on', +b.dataset.m === mode));
 document.querySelectorAll('.md').forEach((b) => { b.onclick = () => { mode = +b.dataset.m; try { localStorage.setItem('swallow-mode', String(mode)); } catch {} showMode(); }; });
 showMode();
-const apply = () => g.setMode(MODES[mode].time, MODES[mode].goal);
+const apply = () => { g.setMode(MODES[mode].time, MODES[mode].goal); g.setTint(LV[lvOf(xpOf(load()))][2]); };
 $('go').onclick = () => { if (!g) return; apply(); $('start').style.display = 'none'; $('hud').hidden = false; saved = false; maxCombo = 0; g.restart(); };
 $('again').onclick = () => { apply(); $('end').style.display = 'none'; saved = false; maxCombo = 0; g.restart(); };
 $('dbtn').onclick = dash; $('dbtn2').onclick = dash; $('dclose').onclick = () => { $('dash').style.display = 'none'; };

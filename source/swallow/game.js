@@ -220,6 +220,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
   g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: 0.9, eaten: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  g.setTint = (hex) => { if (SG) SG.color.set(hex); };
   g.setMode = (time, goalDiam) => { g.cfgTime = time; g.timeLimit = time; g.goal = goalDiam / 2; };
   g.step = step;
   renderer.setAnimationLoop(loop);
