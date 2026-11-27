@@ -58,6 +58,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     const cp = new THREE.Vector3(g.px + Math.sin(g.yaw) * Math.cos(g.pitch) * g.dist, Math.sin(g.pitch) * g.dist, g.pz + Math.cos(g.yaw) * Math.cos(g.pitch) * g.dist);
     camera.position.copy(cp); camera.lookAt(g.px, 0, g.pz);
   };
+  // One clock for physics and timer: a visible frame counts its real elapsed time up to ACTIVE_CAP seconds; hidden/resumed frames and longer gaps (device suspend) count as paused.
+  const ACTIVE_CAP = 10;
   let last = performance.now(), acc = 0, ft = [], hidden = false;
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); hidden = true; } });
   const step = (dt, real = dt) => {
@@ -90,7 +92,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const loop = (now) => {
     const raw = now - last; last = now;
     ft.push(raw); if (ft.length > 90) ft.shift(); acc += raw;
-    { const tot = hidden ? 0 : Math.min(raw / 1000, 3), n = Math.max(1, Math.ceil(tot / dtCap)); hidden = false; for (let i = 0; i < n; i++) step(tot / n || 0, tot / n || 0); }
+    { const tot = hidden ? 0 : Math.min(raw / 1000, ACTIVE_CAP), n = Math.max(1, Math.ceil(tot / dtCap)); hidden = false; for (let i = 0; i < n; i++) step(tot / n || 0, tot / n || 0); }
     el.autoQuality(raw);
     el.render(Math.min(raw / 1000, dtCap));
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
