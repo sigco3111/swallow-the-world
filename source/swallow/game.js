@@ -132,6 +132,15 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       const sc = 0.38; m.scale.setScalar(sc); m.position.set(x, 0.5, z); el.arena.group.add(m);
       objs.push({ name: 'orb', cat: 'orb', m, s: sc, h: sc * 2, vh: sc, sc, fixed: false, st: 0, t: 0, x, z, tier: 0, y: 0.5 });
     } }
+  // spike bombs: dark red spiky balls with a red floor ring; swallowing one shrinks the hole by 12% (own PRNG, layout unchanged)
+  { const rb = rnd(4242); const bg = new THREE.IcosahedronGeometry(1, 0); const rg = new THREE.RingGeometry(1.5, 2.0, 32).rotateX(-Math.PI / 2);
+    for (let i = 0; i < 6; i++) {
+      let x, z, c, ok; do { x = (rb() - 0.5) * 2 * 14; z = (rb() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4.5) && objs.every((q) => q.cat !== 'orb' || Math.hypot(q.x - x, q.z - z) > 2.2); } while (!ok);
+      const m = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0x7a0f14, wireframe: false })); const spk = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0xff2a2a, wireframe: true })); spk.scale.setScalar(1.18); m.add(spk);
+      const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: 0.8, depthWrite: false })); ring.position.y = -0.42; m.add(ring);
+      const sc = 0.4; m.scale.setScalar(sc); m.position.set(x, 0.42, z); el.arena.group.add(m);
+      objs.push({ name: 'bomb', cat: 'bomb', m, s: sc, h: sc * 2, vh: sc, sc, fixed: false, st: 0, t: 0, x, z, tier: 0, y: 0.42 });
+    } }
   // ---- magic circle (prototype): base is the dark hole; detail layers fade in as the hole grows ----
   const mkTex = (RL, draw) => { const n = 1024, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.translate(n / 2, n / 2); const u = n / 2 / RL; draw(x, u); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const layer = (RL, tex, y, add = true) => { const m = new THREE.Mesh(new THREE.CircleGeometry(RL, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); m.position.y = y; hole.add(m); return m; };
@@ -192,7 +201,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   let last = performance.now(), acc = 0, ft = [], hidden = false;
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); hidden = true; } });
   const step = (dt, real = dt) => {
-    if (g.state === 'play') { g.time -= real; g.comboT -= real; if (g.R >= g.goal) { g.state = 'win'; g.auto = false; } else if (g.time <= 0) { g.time = 0; g.state = 'lose'; g.auto = false; } }
+    if (g.state === 'play') { g.time -= real; g.elapsed = (g.elapsed || 0) + real; g.comboT -= real; if (g.R >= g.goal) { g.state = 'win'; g.auto = false; } else if (g.time <= 0) { g.time = 0; g.state = 'lose'; g.auto = false; } }
     const frozen = g.state !== 'play';
     // input in screen space: up = away from the camera
     let sx = g.inX, sy = g.inY; const k = g.keys;
@@ -209,7 +218,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     g_spin && g_spin(dt, g.R); hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); g.orbFlash = Math.max(0, (g.orbFlash || 0) - dt); hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
     // objects
     for (const o of objs) {
-      if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * (g.growMul || 1) * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; if (o.cat === 'orb') { g.time += 5; g.orbs = (g.orbs || 0) + 1; g.orbFlash = 1.2; } else g.byCat[o.cat] = (g.byCat[o.cat] || 0) + 1; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.maxCombo = Math.max(g.maxCombo || 0, g.combo); g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo) * (g.scoreMul || 1)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
+      if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * (g.growMul || 1) * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; if (o.cat === 'orb') { g.time += 5; g.orbs = (g.orbs || 0) + 1; g.orbFlash = 1.2; g.flashText = '+5초 시간 구슬!'; } else if (o.cat === 'bomb') { g.R = Math.max(0.9, g.R * 0.88); g.bombs = (g.bombs || 0) + 1; g.combo = 0; g.comboT = 0; g.orbFlash = 1.4; g.flashText = '가시 폭탄! 구멍이 줄었어요'; el.setParam(wind, 'size', sizeFor(g.R)); } else g.byCat[o.cat] = (g.byCat[o.cat] || 0) + 1; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.maxCombo = Math.max(g.maxCombo || 0, g.combo); g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo) * (g.scoreMul || 1)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
       if (o.st === 2) continue;
       const dx = g.px - o.m.position.x, dz = g.pz - o.m.position.z, d = Math.hypot(dx, dz);
       if (o.fixed) { if (o.s <= g.R * 0.45 && d < g.R * 0.5) { o.st = 1; o.t = 0; } continue; }
@@ -225,9 +234,9 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     { const tot = hidden ? 0 : Math.min(raw / 1000, ACTIVE_CAP), n = Math.max(1, Math.ceil(tot / dtCap)); hidden = false; for (let i = 0; i < n; i++) step(tot / n || 0, tot / n || 0); }
     el.autoQuality(raw);
     el.render(Math.min(raw / 1000, dtCap));
-    if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, orbs: g.orbs || 0, bonus: (g.orbFlash || 0) > 0, total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
+    if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, elapsed: g.elapsed || 0, orbs: g.orbs || 0, bombs: g.bombs || 0, msg: (g.orbFlash || 0) > 0 ? g.flashText : '', total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
-  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, orbs: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
   g.setTint = (hex) => { if (SG) SG.color.set(hex); };
   g.setMod = (m) => { g.startR = m.startR || 0.9; g.growMul = m.grow || 1; g.speedMul = m.speed || 1; g.scoreMul = m.score || 1; };
   g.setMode = (time, goalDiam) => { g.cfgTime = time; g.timeLimit = time; g.goal = goalDiam / 2; };
