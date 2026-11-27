@@ -13,7 +13,7 @@ const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'
 const gain = (x) => Math.floor(x.score / 10) + (x.win ? 50 : 0);
 const lvOf = (xp) => { let i = 0; while (i + 1 < LV.length && xp >= LV[i + 1][0]) i++; return i; };
 let mode = 0, cfg = null;   // cfg: snapshot taken when a run starts (mode, day, rule version, time, goal, modifier); everything about that run reads it, so a midnight crossing cannot mix days
-try { mode = Math.min(3, Math.max(0, +localStorage.getItem('swallow-mode') || 0)); } catch {}
+try { mode = Math.min(MODES.length - 1, Math.max(0, +localStorage.getItem('swallow-mode') || 0)); } catch {}
 const KEYP = 'swallow-prof-v1';
 const blank = () => ({ v: 2, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0, 0], modeTime: [null, null, null, null, null], dayBest: { day: 0, rv: 0, score: 0, time: null } });
 const minT = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
@@ -42,8 +42,9 @@ function loadProf0() {
   return prof;
 }
 const fmt = (v, d = 0) => Number(v).toFixed(d);
+// every write re-reads storage first, so a second tab (or a cleared storage) is never overwritten by this tab's cached copy
 function record(s) {
-  const p = loadProf(), xp0 = p.xp, runs = load();
+  prof = null; const p = loadProf(), xp0 = p.xp, runs = load();
   const used = g.elapsed || 0, bc = g.byCat || {}, mode = cfg.mode, day = cfg.day;
   const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10, uv: 2, mode, day: mode === 3 ? day : 0, rv: mode === 3 ? cfg.rv : 0, mod: cfg.mod ? cfg.mod.n : '', orbs: g.orbs || 0, bombs: g.bombs || 0, gems: g.gems || 0, mags: g.mags || 0, prop: bc.prop || 0, car: bc.car || 0, bld: bc.bld || 0 };
   const bestS = mode === 3 ? (p.dayBest.day === day && p.dayBest.rv === cfg.rv ? p.dayBest.score : 0) : p.modeBest[mode];
@@ -55,7 +56,7 @@ function record(s) {
   $('rec').textContent = (mode === 3 ? '오늘의 도전' : MODES[mode].n) + ' ' + p.plays + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(p.xp) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(p.xp)][1] : ' · +' + gain(run) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
 }
 function dash() {
-  const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today() && p.dayBest.rv === RV;
+  prof = null; const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today() && p.dayBest.rv === RV;
   const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성' + (p.timePartial ? '*' : ''), p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간' + (p.timePartial ? '*' : ''), Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개'], ['시간 구슬', (p.orbs || 0) + '개'], ['폭탄 삼킴', (p.bombs || 0) + '개'], ['보석 삼킴', (p.gems || 0) + '개'], ['총 점수', p.score], ['판당 삼킨 물체', n ? Math.round(p.eaten / n) + '개' : '-'], ['세상 삼키기 최고', p.modeBest[4] || '-'], ['세상 삼키기 최단', p.modeTime[4] != null ? fmt(p.modeTime[4], 1) + '초' : '-'], ['최근 달성', r.filter((x) => x.win).length + '/' + r.length], ['자석 삼킴', (p.mags || 0) + '개'], ['달성 횟수', p.wins + '회'], ['시간 종료', (n - p.wins) + '회']];
   const xp = p.xp, li = lvOf(xp), nx = LV[li + 1];
   $('lvl').innerHTML = '<b>' + LV[li][1] + '</b> · 레벨 ' + (li + 1) + '<br><span>경험치 ' + xp + (nx ? ' / 다음 ' + nx[0] : ' · 최고 레벨') + '</span>';
