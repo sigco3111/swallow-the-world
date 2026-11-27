@@ -238,6 +238,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   };
   g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
   g.setTint = (hex) => { if (SG) SG.color.set(hex); };
+  // daily layout: orbs and bombs move with a seed (0 = the fixed default layout); props, cars and buildings stay fixed
+  g.relayout = (seed = 0) => { const ro = rnd(777 + seed * 131), rb = rnd(4242 + seed * 977); const orbs = objs.filter((q) => q.cat === 'orb'), bombs = objs.filter((q) => q.cat === 'bomb');
+    for (const o of orbs) { let x, z, c; do { x = (ro() - 0.5) * 2 * 14; z = (ro() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); } while ((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 3.2); o.x = x; o.z = z; o.m.position.set(x, o.y, z); }
+    for (const o of bombs) { let x, z, c, ok; do { x = (rb() - 0.5) * 2 * 14; z = (rb() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4.5) && orbs.every((q) => Math.hypot(q.x - x, q.z - z) > 2.2); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); } };
   g.setMod = (m) => { g.startR = m.startR || 0.9; g.growMul = m.grow || 1; g.speedMul = m.speed || 1; g.scoreMul = m.score || 1; };
   g.setMode = (time, goalDiam) => { g.cfgTime = time; g.timeLimit = time; g.goal = goalDiam / 2; };
   g.step = step;
