@@ -193,7 +193,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     if (frozen) { sx = 0; sy = 0; }
     const m = Math.hypot(sx, sy); if (m > 1) { sx /= m; sy /= m; }
     let tvx = 0, tvz = 0;
-    if (m > 0.02) { const fx = -Math.sin(g.yaw), fz = -Math.cos(g.yaw), rx = Math.cos(g.yaw), rz = -Math.sin(g.yaw); const sp = (5 + g.R * 1.6); const wx = rx * sx + fx * -sy, wz = rz * sx + fz * -sy; const wl = Math.hypot(wx, wz) || 1; tvx = wx / wl * sp * Math.min(1, m); tvz = wz / wl * sp * Math.min(1, m); }
+    if (m > 0.02) { const fx = -Math.sin(g.yaw), fz = -Math.cos(g.yaw), rx = Math.cos(g.yaw), rz = -Math.sin(g.yaw); const sp = (5 + g.R * 1.6) * (g.speedMul || 1); const wx = rx * sx + fx * -sy, wz = rz * sx + fz * -sy; const wl = Math.hypot(wx, wz) || 1; tvx = wx / wl * sp * Math.min(1, m); tvz = wz / wl * sp * Math.min(1, m); }
     const kv = Math.min(1, dt * 9); g.vx += (tvx - g.vx) * kv; g.vz += (tvz - g.vz) * kv; g.px += g.vx * dt; g.pz += g.vz * dt;
     g.px = Math.max(-LIM, Math.min(LIM, g.px)); g.pz = Math.max(-LIM, Math.min(LIM, g.pz));
     grid.position.set(Math.round(g.px / 2) * 2, 0.01, Math.round(g.pz / 2) * 2);
@@ -201,7 +201,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     g_spin && g_spin(dt, g.R); hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
     // objects
     for (const o of objs) {
-      if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; g.byCat[o.cat] = (g.byCat[o.cat] || 0) + 1; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.maxCombo = Math.max(g.maxCombo || 0, g.combo); g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
+      if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * (g.growMul || 1) * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; g.byCat[o.cat] = (g.byCat[o.cat] || 0) + 1; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.maxCombo = Math.max(g.maxCombo || 0, g.combo); g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo) * (g.scoreMul || 1)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
       if (o.st === 2) continue;
       const dx = g.px - o.m.position.x, dz = g.pz - o.m.position.z, d = Math.hypot(dx, dz);
       if (o.fixed) { if (o.s <= g.R * 0.45 && d < g.R * 0.5) { o.st = 1; o.t = 0; } continue; }
@@ -219,8 +219,9 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     el.render(Math.min(raw / 1000, dtCap));
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
-  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: 0.9, eaten: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
   g.setTint = (hex) => { if (SG) SG.color.set(hex); };
+  g.setMod = (m) => { g.startR = m.startR || 0.9; g.growMul = m.grow || 1; g.speedMul = m.speed || 1; g.scoreMul = m.score || 1; };
   g.setMode = (time, goalDiam) => { g.cfgTime = time; g.timeLimit = time; g.goal = goalDiam / 2; };
   g.step = step;
   renderer.setAnimationLoop(loop);

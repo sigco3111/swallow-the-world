@@ -5,6 +5,8 @@ const KEY = 'swallow-runs-v1';
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const dseed = (day) => { let a = day * 2654435761 >>> 0; a = (a ^ (a >>> 15)) * 2246822519 >>> 0; a = (a ^ (a >>> 13)) * 3266489917 >>> 0; return (a ^ (a >>> 16)) >>> 0; };
 const daily = () => { const s = dseed(today()); return { n: '오늘의 도전', time: [60, 75, 90, 105, 120][s % 5], goal: [6, 7, 8, 9, 10][(s >>> 4) % 5] }; };
+const DMODS = [{ n: '작게 시작', startR: 0.7, grow: 1.4 }, { n: '질주', speed: 1.3 }, { n: '점수 2배', score: 2 }, { n: '무거운 성장', grow: 0.8, score: 1.5 }];
+const dmod = () => DMODS[(dseed(today()) >>> 8) % DMODS.length];
 const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily()];
 const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'], [350, '거리 청소부', '#9dffb8'], [750, '도시 삼키미', '#ffe08a'], [1400, '폭풍의 눈', '#ffa5d8'], [2400, '세상 끝 회오리', '#d3b8ff']];
 const gain = (x) => Math.floor(x.score / 10) + (x.win ? 50 : 0);
@@ -64,7 +66,7 @@ function dash() {
 const stats = (s) => {
   $('t').textContent = s.time + '초'; $('s').textContent = s.score + '점';
   $('fill').style.width = Math.max(0, Math.min(100, (s.diam - 1.8) / (s.goal - 1.8) * 100)) + '%';
-  $('sub').textContent = s.diam + 'm / 목표 ' + s.goal + 'm';
+  $('sub').textContent = s.diam + 'm / 목표 ' + s.goal + 'm' + (mode === 3 ? ' · ' + dmod().n : '');
   $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
   if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').textContent = s.score + '점 · 구멍 ' + s.diam + 'm · ' + s.eaten + '개 · 남은 ' + s.time + '초'; $('end').style.display = 'flex'; }
@@ -76,9 +78,9 @@ try {
 } catch (e) { $('go').textContent = '실행할 수 없습니다'; document.querySelector('#start p').textContent = String(e.message || e); }
 const showMode = () => document.querySelectorAll('.md').forEach((b) => b.classList.toggle('on', +b.dataset.m === mode));
 document.querySelectorAll('.md').forEach((b) => { b.onclick = () => { mode = +b.dataset.m; try { localStorage.setItem('swallow-mode', String(mode)); } catch {} showMode(); }; });
-document.querySelector('.md[data-m="3"] span').textContent = MODES[3].time + '초 · 지름 ' + MODES[3].goal + 'm';
+document.querySelector('.md[data-m="3"] span').textContent = MODES[3].time + '초 · 지름 ' + MODES[3].goal + 'm · ' + dmod().n;
 showMode();
-const apply = () => { g.setMode(MODES[mode].time, MODES[mode].goal); g.setTint(LV[lvOf(loadProf().xp)][2]); };
+const apply = () => { g.setMod(mode === 3 ? dmod() : {}); g.setMode(MODES[mode].time, MODES[mode].goal); g.setTint(LV[lvOf(loadProf().xp)][2]); };
 $('go').onclick = () => { if (!g) return; apply(); $('start').style.display = 'none'; $('hud').hidden = false; saved = false; maxCombo = 0; g.restart(); };
 $('again').onclick = () => { apply(); $('end').style.display = 'none'; saved = false; maxCombo = 0; g.restart(); };
 $('dbtn').onclick = dash; $('dbtn2').onclick = dash; $('dclose').onclick = () => { $('dash').style.display = 'none'; };
