@@ -6,6 +6,7 @@ const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.
 const dseed = (day) => { let a = day * 2654435761 >>> 0; a = (a ^ (a >>> 15)) * 2246822519 >>> 0; a = (a ^ (a >>> 13)) * 3266489917 >>> 0; return (a ^ (a >>> 16)) >>> 0; };
 const daily = () => { const s = dseed(today()); return { n: '오늘의 도전', time: [60, 75, 90, 105, 120][s % 5], goal: [6, 7, 8, 9, 10][(s >>> 4) % 5] }; };
 const DMODS = [{ n: '작게 시작', startR: 0.7, grow: 1.4 }, { n: '질주', speed: 1.3 }, { n: '점수 2배', score: 2 }, { n: '무거운 성장', grow: 0.8, score: 1.5 }];
+const RV = 1;   // daily rule version: bump when the daily rules change so same-day records are not compared across rule sets
 const dmod = () => DMODS[(dseed(today()) >>> 8) % DMODS.length];
 const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily()];
 const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'], [350, '거리 청소부', '#9dffb8'], [750, '도시 삼키미', '#ffe08a'], [1400, '폭풍의 눈', '#ffa5d8'], [2400, '세상 끝 회오리', '#d3b8ff']];
@@ -14,7 +15,7 @@ const lvOf = (xp) => { let i = 0; while (i + 1 < LV.length && xp >= LV[i + 1][0]
 let mode = 0;
 try { mode = Math.min(3, Math.max(0, +localStorage.getItem('swallow-mode') || 0)); } catch {}
 const KEYP = 'swallow-prof-v1';
-const blank = () => ({ v: 1, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0], modeTime: [null, null, null, null], dayBest: { day: 0, score: 0, time: null } });
+const blank = () => ({ v: 1, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0], modeTime: [null, null, null, null], dayBest: { day: 0, rv: 0, score: 0, time: null } });
 const minT = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
 function addRun(p, x) {
   p.plays++; if (x.win) p.wins++; p.xp += gain(x); p.score += x.score; p.eaten += x.eaten; p.prop += x.prop || 0; p.car += x.car || 0; p.bld += x.bld || 0; p.used += x.used;
@@ -22,7 +23,7 @@ function addRun(p, x) {
   const md = x.mode || 0, t = x.win ? x.used : null;
   if (x.win) p.bestTime = minT(p.bestTime, x.used);
   p.modeBest[md] = Math.max(p.modeBest[md], x.score); if (x.win) p.modeTime[md] = minT(p.modeTime[md], x.used);
-  if (md === 3) { if (p.dayBest.day !== x.day) p.dayBest = { day: x.day, score: 0, time: null }; p.dayBest.score = Math.max(p.dayBest.score, x.score); p.dayBest.time = minT(p.dayBest.time, t); }
+  if (md === 3) { if (p.dayBest.day !== x.day || p.dayBest.rv !== (x.rv || 1)) p.dayBest = { day: x.day, rv: x.rv || 1, score: 0, time: null }; p.dayBest.score = Math.max(p.dayBest.score, x.score); p.dayBest.time = minT(p.dayBest.time, t); }
   return p;
 }
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
@@ -41,9 +42,9 @@ const fmt = (v, d = 0) => Number(v).toFixed(d);
 function record(s) {
   const p = loadProf(), xp0 = p.xp, runs = load();
   const used = (g.timeLimit || 90) - s.time, bc = g.byCat || {};
-  const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10, mode, day: mode === 3 ? today() : 0, prop: bc.prop || 0, car: bc.car || 0, bld: bc.bld || 0 };
-  const bestS = mode === 3 ? (p.dayBest.day === today() ? p.dayBest.score : 0) : p.modeBest[mode];
-  const bestT = mode === 3 ? (p.dayBest.day === today() ? p.dayBest.time : null) : p.modeTime[mode];
+  const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10, mode, day: mode === 3 ? today() : 0, rv: mode === 3 ? RV : 0, prop: bc.prop || 0, car: bc.car || 0, bld: bc.bld || 0 };
+  const bestS = mode === 3 ? (p.dayBest.day === today() && p.dayBest.rv === RV ? p.dayBest.score : 0) : p.modeBest[mode];
+  const bestT = mode === 3 ? (p.dayBest.day === today() && p.dayBest.rv === RV ? p.dayBest.time : null) : p.modeTime[mode];
   addRun(p, run); runs.push(run); const ok = store(runs) & setKey(KEYP, p);
   const bits = [];
   if (run.score > bestS) bits.push('최고 점수 갱신!');
@@ -51,7 +52,7 @@ function record(s) {
   $('rec').textContent = MODES[mode].n + ' ' + p.plays + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(p.xp) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(p.xp)][1] : ' · +' + gain(run) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
 }
 function dash() {
-  const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today();
+  const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today() && p.dayBest.rv === RV;
   const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성', p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간', Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개']];
   const xp = p.xp, li = lvOf(xp), nx = LV[li + 1];
   $('lvl').innerHTML = '<b>' + LV[li][1] + '</b> · 레벨 ' + (li + 1) + '<br><span>경험치 ' + xp + (nx ? ' / 다음 ' + nx[0] : ' · 최고 레벨') + '</span>';
