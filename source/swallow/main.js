@@ -8,14 +8,14 @@ const daily = (day = today()) => { const s = dseed(day); return { n: '오늘의 
 const DMODS = [{ n: '작게 시작', startR: 0.7, grow: 1.4 }, { n: '질주', speed: 1.3 }, { n: '점수 2배', score: 2 }, { n: '무거운 성장', grow: 0.8, score: 1.5 }, { n: '느긋한 걸음', speed: 0.85, grow: 1.3 }, { n: '폭풍 질주', speed: 1.2, startR: 0.8, score: 1.5 }];
 const RV = 8;   // daily rule version: bump when the daily rules change so same-day records are not compared across rule sets
 const dmod = (day = today()) => DMODS[(dseed(day) >>> 8) % DMODS.length];
-const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily()];
+const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily(), { n: '세상 삼키기', time: 240, goal: 18 }];
 const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'], [350, '거리 청소부', '#9dffb8'], [750, '도시 삼키미', '#ffe08a'], [1400, '폭풍의 눈', '#ffa5d8'], [2400, '세상 끝 회오리', '#d3b8ff']];
 const gain = (x) => Math.floor(x.score / 10) + (x.win ? 50 : 0);
 const lvOf = (xp) => { let i = 0; while (i + 1 < LV.length && xp >= LV[i + 1][0]) i++; return i; };
 let mode = 0, cfg = null;   // cfg: snapshot taken when a run starts (mode, day, rule version, time, goal, modifier); everything about that run reads it, so a midnight crossing cannot mix days
 try { mode = Math.min(3, Math.max(0, +localStorage.getItem('swallow-mode') || 0)); } catch {}
 const KEYP = 'swallow-prof-v1';
-const blank = () => ({ v: 2, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0], modeTime: [null, null, null, null], dayBest: { day: 0, rv: 0, score: 0, time: null } });
+const blank = () => ({ v: 2, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0, 0], modeTime: [null, null, null, null, null], dayBest: { day: 0, rv: 0, score: 0, time: null } });
 const minT = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
 function addRun(p, x) {
   const okT = x.uv === 2 || !(x.orbs > 0);   // runs with time orbs saved before the fix have a wrong used time
@@ -23,7 +23,7 @@ function addRun(p, x) {
   p.bestScore = Math.max(p.bestScore, x.score); p.bestDiam = Math.max(p.bestDiam, x.diam); p.bestCombo = Math.max(p.bestCombo, x.combo);
   const md = x.mode || 0, t = x.win && okT ? x.used : null;
   if (x.win && okT) p.bestTime = minT(p.bestTime, x.used);
-  p.modeBest[md] = Math.max(p.modeBest[md], x.score); if (x.win && okT) p.modeTime[md] = minT(p.modeTime[md], x.used);
+  p.modeBest[md] = Math.max(p.modeBest[md] || 0, x.score); if (x.win && okT) p.modeTime[md] = minT(p.modeTime[md], x.used);
   if (md === 3) { if (p.dayBest.day !== x.day || p.dayBest.rv !== (x.rv || 1)) p.dayBest = { day: x.day, rv: x.rv || 1, score: 0, time: null }; p.dayBest.score = Math.max(p.dayBest.score, x.score); p.dayBest.time = minT(p.dayBest.time, t); }
   return p;
 }
@@ -33,7 +33,8 @@ const setKey = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); con
 const store = (a) => setKey(KEY, a.slice(-200));
 // lifetime profile: totals, bests and experience live here, separate from the recent-run list (which keeps the last 200 for the chart)
 let prof = null;
-function loadProf() {
+function loadProf() { const p = loadProf0(); while (p.modeBest.length < 5) p.modeBest.push(0); while (p.modeTime.length < 5) p.modeTime.push(null); return p; }
+function loadProf0() {
   if (prof) return prof;
   try { const raw = localStorage.getItem(KEYP); if (raw) { prof = JSON.parse(raw); if (prof && prof.v === 2) return prof; if (prof && prof.v === 1) { const rr = load(); if (prof.plays <= rr.length) { prof = rr.reduce(addRun, blank()); } else {   // more plays than stored runs: the old time totals cannot be checked, so drop them and rebuild the time stats from the stored runs that have a valid time
       const t = rr.reduce(addRun, blank()); prof.v = 2; prof.timePartial = true; prof.used = t.used; prof.bestTime = t.bestTime; prof.modeTime = t.modeTime; prof.dayBest.time = t.dayBest.day === prof.dayBest.day && t.dayBest.rv === prof.dayBest.rv ? t.dayBest.time : null; } setKey(KEYP, prof); return prof; } } } catch {}
@@ -55,7 +56,7 @@ function record(s) {
 }
 function dash() {
   const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today() && p.dayBest.rv === RV;
-  const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성' + (p.timePartial ? '*' : ''), p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간' + (p.timePartial ? '*' : ''), Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개'], ['시간 구슬', (p.orbs || 0) + '개'], ['폭탄 삼킴', (p.bombs || 0) + '개'], ['보석 삼킴', (p.gems || 0) + '개'], ['총 점수', p.score], ['판당 삼킨 물체', n ? Math.round(p.eaten / n) + '개' : '-'], ['자석 삼킴', (p.mags || 0) + '개'], ['달성 횟수', p.wins + '회'], ['시간 종료', (n - p.wins) + '회']];
+  const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성' + (p.timePartial ? '*' : ''), p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간' + (p.timePartial ? '*' : ''), Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개'], ['시간 구슬', (p.orbs || 0) + '개'], ['폭탄 삼킴', (p.bombs || 0) + '개'], ['보석 삼킴', (p.gems || 0) + '개'], ['총 점수', p.score], ['판당 삼킨 물체', n ? Math.round(p.eaten / n) + '개' : '-'], ['세상 삼키기 최고', p.modeBest[4] || '-'], ['세상 삼키기 최단', p.modeTime[4] != null ? fmt(p.modeTime[4], 1) + '초' : '-'], ['최근 달성', r.filter((x) => x.win).length + '/' + r.length], ['자석 삼킴', (p.mags || 0) + '개'], ['달성 횟수', p.wins + '회'], ['시간 종료', (n - p.wins) + '회']];
   const xp = p.xp, li = lvOf(xp), nx = LV[li + 1];
   $('lvl').innerHTML = '<b>' + LV[li][1] + '</b> · 레벨 ' + (li + 1) + '<br><span>경험치 ' + xp + (nx ? ' / 다음 ' + nx[0] : ' · 최고 레벨') + '</span>';
   $('lvl').style.borderColor = LV[li][2];
