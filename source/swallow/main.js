@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 let g = null, org = null;
 const stats = (s) => {
   $('t').textContent = s.time + '초'; $('s').textContent = s.score + '점';
-  $('fill').style.width = Math.min(100, s.diam / s.goal * 100) + '%';
+  $('fill').style.width = Math.max(0, Math.min(100, (s.diam - 1.8) / (s.goal - 1.8) * 100)) + '%';
   $('sub').textContent = s.diam + 'm / 목표 ' + s.goal + 'm';
   $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   if (s.state !== 'play') { $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').textContent = s.score + '점 · 구멍 ' + s.diam + 'm · ' + s.eaten + '개 · 남은 ' + s.time + '초'; $('end').style.display = 'flex'; }
