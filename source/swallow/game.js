@@ -108,6 +108,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     // content clusters appended last so the earlier layout stays the same: a parking lot (6 cars) and a work yard (dumpsters and water towers) inside the park corners
     for (let cx = 0; cx < 2; cx++) for (let cz = 0; cz < 3; cz++) add(pick(CARS), 5.8 + cx * 2.8, -5.8 - cz * 1.9, cx ? Math.PI / 2 : -Math.PI / 2, 1, 0.95, 1.1);
     for (let i = 0; i < 6; i++) add(i % 2 ? 'watertower' : 'dumpster', -9.0 + (i % 3) * 1.9 + (i < 3 ? 0 : 0.9), 5.6 + Math.floor(i / 3) * 2.8, r() * 6.28, 1, 1.0, 1.2);
+    // late-growth landmarks: four large buildings inside the park, only edible once the hole is big (appended last so earlier layout stays the same)
+    [[-7.5, -7.5, 0.7], [7.5, 7.5, 0.7], [0, -8.6, 0.7], [0, 8.6, 0.7]].forEach(([x, z, rr], q) => add(['building_H', 'building_G', 'building_F', 'building_E'][q], x, z, rr * q, 2, 1.15, 1.3));
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
