@@ -1,0 +1,31 @@
+# 삼켜라, 세상 끝까지
+
+낮은 회오리를 움직여 물체를 삼키고 커지는 쿼터뷰 게임입니다. 90초 안에 구멍 지름 8m를 만들면 성공합니다. 브라우저에서 바로 실행되며 WebGL2가 필요합니다.
+
+- 조작: 화면을 끌어 이동(모바일), 방향키 또는 WASD(PC)
+- 규칙: 구멍보다 충분히 작은 물체만 빨려들고, 큰 물체는 밀려납니다. 연속으로 먹으면 점수 배수가 올라갑니다.
+- 상태: 1단계 개발 빌드입니다. 실기기 성능과 난이도는 아직 충분히 검증하지 않았습니다.
+
+## 폴더
+
+- 저장소 루트의 `index.html`, `assets/`, `NOTICES.html`: 빌드 결과입니다. GitHub Pages가 이 루트를 그대로 서비스합니다.
+- `source/`: 수정 가능한 소스입니다. 게임 코드는 `source/swallow/`(`game.js`, `main.js`, `index.html`), 회오리 효과 라이브러리는 [elements-ko](https://github.com/sigco3111/elements-ko)(MIT, 안에 Ultra Elements)를 가져온 것입니다.
+
+## 빌드
+
+```
+cd source
+npm ci
+npm run build:swallow          # source/dist-swallow 에 결과 생성
+python3 swallow/make_notices.py  # dist-swallow/NOTICES.html 생성
+```
+
+결과(`dist-swallow`의 내용)와 `.nojekyll`을 저장소 루트에 복사해 올립니다. 개발 중 확인은 `npm run dev:swallow`.
+
+한글 글꼴은 Noto Sans KR 굵기 700에서 이 화면에 쓰는 글자만 뽑아 넣었습니다(`source/swallow/fonts/`). 화면 문구를 바꾸면 글자 목록(`glyphs.txt`)에 맞춰 글꼴을 다시 뽑아야 새 글자가 보입니다.
+
+## 서드파티 고지와 수정 사항
+
+- elements-ko, Ultra Elements, three.js, Noto Sans KR의 라이선스 전문은 게임 화면 우하단 "오픈소스 고지"(`NOTICES.html`)와 `source/LICENSE`, `source/lib/ultra-elements/`, `source/swallow/fonts/OFL-noto-sans-kr.txt`에 있습니다.
+- 라이브러리 수정(2곳): (1) `source/lib/ultra-elements/src/spells/wind.js` 의 `placeCyclone` 에 `follow` 훅을 추가해 회오리 바닥이 구멍을 따라가게 했습니다. (2) `source/lib/ultra-elements/src/vfx/FxTarget.js` 합성 셰이더의 void-collapse 음영 블록을 꺼 두었습니다(소프트웨어 GL 렌더에서 화면 전체가 보라색이 되는 문제). 둘 다 `Patch(demo)` 주석으로 표시되어 있습니다. 이 블록이 실제 GPU에서도 문제인지는 확인하지 못했습니다.
+- 게임 코드 자체의 라이선스는 아직 정하지 않았습니다.

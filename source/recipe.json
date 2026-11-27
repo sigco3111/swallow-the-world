@@ -1,0 +1,672 @@
+{
+	"mode": "browser",
+	"block": {
+		"controls": [
+			{
+				"id": "spell",
+				"label": "주문",
+				"hint": "클릭으로 시전할 주문: 땅이나 표적 아무 곳이나 클릭하세요.",
+				"type": "choice",
+				"options": [
+					{
+						"value": "thunderstrike",
+						"label": "뇌격",
+						"group": "번개",
+						"image": "thumbs/spells/thunderstrike.webp"
+					},
+					{
+						"value": "chain-arc",
+						"label": "연쇄 아크",
+						"group": "번개",
+						"image": "thumbs/spells/chain-arc.webp"
+					},
+					{
+						"value": "ball-lightning",
+						"label": "구형 번개",
+						"group": "번개",
+						"image": "thumbs/spells/ball-lightning.webp"
+					},
+					{
+						"value": "thunderstorm",
+						"label": "뇌우",
+						"group": "번개",
+						"image": "thumbs/spells/thunderstorm.webp"
+					},
+					{
+						"value": "fireball",
+						"label": "화염구",
+						"group": "불",
+						"image": "thumbs/spells/fireball.webp"
+					},
+					{
+						"value": "inferno",
+						"label": "지옥불",
+						"group": "불",
+						"image": "thumbs/spells/inferno.webp"
+					},
+					{
+						"value": "phoenix",
+						"label": "불사조",
+						"group": "불",
+						"image": "thumbs/spells/phoenix.webp"
+					},
+					{
+						"value": "ember-swarm",
+						"label": "불씨 떼",
+						"group": "불",
+						"image": "thumbs/spells/ember-swarm.webp"
+					},
+					{
+						"value": "tidal-lance",
+						"label": "해일의 창",
+						"group": "물",
+						"image": "thumbs/spells/tidal-lance.webp"
+					},
+					{
+						"value": "geyser",
+						"label": "간헐천",
+						"group": "물",
+						"image": "thumbs/spells/geyser.webp"
+					},
+					{
+						"value": "tsunami",
+						"label": "쓰나미",
+						"group": "물",
+						"image": "thumbs/spells/tsunami.webp"
+					},
+					{
+						"value": "glacial-spike",
+						"label": "빙하의 가시",
+						"group": "얼음",
+						"image": "thumbs/spells/glacial-spike.webp"
+					},
+					{
+						"value": "ice-wall",
+						"label": "얼음 벽",
+						"group": "얼음",
+						"image": "thumbs/spells/ice-wall.webp"
+					},
+					{
+						"value": "absolute-zero",
+						"label": "절대 영도",
+						"group": "얼음",
+						"image": "thumbs/spells/absolute-zero.webp"
+					},
+					{
+						"value": "blizzard",
+						"label": "눈보라",
+						"group": "얼음",
+						"image": "thumbs/spells/blizzard.webp"
+					},
+					{
+						"value": "upheaval",
+						"label": "지반 융기",
+						"group": "대지",
+						"image": "thumbs/spells/upheaval.webp"
+					},
+					{
+						"value": "meteor",
+						"label": "운석",
+						"group": "대지",
+						"image": "thumbs/spells/meteor.webp"
+					},
+					{
+						"value": "fissure",
+						"label": "지각 균열",
+						"group": "대지",
+						"image": "thumbs/spells/fissure.webp"
+					},
+					{
+						"value": "lava-geyser",
+						"label": "용암 분출",
+						"group": "대지",
+						"image": "thumbs/spells/lava-geyser.webp"
+					},
+					{
+						"value": "cyclone",
+						"label": "회오리",
+						"group": "바람",
+						"image": "thumbs/spells/cyclone.webp"
+					},
+					{
+						"value": "wind-slash",
+						"label": "바람 베기",
+						"group": "바람",
+						"image": "thumbs/spells/wind-slash.webp"
+					},
+					{
+						"value": "dust-devils",
+						"label": "먼지 회오리",
+						"group": "바람",
+						"image": "thumbs/spells/dust-devils.webp"
+					},
+					{
+						"value": "singularity",
+						"label": "특이점",
+						"group": "공허",
+						"image": "thumbs/spells/singularity.webp"
+					},
+					{
+						"value": "rift",
+						"label": "차원 균열",
+						"group": "공허",
+						"image": "thumbs/spells/rift.webp"
+					},
+					{
+						"value": "portal",
+						"label": "포털",
+						"group": "공허",
+						"image": "thumbs/spells/portal.webp"
+					},
+					{
+						"value": "judgment",
+						"label": "심판",
+						"group": "빛",
+						"image": "thumbs/spells/judgment.webp"
+					},
+					{
+						"value": "radiant-lance",
+						"label": "광휘의 창",
+						"group": "빛",
+						"image": "thumbs/spells/radiant-lance.webp"
+					},
+					{
+						"value": "solar-flare",
+						"label": "태양 플레어",
+						"group": "빛",
+						"image": "thumbs/spells/solar-flare.webp"
+					},
+					{
+						"value": "aurora-veil",
+						"label": "오로라 장막",
+						"group": "빛",
+						"image": "thumbs/spells/aurora-veil.webp"
+					},
+					{
+						"value": "supernova",
+						"label": "초신성",
+						"group": "빛",
+						"image": "thumbs/spells/supernova.webp"
+					},
+					{
+						"value": "toxic-bloom",
+						"label": "맹독의 꽃",
+						"group": "산성",
+						"image": "thumbs/spells/toxic-bloom.webp"
+					},
+					{
+						"value": "corrosion-cloud",
+						"label": "부식 구름",
+						"group": "산성",
+						"image": "thumbs/spells/corrosion-cloud.webp"
+					},
+					{
+						"value": "plague-swarm",
+						"label": "역병 떼",
+						"group": "산성",
+						"image": "thumbs/spells/plague-swarm.webp"
+					},
+					{
+						"value": "arcane-barrage",
+						"label": "비전 탄막",
+						"group": "비전",
+						"image": "thumbs/spells/arcane-barrage.webp"
+					},
+					{
+						"value": "aegis",
+						"label": "아이기스",
+						"group": "비전",
+						"image": "thumbs/spells/aegis.webp"
+					},
+					{
+						"value": "starfall",
+						"label": "별똥",
+						"group": "비전",
+						"image": "thumbs/spells/starfall.webp"
+					},
+					{
+						"value": "frozen-lightning",
+						"label": "얼어붙은 번개",
+						"group": "혼합",
+						"image": "thumbs/spells/frozen-lightning.webp"
+					},
+					{
+						"value": "fire-tornado",
+						"label": "불 회오리",
+						"group": "혼합",
+						"image": "thumbs/spells/fire-tornado.webp"
+					},
+					{
+						"value": "black-flame",
+						"label": "검은 불꽃",
+						"group": "혼합",
+						"image": "thumbs/spells/black-flame.webp"
+					}
+				],
+				"default": "starfall",
+				"essential": true
+			},
+			{
+				"id": "size",
+				"label": "크기",
+				"hint": "시전 하나의 크기.",
+				"type": "number",
+				"min": 0.4,
+				"max": 2,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×",
+				"essential": true
+			},
+			{
+				"id": "intensity",
+				"label": "강도",
+				"hint": "시전 하나의 세기와 밝기.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×",
+				"essential": true
+			},
+			{
+				"id": "speed",
+				"label": "속도",
+				"hint": "전체 재생 속도: 1 미만이면 슬로모션.",
+				"type": "number",
+				"min": 0.1,
+				"max": 2,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×",
+				"essential": true
+			},
+			{
+				"id": "sky",
+				"label": "하늘",
+				"hint": "훈련장 위의 시간대. 다른 사람에게는 항상 해 질 녘으로 보입니다.",
+				"type": "choice",
+				"options": [
+					{
+						"value": "dusk",
+						"label": "해 질 녘"
+					},
+					{
+						"value": "noon",
+						"label": "한낮"
+					},
+					{
+						"value": "night",
+						"label": "밤"
+					}
+				],
+				"default": "dusk"
+			},
+			{
+				"id": "look",
+				"label": "모양",
+				"hint": "주문의 세 가지 지정 모양(spells.json의 프리셋) 중 하나, 또는 고유 모양.",
+				"type": "choice",
+				"options": [
+					{
+						"value": "own",
+						"label": "고유 모양"
+					},
+					{
+						"value": "first",
+						"label": "첫 번째 모양"
+					},
+					{
+						"value": "second",
+						"label": "두 번째 모양"
+					},
+					{
+						"value": "third",
+						"label": "세 번째 모양"
+					}
+				],
+				"default": "own"
+			},
+			{
+				"id": "auto",
+				"label": "계속 시전",
+				"hint": "표적에 선택한 주문을 계속 시전합니다.",
+				"type": "toggle",
+				"default": false
+			},
+			{
+				"id": "auto.all",
+				"label": "전부 시전",
+				"hint": "'계속 시전'이 켜져 있는 동안 모든 주문을 차례로 시전합니다.",
+				"type": "toggle",
+				"default": false
+			},
+			{
+				"id": "shake",
+				"label": "카메라 흔들림",
+				"hint": "큰 충격이 카메라를 흔드는 정도.",
+				"type": "number",
+				"min": 0,
+				"max": 2,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "reduced",
+				"label": "섬광 줄이기",
+				"hint": "섬광을 초당 최대 세 번으로 줄이고, 흔들림·히트스톱·시야각 효과를 줄입니다.",
+				"type": "toggle",
+				"default": false
+			},
+			{
+				"id": "exposure",
+				"label": "노출",
+				"hint": "전체 화면을 밝게 또는 어둡게 합니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 4,
+				"step": 0.01,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "bloom",
+				"label": "블룸",
+				"hint": "밝은 것이 화면으로 번져 나가는 정도.",
+				"type": "number",
+				"min": 0,
+				"max": 0.6,
+				"step": 0.005,
+				"default": 0.12
+			},
+			{
+				"id": "contrast",
+				"label": "대비",
+				"hint": "최종 화면의 대비.",
+				"type": "number",
+				"min": 0.7,
+				"max": 1.6,
+				"step": 0.01,
+				"default": 1.12
+			},
+			{
+				"id": "saturation",
+				"label": "채도",
+				"hint": "최종 화면의 색 강도.",
+				"type": "number",
+				"min": 0,
+				"max": 2,
+				"step": 0.01,
+				"default": 1.3
+			},
+			{
+				"id": "vignette",
+				"label": "비네트",
+				"hint": "화면 모서리가 어두워지는 정도.",
+				"type": "number",
+				"min": 0,
+				"max": 1,
+				"step": 0.01,
+				"default": 0.12
+			},
+			{
+				"id": "motion-blur",
+				"label": "모션 블러",
+				"hint": "카메라가 빠르게 움직일 때 화면이 흐려지는 정도.",
+				"type": "number",
+				"min": 0,
+				"max": 1,
+				"step": 0.01,
+				"default": 0.5
+			},
+			{
+				"id": "wind",
+				"label": "바람",
+				"hint": "연기·먼지·불똥을 미는 일정한 바람.",
+				"type": "number",
+				"min": 0,
+				"max": 12,
+				"step": 0.1,
+				"default": 0,
+				"unit": "m/s"
+			},
+			{
+				"id": "wind.direction",
+				"label": "바람 방향",
+				"hint": "바람이 불어가는 쪽.",
+				"type": "number",
+				"min": -180,
+				"max": 180,
+				"step": 1,
+				"default": 20,
+				"unit": "°"
+			},
+			{
+				"id": "fov",
+				"label": "시야각",
+				"hint": "카메라의 수직 시야각.",
+				"type": "number",
+				"min": 25,
+				"max": 90,
+				"step": 1,
+				"default": 50,
+				"unit": "°"
+			},
+			{
+				"id": "particles",
+				"label": "입자 양",
+				"hint": "주문마다 방출하는 입자 수: 낮을수록 부하가 적습니다.",
+				"type": "number",
+				"min": 0.1,
+				"max": 2,
+				"step": 0.01,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "color.on",
+				"label": "색 직접 지정",
+				"hint": "주문의 기본 색들을 아래 두 색으로 바꿉니다.",
+				"type": "toggle",
+				"default": false
+			},
+			{
+				"id": "color.main",
+				"label": "기본 색",
+				"hint": "색 직접 지정이 켜져 있을 때의 주문 기본 색.",
+				"type": "color",
+				"default": "#33d6ff"
+			},
+			{
+				"id": "color.second",
+				"label": "보조 색",
+				"hint": "색 직접 지정이 켜져 있을 때의 주문 보조 색.",
+				"type": "color",
+				"default": "#ff4fd8"
+			},
+			{
+				"id": "tune.height",
+				"label": "높이",
+				"hint": "솟아오르는 주문의 높이. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.duration",
+				"label": "지속 시간",
+				"hint": "유지되는 주문의 지속 시간. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.hold",
+				"label": "유지",
+				"hint": "머무는 주문이 끝나기까지의 시간. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.flight",
+				"label": "비행 속도",
+				"hint": "날아가는 주문의 속도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.haze",
+				"label": "아지랑이",
+				"hint": "뒤의 공기를 일그러뜨리는 정도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.smoke",
+				"label": "연기",
+				"hint": "연기를 내뿜는 정도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.dust",
+				"label": "먼지",
+				"hint": "먼지를 일으키는 정도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.mist",
+				"label": "안개",
+				"hint": "안개를 내뿜는 정도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.sparks",
+				"label": "불똥",
+				"hint": "불똥을 튀기는 정도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.embers",
+				"label": "불씨",
+				"hint": "불씨를 튀기는 정도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.debris",
+				"label": "파편",
+				"hint": "돌·잔해를 튀기는 정도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.scorch",
+				"label": "그을음",
+				"hint": "바닥을 태우는 정도. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.frost",
+				"label": "서리",
+				"hint": "바닥에 서리가 퍼지는 범위. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			},
+			{
+				"id": "tune.glints",
+				"label": "얼음 반짝임",
+				"hint": "빛을 받아 반짝이는 얼음 결정의 수. 주문 고유 값에 곱해집니다.",
+				"type": "number",
+				"min": 0.25,
+				"max": 2.5,
+				"step": 0.05,
+				"default": 1,
+				"unit": "×"
+			}
+		],
+		"presets": [],
+		"triggers": [
+			{
+				"id": "clear",
+				"label": "지우기",
+				"hint": "모든 시전과 바닥의 그을음·서리, 표적이 입은 것을 치웁니다."
+			}
+		]
+	},
+	"credits": [
+		{
+			"files": "assets/",
+			"license": "MIT",
+			"source": "https://github.com/Humpalumps/ultra-elements",
+			"author": "Humpalumps, Ultra Elements (and Ultra-Water, which it adapts)"
+		},
+		{
+			"files": "assets/",
+			"license": "MIT",
+			"source": "https://github.com/mrdoob/three.js",
+			"author": "three.js authors"
+		},
+		{
+			"files": "thumbs/",
+			"license": "MIT",
+			"author": "Patch (stills of this demo)"
+		}
+	]
+}

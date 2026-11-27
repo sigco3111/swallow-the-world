@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>삼켜라, 세상 끝까지</title>
+<meta name="description" content="낮은 회오리를 움직여 물체를 삼키고 커지는 쿼터뷰 게임. 90초 안에 구멍 지름 8m를 만드세요.">
+<style>
+@font-face{font-family:'Noto Sans KR Swallow';font-weight:700;font-display:swap;src:url('./assets/noto-sans-kr-swallow-700-BHFBgYTv.woff2') format('woff2')}
+html,body{margin:0;height:100%;background:#1c2029;overflow:hidden;color:#fff;font-family:"Noto Sans KR Swallow","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;touch-action:none}
+#w{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));pointer-events:none;font-weight:700;text-shadow:0 1px 3px #000}
+#row{display:flex;justify-content:space-between;font-size:22px}
+#bar{height:10px;border-radius:5px;background:rgba(0,0,0,.45);margin-top:6px;overflow:hidden}#fill{height:100%;width:0;background:#aee0ff}
+#sub{font-size:13px;margin-top:4px}#combo{font-size:24px;margin-top:6px;color:#ffd24a;min-height:30px}
+#end{position:absolute;inset:0;background:rgba(10,14,22,.74);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+#end h1{margin:0;font-size:34px}#end button,#start button{min-height:48px;padding:0 32px;border:0;border-radius:12px;background:#fff;color:#111;font:700 17px inherit;font-family:inherit}
+#start{position:absolute;inset:0;background:rgba(10,14,22,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+#start h1{margin:0;font-size:32px}#start p{margin:0;max-width:360px;line-height:1.5;color:#dde4f0}
+#lic{position:absolute;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px}#lic a{color:#cfd8e8}
+</style>  <script type="module" crossorigin src="./assets/index-CUt6hQdn.js"></script>
+</head><body>
+<div id="w"><canvas></canvas></div>
+<div id="hud" hidden><div id="row"><span id="t">90초</span><span id="s">0점</span></div><div id="bar"><div id="fill"></div></div><div id="sub"></div><div id="combo"></div></div>
+<div id="end"><h1 id="et"></h1><div id="es"></div><button id="again" type="button">다시 하기</button></div>
+<div id="start"><h1>삼켜라, 세상 끝까지</h1><p>화면을 끌어 낮은 회오리를 움직입니다. 키보드는 방향키 또는 WASD. 작은 물체부터 삼켜 커지고, 90초 안에 구멍 지름 8m를 만드세요.</p><button id="go" type="button" disabled>불러오는 중...</button></div>
+<div id="lic"><a href="./NOTICES.html" target="_blank" rel="noopener">오픈소스 고지</a></div>
+</body></html>
