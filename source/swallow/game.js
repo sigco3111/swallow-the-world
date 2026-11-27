@@ -17,6 +17,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   el.hideArena();
   // neighborhood floor: park (grass) -> sidewalk -> ring road -> sidewalk -> house lots, all by square rings
   const ZONE = { park: 9, walk1: 10.6, road: 14.8, walk2: 16.4 };
+  const inCl = (x, z) => (x > 4.2 && x < 10.2 && z < -4.2 && z > -10.2) || (x < -4.2 && x > -10.2 && z > 4.2 && z < 10.2);   // two content clusters (parking lot, work yard): keep the pickups out of them
   const base = new THREE.Mesh(new THREE.PlaneGeometry(160, 160).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x7db35e, roughness: 1 }));
   base.position.y = -0.02; base.receiveShadow = true; el.arena.group.add(base);
   const FS = 48, PX = 1536, ppm = PX / FS;
@@ -104,6 +105,9 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       const z = side === 0 ? -lot : side === 1 ? lot : along;
       add(pick(BLD), x, z, rot, 2, 0.74, 0.88);
     }
+    // content clusters appended last so the earlier layout stays the same: a parking lot (6 cars) and a work yard (dumpsters and water towers) inside the park corners
+    for (let cx = 0; cx < 2; cx++) for (let cz = 0; cz < 3; cz++) add(pick(CARS), 5.8 + cx * 2.8, -5.8 - cz * 1.9, cx ? Math.PI / 2 : -Math.PI / 2, 1, 0.95, 1.1);
+    for (let i = 0; i < 6; i++) add(i % 2 ? 'watertower' : 'dumpster', -9.0 + (i % 3) * 1.9 + (i < 3 ? 0 : 0.9), 5.6 + Math.floor(i / 3) * 2.8, r() * 6.28, 1, 1.0, 1.2);
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
@@ -127,7 +131,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // time orbs: glowing spheres in the park and on the sidewalks; swallowing one adds 5 seconds (own PRNG so the object layout does not change)
   { const ro = rnd(777); const og = new THREE.SphereGeometry(1, 16, 12);
     for (let i = 0; i < 10; i++) {
-      let x, z, c; do { x = (ro() - 0.5) * 2 * 14; z = (ro() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); } while ((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 3.2);
+      let x, z, c; do { x = (ro() - 0.5) * 2 * 14; z = (ro() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); } while ((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 3.2 || inCl(x, z));
       const m = new THREE.Mesh(og, new THREE.MeshBasicMaterial({ color: 0xffa800 })); const halo = new THREE.Mesh(og, new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.22, depthWrite: false })); halo.scale.setScalar(1.35); m.add(halo);
       const sc = 0.38; m.scale.setScalar(sc); m.position.set(x, 0.5, z); el.arena.group.add(m);
       objs.push({ name: 'orb', cat: 'orb', m, s: sc, h: sc * 2, vh: sc, sc, fixed: false, st: 0, t: 0, x, z, tier: 0, y: 0.5 });
@@ -135,7 +139,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // spike bombs: dark red spiky balls with a red floor ring; swallowing one shrinks the hole by 12% (own PRNG, layout unchanged)
   { const rb = rnd(4242); const bg = new THREE.IcosahedronGeometry(1, 0); const rg = new THREE.RingGeometry(1.5, 2.0, 32).rotateX(-Math.PI / 2);
     for (let i = 0; i < 6; i++) {
-      let x, z, c, ok; do { x = (rb() - 0.5) * 2 * 14; z = (rb() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4.5) && objs.every((q) => q.cat !== 'orb' || Math.hypot(q.x - x, q.z - z) > 2.2); } while (!ok);
+      let x, z, c, ok; do { x = (rb() - 0.5) * 2 * 14; z = (rb() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4.5 || inCl(x, z)) && objs.every((q) => q.cat !== 'orb' || Math.hypot(q.x - x, q.z - z) > 2.2); } while (!ok);
       const m = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0x7a0f14, wireframe: false })); const spk = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: 0xff2a2a, wireframe: true })); spk.scale.setScalar(1.18); m.add(spk);
       const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: 0.8, depthWrite: false })); ring.position.y = -0.42; m.add(ring);
       const sc = 0.4; m.scale.setScalar(sc); m.position.set(x, 0.42, z); el.arena.group.add(m);
@@ -272,11 +276,11 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   g.setTint = (hex) => { if (SG) SG.color.set(hex); };
   // daily layout: orbs and bombs move with a seed (0 = the fixed default layout); props, cars and buildings stay fixed
   g.relayout = (seed = 0) => { const ro = rnd(777 + seed * 131), rb = rnd(4242 + seed * 977); const orbs = objs.filter((q) => q.cat === 'orb'), bombs = objs.filter((q) => q.cat === 'bomb' && !q.rain);
-    for (const o of orbs) { let x, z, c; do { x = (ro() - 0.5) * 2 * 14; z = (ro() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); } while ((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 3.2); o.x = x; o.z = z; o.m.position.set(x, o.y, z); }
-    for (const o of bombs) { let x, z, c, ok; do { x = (rb() - 0.5) * 2 * 14; z = (rb() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4.5) && orbs.every((q) => Math.hypot(q.x - x, q.z - z) > 2.2); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); }
-    const rg2 = rnd(9191 + seed * 53); const gl = objs.filter((q) => q.cat === 'gem'); gl.forEach((q) => { q.x = 99; q.z = 99; }); for (const o of gl) { let x, z, c, ok; do { x = (rg2() - 0.5) * 2 * 14; z = (rg2() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4) && orbs.every((q) => Math.hypot(q.x - x, q.z - z) > 2) && bombs.every((q) => Math.hypot(q.x - x, q.z - z) > 2.5) && gl.every((q) => q === o || Math.hypot(q.x - x, q.z - z) > 5); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); } };
+    for (const o of orbs) { let x, z, c; do { x = (ro() - 0.5) * 2 * 14; z = (ro() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); } while ((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 3.2 || inCl(x, z)); o.x = x; o.z = z; o.m.position.set(x, o.y, z); }
+    for (const o of bombs) { let x, z, c, ok; do { x = (rb() - 0.5) * 2 * 14; z = (rb() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4.5 || inCl(x, z)) && orbs.every((q) => Math.hypot(q.x - x, q.z - z) > 2.2); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); }
+    const rg2 = rnd(9191 + seed * 53); const gl = objs.filter((q) => q.cat === 'gem'); gl.forEach((q) => { q.x = 99; q.z = 99; }); for (const o of gl) { let x, z, c, ok; do { x = (rg2() - 0.5) * 2 * 14; z = (rg2() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4 || inCl(x, z)) && orbs.every((q) => Math.hypot(q.x - x, q.z - z) > 2) && bombs.every((q) => Math.hypot(q.x - x, q.z - z) > 2.5) && gl.every((q) => q === o || Math.hypot(q.x - x, q.z - z) > 5); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); } };
   const _rl = g.relayout; g.relayout = (seed = 0) => { _rl(seed); const rm = rnd(3131 + seed * 71); const others = objs.filter((q) => q.cat === 'orb' || (q.cat === 'bomb' && !q.rain) || q.cat === 'gem'); const ml = objs.filter((q) => q.cat === 'mag'); ml.forEach((q) => { q.x = 99; q.z = 99; });
-    for (const o of ml) { let x, z, c, ok; do { x = (rm() - 0.5) * 2 * 14; z = (rm() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4) && others.every((q) => Math.hypot(q.x - x, q.z - z) > 2.5) && ml.every((q) => q === o || Math.hypot(q.x - x, q.z - z) > 6); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); } };
+    for (const o of ml) { let x, z, c, ok; do { x = (rm() - 0.5) * 2 * 14; z = (rm() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 4 || inCl(x, z)) && others.every((q) => Math.hypot(q.x - x, q.z - z) > 2.5) && ml.every((q) => q === o || Math.hypot(q.x - x, q.z - z) > 6); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); } };
   g.relayout(0);
   g.setMod = (m) => { g.startR = m.startR || 0.9; g.growMul = m.grow || 1; g.speedMul = m.speed || 1; g.scoreMul = m.score || 1; };
   g.setMode = (time, goalDiam) => { g.cfgTime = time; g.timeLimit = time; g.goal = goalDiam / 2; };
