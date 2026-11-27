@@ -80,7 +80,7 @@ try {
   g = await startGame(document.querySelector('canvas'), { onStats: stats });
   g.restart(); $('go').disabled = false; $('go').textContent = '시작';
 } catch (e) { $('go').textContent = '실행할 수 없습니다'; document.querySelector('#start p').textContent = String(e.message || e); }
-const showMode = () => document.querySelectorAll('.md').forEach((b) => b.classList.toggle('on', +b.dataset.m === mode));
+const showMode = () => { document.querySelectorAll('.md').forEach((b) => b.classList.toggle('on', +b.dataset.m === mode)); $('dnote').style.display = mode === 3 ? 'block' : 'none'; };
 document.querySelectorAll('.md').forEach((b) => { b.onclick = () => { mode = +b.dataset.m; try { localStorage.setItem('swallow-mode', String(mode)); } catch {} showMode(); }; });
 const cardDaily = () => { const d = daily(), mm = dmod(); MODES[3] = d; document.querySelector('.md[data-m="3"] span').textContent = d.time + '초 · 지름 ' + d.goal + 'm · ' + mm.n; };
 cardDaily();
