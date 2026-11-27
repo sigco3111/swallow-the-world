@@ -1,20 +1,47 @@
 import { startGame } from './game.js';
 const $ = (id) => document.getElementById(id);
-let g = null, org = null;
+let g = null, org = null, saved = false, maxCombo = 0;
+const KEY = 'swallow-runs-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const store = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-200))); } catch {} };
+const fmt = (v, d = 0) => Number(v).toFixed(d);
+function record(s) {
+  const runs = load(), prev = runs.filter((r) => r.win), best = Math.max(0, ...runs.map((r) => r.score));
+  const used = (g.timeLimit || 90) - s.time;
+  const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10 };
+  runs.push(run); store(runs);
+  const bits = [];
+  if (run.score > best) bits.push('최고 점수 갱신!');
+  if (run.win && (!prev.length || run.used < Math.min(...prev.map((r) => r.used)))) bits.push('최단 시간 기록!');
+  $('rec').textContent = (runs.length) + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '');
+}
+function dash() {
+  const r = load(), n = r.length, w = r.filter((x) => x.win);
+  const sum = (k) => r.reduce((a, x) => a + x[k], 0);
+  const cards = [['플레이', n + '회'], ['달성', n ? Math.round(w.length / n * 100) + '%' : '-'], ['최고 점수', n ? Math.max(...r.map((x) => x.score)) : '-'], ['평균 점수', n ? Math.round(sum('score') / n) : '-'], ['최대 지름', n ? fmt(Math.max(...r.map((x) => x.diam)), 1) + 'm' : '-'], ['최단 달성', w.length ? fmt(Math.min(...w.map((x) => x.used)), 1) + '초' : '-'], ['삼킨 물체', sum('eaten') + '개'], ['최고 연속', n ? 'x' + Math.max(...r.map((x) => x.combo)) : '-'], ['총 시간', Math.round(sum('used') / 60 * 10) / 10 + '분']];
+  $('cards').innerHTML = cards.map(([a, b]) => '<div class="cd"><b>' + b + '</b><span>' + a + '</span></div>').join('');
+  const last = r.slice(-14), mx = Math.max(1, ...last.map((x) => x.score));
+  $('chart').innerHTML = last.length ? last.map((x) => '<i class="' + (x.win ? '' : 'l') + '" style="height:' + Math.max(4, x.score / mx * 100) + '%"></i>').join('') : '<span style="margin:auto;font-size:13px">아직 기록이 없습니다</span>';
+  $('recent').innerHTML = last.length ? '최근 점수 (파랑 달성, 빨강 시간 종료)<br>' + last.slice().reverse().slice(0, 6).map((x, i) => (n - i) + '회차 ' + x.score + '점 · ' + fmt(x.diam, 1) + 'm · ' + (x.win ? '달성 ' + fmt(x.used, 1) + '초' : '시간 종료')).join('<br>') : '';
+  $('dash').style.display = 'flex';
+}
 const stats = (s) => {
   $('t').textContent = s.time + '초'; $('s').textContent = s.score + '점';
   $('fill').style.width = Math.max(0, Math.min(100, (s.diam - 1.8) / (s.goal - 1.8) * 100)) + '%';
   $('sub').textContent = s.diam + 'm / 목표 ' + s.goal + 'm';
   $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
-  if (s.state !== 'play') { $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').textContent = s.score + '점 · 구멍 ' + s.diam + 'm · ' + s.eaten + '개 · 남은 ' + s.time + '초'; $('end').style.display = 'flex'; }
+  if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
+  if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').textContent = s.score + '점 · 구멍 ' + s.diam + 'm · ' + s.eaten + '개 · 남은 ' + s.time + '초'; $('end').style.display = 'flex'; }
 };
 try {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('이 브라우저는 WebGL2를 지원하지 않습니다.');
   g = await startGame(document.querySelector('canvas'), { onStats: stats });
   g.restart(); $('go').disabled = false; $('go').textContent = '시작';
 } catch (e) { $('go').textContent = '실행할 수 없습니다'; document.querySelector('#start p').textContent = String(e.message || e); }
-$('go').onclick = () => { if (!g) return; $('start').style.display = 'none'; $('hud').hidden = false; g.restart(); };
-$('again').onclick = () => { $('end').style.display = 'none'; g.restart(); };
+$('go').onclick = () => { if (!g) return; $('start').style.display = 'none'; $('hud').hidden = false; saved = false; maxCombo = 0; g.restart(); };
+$('again').onclick = () => { $('end').style.display = 'none'; saved = false; maxCombo = 0; g.restart(); };
+$('dbtn').onclick = dash; $('dbtn2').onclick = dash; $('dclose').onclick = () => { $('dash').style.display = 'none'; };
+$('dreset').onclick = () => { if (confirm('기록을 모두 지울까요?')) { store([]); dash(); } };
 addEventListener('keydown', (e) => { if (!g) return; g.keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', (e) => { g && g.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
 const cv = document.querySelector('canvas');

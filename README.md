@@ -22,7 +22,7 @@ python3 swallow/make_notices.py  # dist-swallow/NOTICES.html 생성
 
 결과(`dist-swallow`의 내용)와 `.nojekyll`을 저장소 루트에 복사해 올립니다. 개발 중 확인은 `npm run dev:swallow`.
 
-한글 글꼴은 Noto Sans KR 굵기 700에서 이 화면에 쓰는 글자만 뽑아 넣었습니다(`source/swallow/fonts/`). 화면 문구를 바꾸면 글자 목록(`glyphs.txt`)에 맞춰 글꼴을 다시 뽑아야 새 글자가 보입니다.
+한글 글꼴은 Noto Sans KR 굵기 700에서 이 화면에 쓰는 글자만 뽑아 넣었습니다(`source/swallow/fonts/`). 화면 문구를 바꾸면 `source/swallow/make_font.sh NotoSansKR.ttf`로 글꼴을 다시 뽑아야 새 글자가 보입니다(글자 목록은 index.html, main.js, game.js에서 자동으로 모읍니다).
 
 ## 서드파티 고지와 수정 사항
 

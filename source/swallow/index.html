@@ -16,11 +16,20 @@ html,body{margin:0;height:100%;background:#1c2029;overflow:hidden;color:#fff;fon
 #start{position:absolute;inset:0;background:rgba(10,14,22,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
 #start h1{margin:0;font-size:32px}#start p{margin:0;max-width:360px;line-height:1.5;color:#dde4f0}
 #lic{position:absolute;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px}#lic a{color:#cfd8e8}
+#dash{position:absolute;inset:0;z-index:5;background:#0e1320;display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;overflow:auto;touch-action:pan-y}
+#dash h2{margin:0;font-size:26px}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
+.cd{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 6px;text-align:center}.cd b{display:block;font-size:20px;color:#aee0ff}.cd span{font-size:12px;color:#cfd8e8}
+#chart{width:100%;max-width:420px;height:110px;display:flex;align-items:flex-end;gap:4px;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 8px 4px;box-sizing:border-box}
+#chart i{flex:1;min-width:6px;border-radius:4px 4px 0 0;background:#aee0ff}#chart i.l{background:#ff8a7a}
+#recent{width:100%;max-width:420px;font-size:13px;color:#dde4f0;line-height:1.7}
+.sb{min-height:44px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:#111;font:700 16px inherit;font-family:inherit}.sb.g{background:rgba(255,255,255,.16);color:#fff}
+#rec{font-size:15px;color:#ffd24a;min-height:20px}
 </style></head><body>
 <div id="w"><canvas></canvas></div>
 <div id="hud" hidden><div id="row"><span id="t">90초</span><span id="s">0점</span></div><div id="bar"><div id="fill"></div></div><div id="sub"></div><div id="combo"></div></div>
-<div id="end"><h1 id="et"></h1><div id="es"></div><button id="again" type="button">다시 하기</button></div>
-<div id="start"><h1>삼켜라, 세상 끝까지</h1><p>화면을 끌어 낮은 회오리를 움직입니다. 키보드는 방향키 또는 WASD. 작은 물체부터 삼켜 커지고, 90초 안에 구멍 지름 8m를 만드세요.</p><button id="go" type="button" disabled>불러오는 중...</button></div>
+<div id="end"><h1 id="et"></h1><div id="es"></div><div id="rec"></div><button id="again" type="button">다시 하기</button><button id="dbtn2" class="sb g" type="button">기록 보기</button></div>
+<div id="start"><h1>삼켜라, 세상 끝까지</h1><p>화면을 끌어 낮은 회오리를 움직입니다. 키보드는 방향키 또는 WASD. 작은 물체부터 삼켜 커지고, 90초 안에 구멍 지름 8m를 만드세요.</p><button id="go" type="button" disabled>불러오는 중...</button><button id="dbtn" class="sb g" type="button">기록 보기</button></div>
+<div id="dash"><h2>내 기록</h2><div id="cards"></div><div id="chart"></div><div id="recent"></div><button id="dclose" class="sb" type="button">닫기</button><button id="dreset" class="sb g" type="button">기록 지우기</button></div>
 <div id="lic"><a href="./NOTICES.html" target="_blank" rel="noopener">오픈소스 고지</a></div>
 <script type="module" src="./main.js"></script>
 </body></html>
