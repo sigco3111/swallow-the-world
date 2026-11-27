@@ -7,31 +7,51 @@ const dseed = (day) => { let a = day * 2654435761 >>> 0; a = (a ^ (a >>> 15)) * 
 const daily = () => { const s = dseed(today()); return { n: '오늘의 도전', time: [60, 75, 90, 105, 120][s % 5], goal: [6, 7, 8, 9, 10][(s >>> 4) % 5] }; };
 const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily()];
 const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'], [350, '거리 청소부', '#9dffb8'], [750, '도시 삼키미', '#ffe08a'], [1400, '폭풍의 눈', '#ffa5d8'], [2400, '세상 끝 회오리', '#d3b8ff']];
-const xpOf = (runs) => runs.reduce((a, x) => a + Math.floor(x.score / 10) + (x.win ? 50 : 0), 0);
+const gain = (x) => Math.floor(x.score / 10) + (x.win ? 50 : 0);
 const lvOf = (xp) => { let i = 0; while (i + 1 < LV.length && xp >= LV[i + 1][0]) i++; return i; };
 let mode = 0;
 try { mode = Math.min(3, Math.max(0, +localStorage.getItem('swallow-mode') || 0)); } catch {}
+const KEYP = 'swallow-prof-v1';
+const blank = () => ({ v: 1, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0], modeTime: [null, null, null, null], dayBest: { day: 0, score: 0, time: null } });
+const minT = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
+function addRun(p, x) {
+  p.plays++; if (x.win) p.wins++; p.xp += gain(x); p.score += x.score; p.eaten += x.eaten; p.prop += x.prop || 0; p.car += x.car || 0; p.bld += x.bld || 0; p.used += x.used;
+  p.bestScore = Math.max(p.bestScore, x.score); p.bestDiam = Math.max(p.bestDiam, x.diam); p.bestCombo = Math.max(p.bestCombo, x.combo);
+  const md = x.mode || 0, t = x.win ? x.used : null;
+  if (x.win) p.bestTime = minT(p.bestTime, x.used);
+  p.modeBest[md] = Math.max(p.modeBest[md], x.score); if (x.win) p.modeTime[md] = minT(p.modeTime[md], x.used);
+  if (md === 3) { if (p.dayBest.day !== x.day) p.dayBest = { day: x.day, score: 0, time: null }; p.dayBest.score = Math.max(p.dayBest.score, x.score); p.dayBest.time = minT(p.dayBest.time, t); }
+  return p;
+}
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 let storeOk = true;
-const store = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-200))); const ok = localStorage.getItem(KEY) !== null; storeOk = storeOk && ok; return ok; } catch { storeOk = false; return false; } };
+const setKey = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); const ok = localStorage.getItem(k) !== null; storeOk = storeOk && ok; return ok; } catch { storeOk = false; return false; } };
+const store = (a) => setKey(KEY, a.slice(-200));
+// lifetime profile: totals, bests and experience live here, separate from the recent-run list (which keeps the last 200 for the chart)
+let prof = null;
+function loadProf() {
+  if (prof) return prof;
+  try { const raw = localStorage.getItem(KEYP); if (raw) { prof = JSON.parse(raw); if (prof && prof.v === 1) return prof; } } catch {}
+  prof = load().reduce(addRun, blank()); if (prof.plays) setKey(KEYP, prof);   // first load after this update: rebuild from existing records
+  return prof;
+}
 const fmt = (v, d = 0) => Number(v).toFixed(d);
 function record(s) {
-  const xp0 = xpOf(load()), runs = load(), inMode = (r) => (r.mode || 0) === mode && (mode !== 3 || r.day === today()), prev = runs.filter((r) => inMode(r) && r.win), best = Math.max(0, ...runs.filter(inMode).map((r) => r.score));
+  const p = loadProf(), xp0 = p.xp, runs = load();
   const used = (g.timeLimit || 90) - s.time, bc = g.byCat || {};
   const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10, mode, day: mode === 3 ? today() : 0, prop: bc.prop || 0, car: bc.car || 0, bld: bc.bld || 0 };
-  runs.push(run); const ok = store(runs);
+  const bestS = mode === 3 ? (p.dayBest.day === today() ? p.dayBest.score : 0) : p.modeBest[mode];
+  const bestT = mode === 3 ? (p.dayBest.day === today() ? p.dayBest.time : null) : p.modeTime[mode];
+  addRun(p, run); runs.push(run); const ok = store(runs) & setKey(KEYP, p);
   const bits = [];
-  if (run.score > best) bits.push('최고 점수 갱신!');
-  if (run.win && (!prev.length || run.used < Math.min(...prev.map((r) => r.used)))) bits.push('최단 시간 기록!');
-  $('rec').textContent = MODES[mode].n + ' ' + (runs.length) + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(xpOf(runs)) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(xpOf(runs))][1] : ' · +' + (Math.floor(run.score / 10) + (run.win ? 50 : 0)) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
+  if (run.score > bestS) bits.push('최고 점수 갱신!');
+  if (run.win && (bestT == null || run.used < bestT)) bits.push('최단 시간 기록!');
+  $('rec').textContent = MODES[mode].n + ' ' + p.plays + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(p.xp) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(p.xp)][1] : ' · +' + gain(run) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
 }
 function dash() {
-  const r = load(), n = r.length, w = r.filter((x) => x.win);
-  const sum = (k) => r.reduce((a, x) => a + x[k], 0);
-  const bm = (k) => { const x = r.filter((v) => (v.mode || 0) === k); return x.length ? Math.max(...x.map((v) => v.score)) : '-'; };
-  const tot = (k) => r.reduce((a, x) => a + (x[k] || 0), 0);
-  const cards = [['플레이', n + '회'], ['달성', n ? Math.round(w.length / n * 100) + '%' : '-'], ['최고 점수', n ? Math.max(...r.map((x) => x.score)) : '-'], ['평균 점수', n ? Math.round(sum('score') / n) : '-'], ['최대 지름', n ? fmt(Math.max(...r.map((x) => x.diam)), 1) + 'm' : '-'], ['최단 달성', w.length ? fmt(Math.min(...w.map((x) => x.used)), 1) + '초' : '-'], ['삼킨 물체', sum('eaten') + '개'], ['최고 연속', n ? 'x' + Math.max(...r.map((x) => x.combo)) : '-'], ['총 시간', Math.round(sum('used') / 60 * 10) / 10 + '분'], ['기본 최고', bm(0)], ['속전속결 최고', bm(1)], ['마라톤 최고', bm(2)], ['오늘의 도전 최고', (() => { const x = r.filter((v) => v.mode === 3 && v.day === today()); return x.length ? Math.max(...x.map((v) => v.score)) : '-'; })()], ['소품 삼킴', tot('prop') + '개'], ['차량 삼킴', tot('car') + '개'], ['건물 삼킴', tot('bld') + '개']];
-  const xp = xpOf(r), li = lvOf(xp), nx = LV[li + 1];
+  const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today();
+  const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성', p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간', Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개']];
+  const xp = p.xp, li = lvOf(xp), nx = LV[li + 1];
   $('lvl').innerHTML = '<b>' + LV[li][1] + '</b> · 레벨 ' + (li + 1) + '<br><span>경험치 ' + xp + (nx ? ' / 다음 ' + nx[0] : ' · 최고 레벨') + '</span>';
   $('lvl').style.borderColor = LV[li][2];
   $('cards').innerHTML = cards.map(([a, b]) => '<div class="cd"><b>' + b + '</b><span>' + a + '</span></div>').join('');
@@ -58,11 +78,11 @@ const showMode = () => document.querySelectorAll('.md').forEach((b) => b.classLi
 document.querySelectorAll('.md').forEach((b) => { b.onclick = () => { mode = +b.dataset.m; try { localStorage.setItem('swallow-mode', String(mode)); } catch {} showMode(); }; });
 document.querySelector('.md[data-m="3"] span').textContent = MODES[3].time + '초 · 지름 ' + MODES[3].goal + 'm';
 showMode();
-const apply = () => { g.setMode(MODES[mode].time, MODES[mode].goal); g.setTint(LV[lvOf(xpOf(load()))][2]); };
+const apply = () => { g.setMode(MODES[mode].time, MODES[mode].goal); g.setTint(LV[lvOf(loadProf().xp)][2]); };
 $('go').onclick = () => { if (!g) return; apply(); $('start').style.display = 'none'; $('hud').hidden = false; saved = false; maxCombo = 0; g.restart(); };
 $('again').onclick = () => { apply(); $('end').style.display = 'none'; saved = false; maxCombo = 0; g.restart(); };
 $('dbtn').onclick = dash; $('dbtn2').onclick = dash; $('dclose').onclick = () => { $('dash').style.display = 'none'; };
-$('dreset').onclick = () => { if (confirm('기록을 모두 지울까요?')) { store([]); dash(); } };
+$('dreset').onclick = () => { if (confirm('기록을 모두 지울까요?')) { store([]); prof = blank(); setKey(KEYP, prof); dash(); } };
 addEventListener('keydown', (e) => { if (!g) return; g.keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', (e) => { g && g.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
 const cv = document.querySelector('canvas');
