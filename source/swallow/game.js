@@ -139,10 +139,6 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const L3 = layer(1, mkTex(1, (x, u) => { x.strokeStyle = VI; x.lineWidth = 0.02 * u; for (const off of [-Math.PI / 2, Math.PI / 2]) { x.beginPath(); for (let i = 0; i < 3; i++) { const a = off + i * Math.PI * 2 / 3; const px = Math.cos(a) * 0.86 * u, py = Math.sin(a) * 0.86 * u; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); x.stroke(); } circ(x, u, 0.5, 0.015, VI); for (let a = 0; a < 4; a++) { x.beginPath(); for (let t = 0.1; t <= 1; t += 0.02) { const ang = a * Math.PI / 2 + t * 3.6, rr = t * 0.82 * u; const px = Math.cos(ang) * rr, py = Math.sin(ang) * rr; t === 0.1 ? x.moveTo(px, py) : x.lineTo(px, py); } x.strokeStyle = 'rgba(160,225,255,0.55)'; x.lineWidth = 0.03 * u; x.lineCap = 'round'; x.stroke(); } }), 0.036);
   // L4: outer dashed ring + glow (largest)
   const L4 = layer(1.8, mkTex(1.8, (x, u) => { const gr = x.createRadialGradient(0, 0, 1.0 * u, 0, 0, 1.8 * u); gr.addColorStop(0, 'rgba(120,150,255,0)'); gr.addColorStop(0.3, 'rgba(120,150,255,0.26)'); gr.addColorStop(1, 'rgba(120,150,255,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 1.8 * u, 0, 7); x.fill(); circ(x, u, 1.74, 0.025, CY, [0.25, 0.12]); }), 0.032);
-  // funnel body: translucent spiral-striped cone so the cyclone reads from above
-  const funTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); for (let i = -6; i < 14; i++) { const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, 'rgba(255,255,255,0.0)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(235,245,255,0.85)'); x.fillStyle = gr; x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64 + 26, 0); x.lineTo(i * 64 + 26 + 150, 512); x.lineTo(i * 64 + 150, 512); x.closePath(); x.fill(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-  const funnel = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.22, 1.7, 56, 1, true), new THREE.MeshBasicMaterial({ map: funTex, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
-  funnel.position.y = 0.85; hole.add(funnel);
   const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   // inward particles
   const NP = 90, pa = new Float32Array(NP), pr = new Float32Array(NP), ppos = new Float32Array(NP * 3);
@@ -150,7 +146,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const pgeo = new THREE.BufferGeometry(); pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
   const pts = new THREE.Points(pgeo, new THREE.PointsMaterial({ color: 0xbfeaff, size: 0.12, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; el.arena.group.add(pts);
   g_spin = (dt, R) => {
-    funTex.offset.x -= dt * 0.9; L1.rotation.y += dt * 0.5; L2.rotation.y -= dt * 0.35; L3.rotation.y -= dt * 0.9; L4.rotation.y += dt * 0.2;
+    L1.rotation.y += dt * 0.5; L2.rotation.y -= dt * 0.35; L3.rotation.y -= dt * 0.9; L4.rotation.y += dt * 0.2;
     L2.material.opacity = 0.8 * sstep(1.2, 2.0, R); L2.visible = L2.material.opacity > 0.01;
     L3.material.opacity = 0.8 * sstep(2.0, 3.0, R); L3.visible = L3.material.opacity > 0.01;
     L4.material.opacity = 0.8 * sstep(3.0, 3.8, R); L4.visible = L4.material.opacity > 0.01;
@@ -163,7 +159,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const wind = 'wind';
   const g = { px: 0, pz: 0, R: 0.9, eaten: 0, inX: 0, inY: 0, keys: new Set(), auto: false, cyc: null, yaw: Math.PI / 4, pitch: 0.95, dist: 26, mode: 'cyclone', state: 'play', time: opts.time || 90, goal: opts.goal || 4.0, k: opts.k || 0.16, score: 0, combo: 0, comboT: 0, vx: 0, vz: 0, pop: 0 };
   const sizeFor = (R) => 0.26 + 0.17 * R;   // funnel height 7 * size: low column, grows with the hole
-  el.setParam(wind, 'size', sizeFor(g.R)); el.setParam(wind, 'duration', 8); el.setParam(wind, 'strength', 1.8); el.setParam(wind, 'dust', 2.2); el.setParam(wind, 'streaks', 2.6); el.setParam(wind, 'debris', 1.5); el.setParam(wind, 'air', '#ffffff');
+  el.setParam(wind, 'size', sizeFor(g.R)); el.setParam(wind, 'duration', 8); el.setParam(wind, 'strength', 1.8); el.setParam(wind, 'dust', 2.2); el.setParam(wind, 'debris', 1.5); el.setParam(wind, 'air', '#ffffff');
   const follow = new THREE.Vector3(), cast0 = new THREE.Vector3();
   const spawn = () => {
     if (g.cyc && g.cyc.alive) el.casts.enter(g.cyc, 'done');
@@ -223,6 +219,6 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: 0.9, eaten: 0, state: 'play', time: opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
   g.step = step;
   renderer.setAnimationLoop(loop);
-  g.setR = (v) => { g.R = v; el.setParam(wind, 'size', sizeFor(v)); }; g.el = el; g.objs = objs; g.camera = camera; g.grid = grid; g.floor = floor;
+  g.el = el; g.objs = objs; g.camera = camera; g.grid = grid; g.floor = floor;
   return g;
 }
