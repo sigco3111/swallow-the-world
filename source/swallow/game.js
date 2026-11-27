@@ -60,7 +60,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     const m = L.wrap.clone(true); m.scale.setScalar(sc); m.position.set(x, 0, z); m.rotation.y = rotY;
     const s = L.fx * sc / 2, h = L.fy * sc, vh = Math.min(Math.max(h, s * 0.8), s * 2.6);
     if (tier === 0) m.traverse((q) => { if (q.isMesh) q.castShadow = false; });
-    el.arena.group.add(m); objs.push({ m, s, h, vh, sc, st: 0, t: 0, x, z, tier });
+    el.arena.group.add(m); objs.push({ m, s, h, vh, sc, fixed: tier === 2 || /^(watertower|dumpster|streetlight|trafficlight)/.test(name), st: 0, t: 0, x, z, tier });
   };
   if (modelsOk) {
     const PARK = ['firehydrant', 'bench', 'bush', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B'];
@@ -169,6 +169,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
       if (o.st === 2) continue;
       const dx = g.px - o.m.position.x, dz = g.pz - o.m.position.z, d = Math.hypot(dx, dz);
+      if (o.fixed) { if (o.s <= g.R * 0.45 && d < g.R * 0.5) { o.st = 1; o.t = 0; } continue; }
       if (o.s <= g.R * 0.45) { const reach = g.R * 1.9; if (d < reach) { const p = 1 - d / reach, f = 9 * p * p * dt; o.m.position.x += dx / d * f - dz / d * f * 0.5; o.m.position.z += dz / d * f + dx / d * f * 0.5; } if (d < g.R * 0.5) { o.st = 1; o.t = 0; } }
       else if (d < g.R * 0.55 + o.s) { const pd = g.R * 0.55 + o.s - d; o.m.position.x -= dx / (d || 1) * pd * 0.3; o.m.position.z -= dz / (d || 1) * pd * 0.3; }
     }
