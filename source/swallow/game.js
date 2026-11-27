@@ -17,7 +17,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   el.hideArena();
   // neighborhood floor: park (grass) -> sidewalk -> ring road -> sidewalk -> house lots, all by square rings
   const ZONE = { park: 9, walk1: 10.6, road: 14.8, walk2: 16.4 };
-  const inCl = (x, z) => (x > 4.2 && x < 10.2 && z < -4.2 && z > -10.2) || (x < -4.2 && x > -10.2 && z > 4.2 && z < 10.2);   // two content clusters (parking lot, work yard): keep the pickups out of them
+  const inCl = (x, z) => (x > 4.2 && x < 10.2 && z < -4.2 && z > -10.2) || (x < -4.2 && x > -10.2 && z > 4.2 && z < 10.2) || [[-7.5, -7.5], [7.5, 7.5], [0, -8.6], [0, 8.6]].some(([lx, lz]) => Math.hypot(x - lx, z - lz) < 2.6);   // two content clusters (parking lot, work yard): keep the pickups out of them
   const base = new THREE.Mesh(new THREE.PlaneGeometry(160, 160).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x7db35e, roughness: 1 }));
   base.position.y = -0.02; base.receiveShadow = true; el.arena.group.add(base);
   const FS = 48, PX = 1536, ppm = PX / FS;
