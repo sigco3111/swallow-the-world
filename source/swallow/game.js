@@ -61,7 +61,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     const m = L.wrap.clone(true); m.scale.setScalar(sc); m.position.set(x, 0, z); m.rotation.y = rotY;
     const s = L.fx * sc / 2, h = L.fy * sc, vh = Math.min(Math.max(h, s * 0.8), s * 2.6);
     if (tier === 0) m.traverse((q) => { if (q.isMesh) q.castShadow = false; });
-    el.arena.group.add(m); objs.push({ m, s, h, vh, sc, fixed: tier === 2 || /^(watertower|dumpster|streetlight|trafficlight)/.test(name), st: 0, t: 0, x, z, tier });
+    el.arena.group.add(m); objs.push({ name, cat: /^car|^truck|^taxi|^police|^bus|^van|^sedan|^suv/.test(name) ? 'car' : /^building|^house|^shop|^skyscraper|^apartment|^watertower|^dumpster/.test(name) ? 'bld' : 'prop', m, s, h, vh, sc, fixed: tier === 2 || /^(watertower|dumpster|streetlight|trafficlight)/.test(name), st: 0, t: 0, x, z, tier });
   };
   if (modelsOk) {
     const PARK = ['firehydrant', 'bench', 'bush', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B'];
@@ -201,7 +201,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     g_spin && g_spin(dt, g.R); hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
     // objects
     for (const o of objs) {
-      if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.maxCombo = Math.max(g.maxCombo || 0, g.combo); g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
+      if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; g.byCat[o.cat] = (g.byCat[o.cat] || 0) + 1; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.maxCombo = Math.max(g.maxCombo || 0, g.combo); g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
       if (o.st === 2) continue;
       const dx = g.px - o.m.position.x, dz = g.pz - o.m.position.z, d = Math.hypot(dx, dz);
       if (o.fixed) { if (o.s <= g.R * 0.45 && d < g.R * 0.5) { o.st = 1; o.t = 0; } continue; }
@@ -219,7 +219,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     el.render(Math.min(raw / 1000, dtCap));
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
-  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: 0.9, eaten: 0, maxCombo: 0, state: 'play', time: opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: 0.9, eaten: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  g.setMode = (time, goalDiam) => { g.cfgTime = time; g.timeLimit = time; g.goal = goalDiam / 2; };
   g.step = step;
   renderer.setAnimationLoop(loop);
   g.el = el; g.objs = objs; g.camera = camera; g.grid = grid; g.floor = floor;
