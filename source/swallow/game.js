@@ -6,6 +6,7 @@ const rnd = (seed) => { let a = seed; return () => { a |= 0; a = (a + 0x6d2b79f5
 const COLS = [0xe85c52, 0x58a0e8, 0xf2c848, 0x78cc70, 0xc884de, 0xfa9650];
 const LIM = 20;
 
+let g_spin = null;
 export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pixelRatio, ...opts } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, stencil: false, alpha: false, powerPreference: 'high-performance' });
   const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 400);
@@ -122,12 +123,47 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const hole = new THREE.Group();
   const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x0b0e14 })); disc.position.y = 0.02;
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.94, 1.0, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xaee0ff })); ring.position.y = 0.03;
-  hole.add(disc, ring); el.arena.group.add(hole);
+  el.arena.group.add(hole);
+  // ---- magic circle (prototype): base is the dark hole; detail layers fade in as the hole grows ----
+  const mkTex = (RL, draw) => { const n = 1024, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); x.translate(n / 2, n / 2); const u = n / 2 / RL; draw(x, u); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const layer = (RL, tex, y, add = true) => { const m = new THREE.Mesh(new THREE.CircleGeometry(RL, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending })); m.position.y = y; hole.add(m); return m; };
+  const CY = '#8fe6ff', VI = '#b49cff';
+  const circ = (x, u, r, w, col, dash) => { x.beginPath(); x.arc(0, 0, r * u, 0, 7); x.lineWidth = w * u; x.strokeStyle = col; x.setLineDash(dash ? dash.map((d) => d * u) : []); x.stroke(); x.setLineDash([]); };
+  // base: dark pit with a faint lip; always on
+  const pit = layer(1, mkTex(1, (x, u) => { const gr = x.createRadialGradient(0, 0, 0, 0, 0, u); gr.addColorStop(0, '#000'); gr.addColorStop(0.7, '#04060c'); gr.addColorStop(1, '#141b2c'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, u, 0, 7); x.fill(); }), 0.02, false);
+  // L1: thin ring + ticks (always)
+  const L1 = layer(1.2, mkTex(1.2, (x, u) => { circ(x, u, 0.985, 0.035, CY); circ(x, u, 1.08, 0.012, CY); x.strokeStyle = CY; x.lineWidth = 0.018 * u; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r0 = 1.08, r1 = i % 3 === 0 ? 1.17 : 1.12; x.beginPath(); x.moveTo(Math.cos(a) * r0 * u, Math.sin(a) * r0 * u); x.lineTo(Math.cos(a) * r1 * u, Math.sin(a) * r1 * u); x.stroke(); } }), 0.03);
+  // L2: rune ring (opens at medium size)
+  const L2 = layer(1.8, mkTex(1.8, (x, u) => { circ(x, u, 1.32, 0.02, VI); circ(x, u, 1.62, 0.02, VI); x.strokeStyle = CY; x.fillStyle = CY; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; x.save(); x.rotate(a); x.translate(1.47 * u, 0); x.lineWidth = 0.025 * u; const k = i % 4; x.beginPath(); if (k === 0) { x.moveTo(-0.07 * u, -0.1 * u); x.lineTo(0.07 * u, 0); x.lineTo(-0.07 * u, 0.1 * u); x.closePath(); } else if (k === 1) { x.moveTo(0, -0.11 * u); x.lineTo(0, 0.11 * u); x.moveTo(-0.07 * u, 0); x.lineTo(0.07 * u, 0); } else if (k === 2) { x.arc(0, 0, 0.06 * u, 0, 7); } else { x.moveTo(-0.07 * u, -0.1 * u); x.lineTo(0.07 * u, 0.1 * u); x.moveTo(0.07 * u, -0.1 * u); x.lineTo(-0.07 * u, 0.1 * u); } x.stroke(); x.restore(); } }), 0.034);
+  // L3: star + inner circles + spiral arms (large)
+  const L3 = layer(1, mkTex(1, (x, u) => { x.strokeStyle = VI; x.lineWidth = 0.02 * u; for (const off of [-Math.PI / 2, Math.PI / 2]) { x.beginPath(); for (let i = 0; i < 3; i++) { const a = off + i * Math.PI * 2 / 3; const px = Math.cos(a) * 0.86 * u, py = Math.sin(a) * 0.86 * u; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath(); x.stroke(); } circ(x, u, 0.5, 0.015, VI); for (let a = 0; a < 4; a++) { x.beginPath(); for (let t = 0.1; t <= 1; t += 0.02) { const ang = a * Math.PI / 2 + t * 3.6, rr = t * 0.82 * u; const px = Math.cos(ang) * rr, py = Math.sin(ang) * rr; t === 0.1 ? x.moveTo(px, py) : x.lineTo(px, py); } x.strokeStyle = 'rgba(160,225,255,0.55)'; x.lineWidth = 0.03 * u; x.lineCap = 'round'; x.stroke(); } }), 0.036);
+  // L4: outer dashed ring + glow (largest)
+  const L4 = layer(1.8, mkTex(1.8, (x, u) => { const gr = x.createRadialGradient(0, 0, 1.0 * u, 0, 0, 1.8 * u); gr.addColorStop(0, 'rgba(120,150,255,0)'); gr.addColorStop(0.3, 'rgba(120,150,255,0.26)'); gr.addColorStop(1, 'rgba(120,150,255,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 1.8 * u, 0, 7); x.fill(); circ(x, u, 1.74, 0.025, CY, [0.25, 0.12]); }), 0.032);
+  // funnel body: translucent spiral-striped cone so the cyclone reads from above
+  const funTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d'); x.clearRect(0, 0, 512, 512); for (let i = -6; i < 14; i++) { const gr = x.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, 'rgba(255,255,255,0.0)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(235,245,255,0.85)'); x.fillStyle = gr; x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64 + 26, 0); x.lineTo(i * 64 + 26 + 150, 512); x.lineTo(i * 64 + 150, 512); x.closePath(); x.fill(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const funnel = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.22, 1.7, 56, 1, true), new THREE.MeshBasicMaterial({ map: funTex, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
+  funnel.position.y = 0.85; hole.add(funnel);
+  const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  // inward particles
+  const NP = 90, pa = new Float32Array(NP), pr = new Float32Array(NP), ppos = new Float32Array(NP * 3);
+  for (let i = 0; i < NP; i++) { pa[i] = r() * 6.283; pr[i] = r(); }
+  const pgeo = new THREE.BufferGeometry(); pgeo.setAttribute('position', new THREE.BufferAttribute(ppos, 3));
+  const pts = new THREE.Points(pgeo, new THREE.PointsMaterial({ color: 0xbfeaff, size: 0.12, transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; el.arena.group.add(pts);
+  g_spin = (dt, R) => {
+    funTex.offset.x -= dt * 0.9; L1.rotation.y += dt * 0.5; L2.rotation.y -= dt * 0.35; L3.rotation.y -= dt * 0.9; L4.rotation.y += dt * 0.2;
+    L2.material.opacity = 0.8 * sstep(1.2, 2.0, R); L2.visible = L2.material.opacity > 0.01;
+    L3.material.opacity = 0.8 * sstep(2.0, 3.0, R); L3.visible = L3.material.opacity > 0.01;
+    L4.material.opacity = 0.8 * sstep(3.0, 3.8, R); L4.visible = L4.material.opacity > 0.01;
+    const cnt = Math.round(10 + sstep(0.9, 4.2, R) * 80); pgeo.setDrawRange(0, cnt);
+    const spd = 0.5 + 0.12 * R;
+    for (let i = 0; i < NP; i++) { pr[i] -= dt * spd * (0.4 + 0.6 * pa[i] % 1); pa[i] += dt * (1.5 + 2 * (1 - pr[i])); if (pr[i] <= 0.05) { pr[i] = 1; pa[i] = r() * 6.283; } const rr = R * (0.2 + 1.5 * pr[i]); ppos[i * 3] = g.px + Math.cos(pa[i]) * rr; ppos[i * 3 + 1] = 0.08 + pr[i] * 0.25; ppos[i * 3 + 2] = g.pz + Math.sin(pa[i]) * rr; }
+    pgeo.attributes.position.needsUpdate = true;
+  };
 
   const wind = 'wind';
   const g = { px: 0, pz: 0, R: 0.9, eaten: 0, inX: 0, inY: 0, keys: new Set(), auto: false, cyc: null, yaw: Math.PI / 4, pitch: 0.95, dist: 26, mode: 'cyclone', state: 'play', time: opts.time || 90, goal: opts.goal || 4.0, k: opts.k || 0.16, score: 0, combo: 0, comboT: 0, vx: 0, vz: 0, pop: 0 };
   const sizeFor = (R) => 0.26 + 0.17 * R;   // funnel height 7 * size: low column, grows with the hole
-  el.setParam(wind, 'size', sizeFor(g.R)); el.setParam(wind, 'duration', 8);
+  el.setParam(wind, 'size', sizeFor(g.R)); el.setParam(wind, 'duration', 8); el.setParam(wind, 'strength', 1.8); el.setParam(wind, 'dust', 2.2); el.setParam(wind, 'streaks', 2.6); el.setParam(wind, 'debris', 1.5); el.setParam(wind, 'air', '#ffffff');
   const follow = new THREE.Vector3(), cast0 = new THREE.Vector3();
   const spawn = () => {
     if (g.cyc && g.cyc.alive) el.casts.enter(g.cyc, 'done');
@@ -163,7 +199,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     g.px = Math.max(-LIM, Math.min(LIM, g.px)); g.pz = Math.max(-LIM, Math.min(LIM, g.pz));
     grid.position.set(Math.round(g.px / 2) * 2, 0.01, Math.round(g.pz / 2) * 2);
     follow.set(g.px, 0, g.pz);
-    hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
+    g_spin && g_spin(dt, g.R); hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
     // objects
     for (const o of objs) {
       if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
@@ -187,6 +223,6 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: 0.9, eaten: 0, state: 'play', time: opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
   g.step = step;
   renderer.setAnimationLoop(loop);
-  g.el = el; g.objs = objs; g.camera = camera; g.grid = grid; g.floor = floor;
+  g.setR = (v) => { g.R = v; el.setParam(wind, 'size', sizeFor(v)); }; g.el = el; g.objs = objs; g.camera = camera; g.grid = grid; g.floor = floor;
   return g;
 }
