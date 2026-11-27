@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createElements } from '../elements.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const rnd = (seed) => { let a = seed; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const COLS = [0xe85c52, 0x58a0e8, 0xf2c848, 0x78cc70, 0xc884de, 0xfa9650];
@@ -13,23 +14,108 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const resize = () => { const w = wrap.clientWidth, h = wrap.clientHeight; pixelRatio ? el.setSize(w, h, pixelRatio) : el.setSize(w, h); };
   resize(); addEventListener('resize', resize); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(wrap);
   el.hideArena();
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x5b6577, roughness: 0.95 }));
+  // neighborhood floor: park (grass) -> sidewalk -> ring road -> sidewalk -> house lots, all by square rings
+  const ZONE = { park: 9, walk1: 10.6, road: 14.8, walk2: 16.4 };
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(160, 160).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x7db35e, roughness: 1 }));
+  base.position.y = -0.02; base.receiveShadow = true; el.arena.group.add(base);
+  const FS = 48, PX = 1536, ppm = PX / FS;
+  const cv = document.createElement('canvas'); cv.width = cv.height = PX; const c2 = cv.getContext('2d');
+  const sq = (r, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 - r * ppm, PX / 2 - r * ppm, 2 * r * ppm, 2 * r * ppm); };
+  sq(FS / 2, '#7db35e'); sq(ZONE.walk2 + 0.0, '#d9d3c5'); sq(ZONE.road, '#9a958a'); sq(ZONE.road - 0.25, '#4a4e57'); sq(ZONE.walk1, '#d9d3c5'); sq(ZONE.park, '#8ec46a');
+  // lot grass beyond outer sidewalk is the base colour; park mowing stripes
+  c2.save(); c2.beginPath(); c2.rect(PX / 2 - ZONE.park * ppm, PX / 2 - ZONE.park * ppm, 2 * ZONE.park * ppm, 2 * ZONE.park * ppm); c2.clip();
+  for (let i = -ZONE.park; i < ZONE.park; i += 4.5) { if (((i + ZONE.park) / 4.5) % 2 < 1) { c2.fillStyle = 'rgba(0,0,0,0.045)'; c2.fillRect(PX / 2 + i * ppm, 0, 4.5 * ppm, PX); } } c2.restore();
+  // sidewalk tile joints
+  c2.strokeStyle = 'rgba(0,0,0,0.12)'; c2.lineWidth = 2;
+  // road markings: dashed centre line, solid edge lines
+  const mid = (ZONE.walk1 + ZONE.road) / 2;
+  c2.strokeStyle = '#f2d04a'; c2.lineWidth = 0.14 * ppm; c2.setLineDash([1.2 * ppm, 0.9 * ppm]); c2.strokeRect(PX / 2 - mid * ppm, PX / 2 - mid * ppm, 2 * mid * ppm, 2 * mid * ppm); c2.setLineDash([]);
+  c2.strokeStyle = 'rgba(255,255,255,0.85)'; c2.lineWidth = 0.1 * ppm;
+  for (const r of [ZONE.walk1 + 0.35, ZONE.road - 0.55]) c2.strokeRect(PX / 2 - r * ppm, PX / 2 - r * ppm, 2 * r * ppm, 2 * r * ppm);
+  const ftex = new THREE.CanvasTexture(cv); ftex.colorSpace = THREE.SRGBColorSpace; ftex.anisotropy = 4;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(FS, FS).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: ftex, roughness: 0.95 }));
   floor.receiveShadow = true; el.arena.group.add(floor);
-  const grid = new THREE.GridHelper(120, 60, 0x8d99b0, 0x7a869c); grid.position.y = 0.01; grid.material.transparent = true; grid.material.opacity = 0.35; el.arena.group.add(grid);
+  const grid = new THREE.Object3D();
 
-  // objects
+  // objects: KayKit City Builder Bits (CC0) models placed by zone; falls back to plain shapes if they cannot load
   const r = rnd(7), objs = [];
-  const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
-  const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
-  const N = opts.count || 200;
-  for (let i = 0; i < N; i++) {
-    const k = r(); const tier = k < 0.5 ? 0 : k < 0.8 ? 1 : 2;
-    const s = tier === 0 ? 0.12 + r() * 0.2 : tier === 1 ? 0.35 + r() * 0.45 : 0.9 + r() * 1.0;
-    let x = (r() - 0.5) * 2 * LIM, z = (r() - 0.5) * 2 * LIM; if (Math.hypot(x, z) < 3) x += 4;
-    const gi = tier === 0 ? (r() < 0.5 ? 0 : 3) : tier === 1 ? (r() < 0.5 ? 1 : 0) : (r() < 0.5 ? 2 : 1);
-    const m = new THREE.Mesh(geos[gi], mats[(r() * COLS.length) | 0]);
-    const h = s * (gi === 3 ? 1.9 : 1 + r() * 1.6); m.scale.set(s * 2, h, s * 2); m.position.set(x, 0, z); m.rotation.y = r() * 6.28; m.castShadow = true; m.receiveShadow = true;
-    el.arena.group.add(m); objs.push({ m, s, h, st: 0, t: 0, x, z });
+  const KK = './models/kaykit/';
+  const NAMES = ['firehydrant', 'bench', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B', 'streetlight', 'trafficlight_A', 'trafficlight_B', 'trafficlight_C', 'dumpster', 'watertower', 'car_hatchback', 'car_police', 'car_sedan', 'car_stationwagon', 'car_taxi', 'building_A', 'building_B', 'building_C', 'building_D', 'building_E', 'building_F', 'building_G', 'building_H'];
+  const lib = {};
+  let modelsOk = true;
+  try {
+    const gl = new GLTFLoader();
+    await Promise.all(NAMES.map(async (n) => {
+      const root = (await gl.loadAsync(KK + n + '.gltf')).scene;
+      const bb = new THREE.Box3().setFromObject(root), sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
+      const wrap = new THREE.Group(); root.position.set(-ce.x, -bb.min.y, -ce.z); wrap.add(root);
+      root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) o.material.roughness = 1; } });
+      lib[n] = { wrap, fx: Math.max(sz.x, sz.z), fy: sz.y };
+    }));
+  } catch (e) { modelsOk = false; console.warn('models unavailable, using shapes', e); }
+  const F = 1.6;
+  const pick = (arr) => arr[(r() * arr.length) | 0];
+  const add = (name, x, z, rotY, tier, vmin, vmax) => {
+    const L = lib[name], v = vmin + r() * (vmax - vmin), sc = F * v;
+    const m = L.wrap.clone(true); m.scale.setScalar(sc); m.position.set(x, 0, z); m.rotation.y = rotY;
+    const s = L.fx * sc / 2, h = L.fy * sc, vh = Math.min(Math.max(h, s * 0.8), s * 2.6);
+    if (tier === 0) m.traverse((q) => { if (q.isMesh) q.castShadow = false; });
+    el.arena.group.add(m); objs.push({ m, s, h, vh, sc, st: 0, t: 0, x, z, tier });
+  };
+  if (modelsOk) {
+    const PARK = ['firehydrant', 'bench', 'bush', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B'];
+    const POLES = ['streetlight', 'streetlight', 'trafficlight_A', 'trafficlight_B', 'trafficlight_C'];
+    // tier 0 small props: bushes, benches, boxes in the park and on the sidewalks; none on the road
+    for (let i = 0; i < 96; i++) {
+      let x, z, c; do { x = (r() - 0.5) * 2 * 16.2; z = (r() - 0.5) * 2 * 16.2; c = Math.max(Math.abs(x), Math.abs(z)); } while ((c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1) || Math.hypot(x, z) < 2.6);
+      add(pick(PARK), x, z, r() * 6.28, 0, 0.9, 1.35);
+    }
+    // street poles only along the sidewalk edges next to the road, spaced out, facing the road
+    for (let side = 0; side < 4; side++) for (let k = 0; k < 6; k++) for (const inner of [true, false]) {
+      const along = -14.5 + (k + 0.5) * (29 / 6) + (r() - 0.5) * 0.8, off = inner ? ZONE.walk1 - 0.55 : ZONE.road + 0.6;
+      if (r() < 0.45) continue;
+      const rot = [0, Math.PI, -Math.PI / 2, Math.PI / 2][side] + (inner ? Math.PI : 0);
+      const x = side === 0 ? along : side === 1 ? along : side === 2 ? -off : off;
+      const z = side === 0 ? -off : side === 1 ? off : along;
+      add(pick(POLES), x, z, rot, 0, 0.9, 1.1);
+    }
+    // tier 1: cars on the ring road, two lanes, facing along the lane
+    const lanes = [ZONE.walk1 + (ZONE.road - ZONE.walk1) * 0.27, ZONE.walk1 + (ZONE.road - ZONE.walk1) * 0.73];
+    const CARS = ['car_hatchback', 'car_police', 'car_sedan', 'car_stationwagon', 'car_taxi'];
+    let nc = 0; for (let side = 0; side < 4; side++) for (let li = 0; li < 2; li++) for (let k = 0; k < 4; k++) {
+      const along = -ZONE.road + 1.6 + (k + 0.15 + r() * 0.7) * ((2 * ZONE.road - 3.2) / 4), perp = lanes[li], dirSign = li ? -1 : 1;
+      let x, z, rot;
+      if (side === 0) { x = along; z = -perp; rot = dirSign > 0 ? Math.PI / 2 : -Math.PI / 2; }
+      else if (side === 1) { x = along; z = perp; rot = dirSign > 0 ? -Math.PI / 2 : Math.PI / 2; }
+      else if (side === 2) { x = -perp; z = along; rot = dirSign > 0 ? 0 : Math.PI; }
+      else { x = perp; z = along; rot = dirSign > 0 ? Math.PI : 0; }
+      if (r() < 0.12) continue;
+      add(pick(CARS), x, z, rot, 1, 0.95, 1.1); nc++;
+    }
+    for (let i = 0; i < 6; i++) { const a = r() * 6.28; const c = lanes[0] + r() * 2; add(r() < 0.6 ? 'dumpster' : 'watertower', (r() < 0.5 ? -1 : 1) * (ZONE.park + 0.6 + r() * 1.0), (r() - 0.5) * 2 * 8, 0, 1, 1.0, 1.2); }
+    // tier 2: buildings on the outer lots, facing the road
+    const BLD = ['building_A', 'building_B', 'building_C', 'building_D', 'building_E', 'building_F', 'building_G', 'building_H'];
+    const lot = ZONE.walk2 + 1.9;
+    for (let side = 0; side < 4; side++) for (let k = 0; k < 9; k++) {
+      const along = -17.2 + (k + 0.5) * (34.4 / 9) + (r() - 0.5) * 0.3;
+      const rot = [0, Math.PI, Math.PI / 2, -Math.PI / 2][side];
+      const x = side === 0 ? along : side === 1 ? along : side === 2 ? -lot : lot;
+      const z = side === 0 ? -lot : side === 1 ? lot : along;
+      add(pick(BLD), x, z, rot, 2, 0.74, 0.88);
+    }
+  } else {
+    const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
+    const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
+    const N = opts.count || 200;
+    for (let i = 0; i < N; i++) {
+      const k = r(); const tier = k < 0.5 ? 0 : k < 0.8 ? 1 : 2;
+      const s = tier === 0 ? 0.12 + r() * 0.2 : tier === 1 ? 0.35 + r() * 0.45 : 0.9 + r() * 1.0;
+      let x = (r() - 0.5) * 2 * LIM, z = (r() - 0.5) * 2 * LIM; if (Math.hypot(x, z) < 3) x += 4;
+      const gi = tier === 0 ? (r() < 0.5 ? 0 : 3) : tier === 1 ? (r() < 0.5 ? 1 : 0) : (r() < 0.5 ? 2 : 1);
+      const m = new THREE.Mesh(geos[gi], mats[(r() * COLS.length) | 0]);
+      const h = s * (gi === 3 ? 1.9 : 1 + r() * 1.6); m.scale.set(s * 2, h, s * 2); m.position.set(x, 0, z); m.rotation.y = r() * 6.28; m.castShadow = true; m.receiveShadow = true;
+      el.arena.group.add(m); objs.push({ m, s, h, vh: h, shape: true, sx: s * 2, sy: h, st: 0, t: 0, x, z });
+    }
   }
   el.updateShadow();
   // hole marker
@@ -80,7 +166,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
     // objects
     for (const o of objs) {
-      if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; o.m.scale.set(o.s * 2 * sc, o.h * sc, o.s * 2 * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * o.s * o.h * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.score += Math.round(o.s * o.h * 40 * Math.min(5, g.combo)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
+      if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; g.R = Math.sqrt(g.R * g.R + g.k * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
       if (o.st === 2) continue;
       const dx = g.px - o.m.position.x, dz = g.pz - o.m.position.z, d = Math.hypot(dx, dz);
       if (o.s <= g.R * 0.45) { const reach = g.R * 1.9; if (d < reach) { const p = 1 - d / reach, f = 9 * p * p * dt; o.m.position.x += dx / d * f - dz / d * f * 0.5; o.m.position.z += dz / d * f + dx / d * f * 0.5; } if (d < g.R * 0.5) { o.st = 1; o.t = 0; } }
@@ -97,7 +183,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     el.render(Math.min(raw / 1000, dtCap));
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
-  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); o.m.scale.set(o.s * 2, o.h, o.s * 2); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: 0.9, eaten: 0, state: 'play', time: opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } hidden = true; Object.assign(g, { vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: 0.9, eaten: 0, state: 'play', time: opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
   g.step = step;
   renderer.setAnimationLoop(loop);
   g.el = el; g.objs = objs; g.camera = camera; g.grid = grid; g.floor = floor;
