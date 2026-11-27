@@ -18,7 +18,7 @@ const KEYP = 'swallow-prof-v1';
 const blank = () => ({ v: 1, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0], modeTime: [null, null, null, null], dayBest: { day: 0, rv: 0, score: 0, time: null } });
 const minT = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
 function addRun(p, x) {
-  p.plays++; if (x.win) p.wins++; p.xp += gain(x); p.score += x.score; p.eaten += x.eaten; p.prop += x.prop || 0; p.car += x.car || 0; p.bld += x.bld || 0; p.used += x.used;
+  p.plays++; if (x.win) p.wins++; p.xp += gain(x); p.score += x.score; p.eaten += x.eaten; p.prop += x.prop || 0; p.car += x.car || 0; p.bld += x.bld || 0; p.orbs = (p.orbs || 0) + (x.orbs || 0); p.used += x.used;
   p.bestScore = Math.max(p.bestScore, x.score); p.bestDiam = Math.max(p.bestDiam, x.diam); p.bestCombo = Math.max(p.bestCombo, x.combo);
   const md = x.mode || 0, t = x.win ? x.used : null;
   if (x.win) p.bestTime = minT(p.bestTime, x.used);
@@ -42,7 +42,7 @@ const fmt = (v, d = 0) => Number(v).toFixed(d);
 function record(s) {
   const p = loadProf(), xp0 = p.xp, runs = load();
   const used = (g.timeLimit || 90) - s.time, bc = g.byCat || {};
-  const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10, mode, day: mode === 3 ? today() : 0, rv: mode === 3 ? RV : 0, prop: bc.prop || 0, car: bc.car || 0, bld: bc.bld || 0 };
+  const run = { t: Date.now(), win: s.state === 'win', score: s.score, diam: s.diam, eaten: s.eaten, combo: Math.max(maxCombo, g.maxCombo || 0), used: Math.round(used * 10) / 10, mode, day: mode === 3 ? today() : 0, rv: mode === 3 ? RV : 0, orbs: g.orbs || 0, prop: bc.prop || 0, car: bc.car || 0, bld: bc.bld || 0 };
   const bestS = mode === 3 ? (p.dayBest.day === today() && p.dayBest.rv === RV ? p.dayBest.score : 0) : p.modeBest[mode];
   const bestT = mode === 3 ? (p.dayBest.day === today() && p.dayBest.rv === RV ? p.dayBest.time : null) : p.modeTime[mode];
   addRun(p, run); runs.push(run); const ok = store(runs) & setKey(KEYP, p);
@@ -53,7 +53,7 @@ function record(s) {
 }
 function dash() {
   const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today() && p.dayBest.rv === RV;
-  const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성', p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간', Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개']];
+  const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성', p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간', Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개'], ['시간 구슬', (p.orbs || 0) + '개']];
   const xp = p.xp, li = lvOf(xp), nx = LV[li + 1];
   $('lvl').innerHTML = '<b>' + LV[li][1] + '</b> · 레벨 ' + (li + 1) + '<br><span>경험치 ' + xp + (nx ? ' / 다음 ' + nx[0] : ' · 최고 레벨') + '</span>';
   $('lvl').style.borderColor = LV[li][2];
@@ -68,7 +68,7 @@ const stats = (s) => {
   $('t').textContent = s.time + '초'; $('s').textContent = s.score + '점';
   $('fill').style.width = Math.max(0, Math.min(100, (s.diam - 1.8) / (s.goal - 1.8) * 100)) + '%';
   $('sub').textContent = s.diam + 'm / 목표 ' + s.goal + 'm' + (mode === 3 ? ' · ' + dmod().n : '');
-  $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
+  $('combo').textContent = s.bonus ? '+5초 시간 구슬!' : s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
   if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').textContent = s.score + '점 · 구멍 ' + s.diam + 'm · ' + s.eaten + '개 · 남은 ' + s.time + '초'; $('end').style.display = 'flex'; }
 };
