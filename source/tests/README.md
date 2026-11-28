@@ -84,6 +84,8 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 
 `node tests/run-regression.mjs storage-denied` throws a test-only quota error on storage writes after a run begins. It forces a goal-sized radius through the real stats handler, checks visible non-saving warnings, dashboard access and replay, and confirms no run was silently saved. It does not change a person's browser storage policy.
 
+`node tests/run-regression.mjs startup-round-empty startup-round-invalid startup-mode` loads synthetic incomplete/invalid round or fractional mode values before page initialization. It checks safe defaults, preserved valid best/bonuses, bonus caps, pending choice and playable starts. These isolated fixtures do not represent real progress or a real user's storage. The ordinary pending-round continuation remains covered by `round-pending`.
+
 `node tests/run-regression.mjs storage-shapes` injects incomplete story/profile JSON, a non-array recent list and invalid rows into isolated storage. It checks story selection, retained valid score/XP and readable statistics. It does not recover invalid values or rewrite the source data on read; invalid recent rows are excluded from calculations. It is not a damaged real-user profile test.
 
 `node tests/run-regression.mjs storage-refresh` changes isolated stored history while a run is open, then forces a result. It checks merging a later-added run and honoring a cleared history instead of restoring a cached profile. It models storage changes in one tab, not simultaneous cross-tab writes at the same instant.

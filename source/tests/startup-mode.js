@@ -1,0 +1,1 @@
+(()=>{const $=id=>document.getElementById(id),g=window.__g;g.el.renderer.setAnimationLoop(null);$('go').onclick();return {ok:g.state==='play'&&g.time===90&&g.goal===4,time:g.time,goal:g.goal};})()

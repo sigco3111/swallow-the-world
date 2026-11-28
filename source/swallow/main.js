@@ -52,7 +52,7 @@ let stage = 0;
 const gain = (x) => Math.floor(x.score / 10) + (x.win ? 50 : 0);
 const lvOf = (xp) => { let i = 0; while (i + 1 < LV.length && xp >= LV[i + 1][0]) i++; return i; };
 let mode = 0, cfg = null;   // cfg: snapshot taken when a run starts (mode, day, rule version, time, goal, modifier); everything about that run reads it, so a midnight crossing cannot mix days
-try { mode = Math.min(MODES.length - 1, Math.max(0, +localStorage.getItem('swallow-mode') || 0)); } catch {}
+try { const storedMode = +localStorage.getItem('swallow-mode'); mode = Number.isInteger(storedMode) && storedMode >= 0 && storedMode < MODES.length ? storedMode : 0; } catch {}
 const KEYP = 'swallow-prof-v1';
 const blank = () => ({ v: 2, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0, 0, 0, 0], modeTime: [null, null, null, null, null, null, null], dayBest: { day: 0, rv: 0, score: 0, time: null } });
 const minT = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
@@ -232,7 +232,12 @@ mpick.querySelectorAll('.mp').forEach((b) => { b.onclick = () => { freeMap = b.d
 const NRK = 'swallow-nr-v1'; const NRCAP = 5;   // bonuses persist across failed runs, at most 5 picks per kind
 const nrNew = () => ({ v: 1, round: 1, b: { s: 0, t: 0, g: 0 }, best: 0, pend: false, map: MAPLIST[(Math.random() * MAPLIST.length) | 0].id, seed: 1 + ((Math.random() * 996) | 0) });
 let NR; try { NR = JSON.parse(localStorage.getItem(NRK)); } catch {}
-if (!NR || NR.v !== 1 || !MAPLIST.some((q) => q.id === NR.map)) NR = nrNew();
+if (!NR || NR.v !== 1) NR = nrNew();
+else {
+  const fallback = nrNew(), count = (v, d) => Number.isSafeInteger(v) && v >= 0 ? v : d;
+  NR = {v:1, round:Math.max(1,count(NR.round,1)), best:count(NR.best,0), pend:NR.pend===true, map:MAPLIST.some(q=>q.id===NR.map)?NR.map:fallback.map, seed:Number.isInteger(NR.seed)&&NR.seed>=1&&NR.seed<=996?NR.seed:fallback.seed, b:Object.fromEntries(['s','t','g'].map(k=>[k,Math.min(NRCAP,count(NR.b?.[k],0))]))};
+  if (Object.values(NR.b).every(n=>n===NRCAP)) NR.pend = false;
+}
 const nrSave = () => { try { localStorage.setItem(NRK, JSON.stringify(NR)); } catch {} };
 const nrGoal = () => Math.min(12, 8 + Math.floor((NR.round - 1) / 2));
 const nrMod = () => ({ n: NR.round + '회차 · ' + MAPLIST.find((q) => q.id === NR.map).n, startR: 0.9 + 0.12 * NR.b.s, grow: 1 + 0.06 * NR.b.g });

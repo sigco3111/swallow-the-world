@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name.startsWith('startup-'))return r.ok;
  if(name==='storage-shapes')return r.length===4&&r.every(x=>x.ok);
  if(name==='storage-refresh')return r.merge&&r.best&&r.clear;
  if(name==='storage-denied')return r.first&&r.warning&&r.dashboard&&r.note&&r.replay&&r.noRecord;
@@ -63,6 +64,9 @@ try{
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
   if(['result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
   if(name==='round-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:2,b:{s:1,t:0,g:0},best:1,pend:true,map:'town',seed:37}));`})).result.identifier;
+  if(name==='startup-round-empty')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,map:'town',round:3,best:2,seed:37,pend:false}));`})).result.identifier;
+  if(name==='startup-round-invalid')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,map:'town',round:-2,best:7,seed:'bad',pend:true,b:{s:2,t:99,g:-1}}));`})).result.identifier;
+  if(name==='startup-mode')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','2.5');`})).result.identifier;
   await send('Page.navigate',{url:base+'/'});let ready=false;for(let n=0;n<100;n++){await delay(500);if(await evaluate('window.__ready===true')){ready=true;break;}}if(!ready)throw Error('Game readiness timeout');
   errors.length=0;
   const started=Date.now(),script=await fs.readFile(path.join(testsDir,name+'.js'),'utf8'),raw=await evaluate(script),result=typeof raw==='string'?JSON.parse(raw):raw,pass=check(name,result)&&errors.length===0;

@@ -1,0 +1,1 @@
+(()=>{const $=id=>document.getElementById(id),g=window.__g;g.el.renderer.setAnimationLoop(null);const visible=getComputedStyle($('start')).display!=='none';$('go').onclick();return {ok:visible&&g.state==='play'&&g.time===90&&g.R===.9&&g.goal===4.5,visible,time:g.time,radius:g.R,goal:g.goal};})()
