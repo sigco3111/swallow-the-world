@@ -2,6 +2,7 @@
 Run from the source/ folder after `npm ci && npm run build:swallow`:  python3 swallow/make_notices.py
 """
 import html
+import subprocess, shutil
 R = './'
 parts = [
  ("elements-ko (MIT) https://github.com/sigco3111/elements-ko  LICENSE", open(R + 'LICENSE').read()),
@@ -23,4 +24,11 @@ parts.extend([
  ("이 게임에서 만든 그림과 물체", "등장인물 4명의 웹툰풍 초상화는 이 게임을 위해 생성했습니다. 후반 작업 구역의 복셀 물체, 사람과 동물의 코드 모형, 바닥 무늬와 마법진은 게임 코드로 만들었습니다. 외부 게임의 그림이나 복셀 물체를 복사하지 않았습니다."),
 ])
 body = ''.join('<h2>%s</h2><pre>%s</pre>' % (html.escape(a), html.escape('\n'.join(line.rstrip() for line in b.splitlines()))) for a, b in parts)
-open('dist-swallow/NOTICES.html', 'w').write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오픈소스 고지</title><style>body{font-family:system-ui,"Noto Sans KR","Malgun Gothic",sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#f3f3f3;padding:10px;border-radius:8px}</style></head><body><h1>오픈소스 고지</h1>' + body + '</body></html>')
+# Build a separate, complete subset for these Korean notice labels when the source TTF is available.
+font='swallow/fonts/noto-sans-kr-notices-700.woff2'
+if __import__('os').path.exists('/downloads/ast/NotoSansKR.ttf'):
+    open('/tmp/swallow-notice-glyphs.txt','w').write('오픈소스 고지'+''.join(a+b for a,b in parts))
+    subprocess.run(['fonttools','varLib.instancer','/downloads/ast/NotoSansKR.ttf','wght=700','-o','/tmp/swallow-notices-700.ttf'],check=True,stdout=subprocess.PIPE)
+    subprocess.run(['pyftsubset','/tmp/swallow-notices-700.ttf','--text-file=/tmp/swallow-notice-glyphs.txt','--flavor=woff2','--output-file='+font],check=True)
+if __import__('os').path.exists(font): shutil.copyfile(font,'dist-swallow/notices-font.woff2')
+open('dist-swallow/NOTICES.html', 'w').write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오픈소스 고지</title><style>@font-face{font-family:NoticeKR;src:url(notices-font.woff2) format("woff2");font-weight:700}body{overflow-wrap:anywhere;word-break:break-word;font-family:NoticeKR,system-ui,"Noto Sans KR","Malgun Gothic",sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#f3f3f3;padding:10px;border-radius:8px}</style></head><body><h1>오픈소스 고지</h1>' + body + '</body></html>')
