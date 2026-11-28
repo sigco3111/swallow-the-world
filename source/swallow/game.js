@@ -209,7 +209,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
         for (const [cx, cz] of [[-2.9, -1.8], [2.9, -1.8], [-2.9, 1.8], [2.9, 1.8]]) { const c = new THREE.Mesh(colG2, steel2); c.position.set(cx, 1.3, cz); cp.add(c); }
         cp.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
         cp.position.set(-7, 0, -3); el.arena.group.add(cp);
-        objs.push({ name: 'canopy', cat: 'bld', m: cp, s: 1.6, h: 2.8, vh: 1.5, sc: 1, fixed: true, st: 0, t: 0, x: -7, z: -3, tier: 2, cl: 7 }); }
+        objs.push({ name: 'canopy', cat: 'bld', m: cp, s: 1.5, h: 2.8, vh: 1.8, sc: 1, fixed: true, st: 0, t: 0, x: -7, z: -3, tier: 2, cl: 7 }); }
       // three pumps under the canopy
       for (let i = 0; i < 3; i++) { const pm = new THREE.Group();
         const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.34), red); body.position.y = 0.45; pm.add(body);
@@ -244,7 +244,17 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       deAdd('fo:rock_largeB', -9.5, 6.5, 0.4, 2, 1.15, 0.7); deAdd('fo:rock_largeC', 12.8, -7.8, 1.4, 2, 1.15, 0.7);
       // endgame bridge: a live run plateaued at 6.5m with only the canopy left, so rock mesas and tall palms fill 1.35-1.5
       deAdd('fo:rock_largeA', 8, -13.2, 0.2, 2, 1.35, 0.9); deAdd('fo:rock_largeB', -14, 10.2, 1.1, 2, 1.35, 0.9);
-      deAdd('fo:tree_palmDetailedTall', -8.2, 13.8, 2.6, 2, 1.2, 1.7); deAdd('fo:tree_palmDetailedTall', 14.2, -13.6, 0.9, 2, 1.2, 1.7); }
+      deAdd('fo:tree_palmDetailedTall', -8.2, 13.8, 2.6, 2, 1.2, 1.7); deAdd('fo:tree_palmDetailedTall', 14.2, -13.6, 0.9, 2, 1.2, 1.7);
+      // budget top-up: a full-clear run with bomb hits walled at 6.9m, so a tanker and giant cacti carry the last stretch
+      { const tk = new THREE.Group();
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 3.4, 16).rotateZ(Math.PI / 2), steel2); tank.position.y = 1.05; tk.add(tank);
+        const cab1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 1.2), dark); cab1.position.set(-1.1, 0.35, 0); tk.add(cab1);
+        const cab2 = cab1.clone(); cab2.position.x = 1.1; tk.add(cab2);
+        const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.87, 0.87, 0.5, 16).rotateZ(Math.PI / 2), red); stripe.position.y = 1.05; tk.add(stripe);
+        tk.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+        tk.position.set(-13.2, 0, -10.6); tk.rotation.y = 0.5; el.arena.group.add(tk);
+        objs.push({ name: 'tanker', cat: 'bld', m: tk, s: 1.55, h: 1.9, vh: 1.5, sc: 1, fixed: true, st: 0, t: 0, x: -13.2, z: -10.6, tier: 2, cl: 7 }); }
+      deAdd('fo:cactus_tall', -9, 9.5, 0.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', 9, -5.5, 1.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', -5.5, -10.5, 2.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', 10.5, 10.8, 0.9, 1, 0.95, 0.95); }
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
