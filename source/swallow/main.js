@@ -177,7 +177,7 @@ const renderStages = () => {
 };
 $('hero').onclick = () => { mode = 5; try { localStorage.setItem('swallow-mode', '5'); } catch {} window.__stageSet = false; showMode(); $('go').click(); };
 $('hbtn').onclick = () => { const h = $('help'); h.open = !h.open; if (h.open) h.scrollIntoView({ block: 'end' }); };
-const MAPLIST = [{ id: 'park', n: '공원' }, { id: 'plaza', n: '중앙 광장' }, { id: 'lot', n: '주차장 단지' }, { id: 'harbor', n: '항구 창고' }, { id: 'town', n: '시가지' }, { id: 'construction', n: '공사 현장' }, { id: 'amusement', n: '놀이공원' }, { id: 'forest', n: '숲 마을' }, { id: 'desert', n: '사막 주유소' }];   // free-mode picker; new maps are appended here
+const MAPLIST = [{ id: 'park', n: '공원' }, { id: 'plaza', n: '중앙 광장' }, { id: 'lot', n: '주차장 단지' }, { id: 'harbor', n: '항구 창고' }, { id: 'town', n: '시가지' }, { id: 'construction', n: '공사 현장' }, { id: 'amusement', n: '놀이공원' }, { id: 'forest', n: '숲 마을' }, { id: 'desert', n: '사막 주유소' }, { id: 'farm', n: '농장' }];   // free-mode picker; new maps are appended here
 let freeMap = 'park'; try { const s = localStorage.getItem('swallow-map'); if (MAPLIST.some((q) => q.id === s)) freeMap = s; } catch {}
 const mpick = document.createElement('div'); mpick.id = 'mpick'; mpick.className = 'row'; mpick.style.display = 'none';
 mpick.innerHTML = '<span>맵</span>' + MAPLIST.map((q) => '<button type="button" class="mp" data-id="' + q.id + '">' + q.n + '</button>').join('');
