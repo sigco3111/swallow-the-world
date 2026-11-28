@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='overlay-input')return ['initial','reading','back','dashboard','result','resultDash'].every(k=>r[k].same)&&r.oneRecord;
  if(name==='pointer-owner')return ['initial','secondIgnored','firstAlive','otherCancelIgnored','primaryClear','noOrphan','nextAccepted'].every(k=>r[k]);
  if(name==='pointer-menu')return r.drag&&r.cancels.every(x=>x.clear)&&r.pause&&r.stale&&r.fresh&&r.buttons.every(x=>x.visible&&x.height>=44);
  if(name==='visibility-pause')return r.hidden.paused&&r.hidden.keys===0&&r.hidden.menu&&r.hidden.time===0&&r.hidden.move===0&&r.hidden.input===0&&r.waits&&r.resumes&&r.reading;
@@ -67,7 +68,7 @@ try{
  for(const name of names){
   if(fixtureId){await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixtureId});fixtureId=null;}
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
-  if(['result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
+  if(['overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
   if(name==='daily-midnight')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`const RealDate=Date;window.__virtualDate=new RealDate(2026,10,29,23,59,50).getTime();window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:[window.__virtualDate]));}static now(){return window.__virtualDate;}};const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};localStorage.setItem('swallow-mode','3');`})).result.identifier;
   if(name==='round-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:2,b:{s:1,t:0,g:0},best:1,pend:true,map:'town',seed:37}));`})).result.identifier;
   if(name==='records-reset')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,map:'town',round:3,best:2,seed:37,pend:false,b:{s:2,t:1,g:0}}));`})).result.identifier;
