@@ -498,8 +498,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       putAll(G.blds, []); putAll(G.poles, []); putAll(G.misc, []); putAll(G.cl1, []); putAll(G.cl2, []); G.lm.forEach(hideO);
       G.cl7.forEach((o) => putO(o, o.x, o.z, o.m.rotation.y));
       G.cars.forEach((o, i) => { const lane = i % 4, p = lane < 2 ? [-13 + (i >> 1) * 2.5, lane ? 1.0 : -1.0, lane ? Math.PI : 0] : [lane === 2 ? -1.0 : 1.0, -13 + (i >> 1) * 2.5, lane === 2 ? Math.PI / 2 : -Math.PI / 2]; if (R() < 0.55 && Math.abs(p[0]) < 15 && Math.abs(p[1]) < 15) putO(o, p[0], p[1], p[2]); else hideO(o); });
-      putAll(G.props.slice(0, 6), [[-5.4, -6.8, 0.4], [-2.8, -7.6, 2.2], [3.4, 4.4, 1.1], [-3.8, 4.8, 2.9], [5.4, -2.4, 0.2], [-6.8, 1.8, 1.7]]);
-      scatter(G.props.slice(6), R, 14.5, (x, z) => !(x > -14 && x < 0 && z > -9 && z < 3) && Math.abs(z) > 2.6 && Math.abs(x) > 2.6 && Math.hypot(x, z) > 2.6);
+      putAll(G.props.slice(0, 10), [[2.2, 0.5, 0.4], [-2.2, -0.5, 2.2], [0.6, 2.4, 1.1], [-0.6, -2.4, 2.9], [3.2, 2.8, 0.2], [-3.2, -2.8, 1.7], [-4.4, -6.4, 0.9], [-6.2, -6.8, 2.5], [1.8, -4.6, 1.3], [-1.8, 4.6, 0.5]]);   // opening food rings the road-crossing spawn
+      scatter(G.props.slice(10), R, 14.5, (x, z) => !(x > -14 && x < 0 && z > -9 && z < 3) && Math.abs(z) > 2.6 && Math.abs(x) > 2.6 && Math.hypot(x, z) > 2.6);
     },
   };
   const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap, amusement: amusementMap, forest: forestMap, desert: desertMap };
