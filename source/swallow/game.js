@@ -106,10 +106,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       add(pick(BLD), x, z, rot, 2, 0.74, 0.88);
     }
     // content clusters appended last so the earlier layout stays the same: a parking lot (6 cars) and a work yard (dumpsters and water towers) inside the park corners
-    for (let cx = 0; cx < 2; cx++) for (let cz = 0; cz < 3; cz++) add(pick(CARS), 5.8 + cx * 2.8, -5.8 - cz * 1.9, cx ? Math.PI / 2 : -Math.PI / 2, 1, 0.95, 1.1);
-    for (let i = 0; i < 6; i++) add(i % 2 ? 'watertower' : 'dumpster', -9.0 + (i % 3) * 1.9 + (i < 3 ? 0 : 0.9), 5.6 + Math.floor(i / 3) * 2.8, r() * 6.28, 1, 1.0, 1.2);
+    for (let cx = 0; cx < 2; cx++) for (let cz = 0; cz < 3; cz++) { add(pick(CARS), 5.8 + cx * 2.8, -5.8 - cz * 1.9, cx ? Math.PI / 2 : -Math.PI / 2, 1, 0.95, 1.1); objs[objs.length - 1].cl = 1; }
+    for (let i = 0; i < 6; i++) { add(i % 2 ? 'watertower' : 'dumpster', -9.0 + (i % 3) * 1.9 + (i < 3 ? 0 : 0.9), 5.6 + Math.floor(i / 3) * 2.8, r() * 6.28, 1, 1.0, 1.2); objs[objs.length - 1].cl = 2; }
     // late-growth landmarks: four large buildings inside the park, only edible once the hole is big (appended last so earlier layout stays the same)
-    [[-7.5, -7.5, 0.7], [7.5, 7.5, 0.7], [0, -8.6, 0.7], [0, 8.6, 0.7]].forEach(([x, z, rr], q) => add(['building_H', 'building_G', 'building_F', 'building_E'][q], x, z, rr * q, 2, 1.15, 1.3));
+    [[-7.5, -7.5, 0.7], [7.5, 7.5, 0.7], [0, -8.6, 0.7], [0, 8.6, 0.7]].forEach(([x, z, rr], q) => { add(['building_H', 'building_G', 'building_F', 'building_E'][q], x, z, rr * q, 2, 1.15, 1.3); objs[objs.length - 1].lm = 1; });
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
@@ -234,7 +234,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   let last = performance.now(), acc = 0, ft = [], hidden = false;
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); hidden = true; } });
   const step = (dt, real = dt) => {
-    if (g.state === 'play') { g.time -= real; g.elapsed = (g.elapsed || 0) + real; g.comboT -= real; if (g.R >= g.goal) { g.state = 'win'; g.auto = false; } else if (g.time <= 0) { g.time = 0; g.state = 'lose'; g.auto = false; } }
+    if (g.state === 'play') { g.time -= real; g.elapsed = (g.elapsed || 0) + real; g.comboT -= real; if (g.R >= g.goal || (g.objv && (g.objv.k === 'eat' ? g.eaten : g.objv.k === 'score' ? g.score : (g.gems || 0)) >= g.objv.t)) { g.state = 'win'; g.auto = false; } else if (g.time <= 0) { g.time = 0; g.state = 'lose'; g.auto = false; } }
     const frozen = g.state !== 'play';
     // input in screen space: up = away from the camera
     let sx = g.inX, sy = g.inY; const k = g.keys;
@@ -248,7 +248,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     g.px = Math.max(-LIM, Math.min(LIM, g.px)); g.pz = Math.max(-LIM, Math.min(LIM, g.pz));
     grid.position.set(Math.round(g.px / 2) * 2, 0.01, Math.round(g.pz / 2) * 2);
     follow.set(g.px, 0, g.pz);
-    g_spin && g_spin(dt, g.R); hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); g.orbFlash = Math.max(0, (g.orbFlash || 0) - dt); if (!frozen) g.magnet = Math.max(0, (g.magnet || 0) - real); if (!frozen && (g.elapsed || 0) > 8) { g.rainT = (g.rainT || 0) + real; if (g.rainT > 20) { const o = objs.find((q) => q.rain && q.st === 2); if (o) { g.rainT = 0; g.rainN = (g.rainN || 0) + 1; const a = Math.random() * 6.283, dd = 4 + Math.random() * 3; o.x = Math.max(-9.5, Math.min(9.5, g.px + Math.cos(a) * dd)); o.z = Math.max(-9.5, Math.min(9.5, g.pz + Math.sin(a) * dd)); o.m.position.set(o.x, o.y, o.z); o.m.scale.setScalar(o.sc * 0.55); o.m.visible = true; o.st = 3; o.life = 2; } } } hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
+    g_spin && g_spin(dt, g.R); hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); g.orbFlash = Math.max(0, (g.orbFlash || 0) - dt); if (!frozen) g.magnet = Math.max(0, (g.magnet || 0) - real); if (!frozen && (g.elapsed || 0) > 8) { g.rainT = (g.rainT || 0) + real; if (g.rainT > 20) { const o = objs.find((q) => q.rain && q.st === 2 && !q.off); if (o) { g.rainT = 0; g.rainN = (g.rainN || 0) + 1; const a = Math.random() * 6.283, dd = 4 + Math.random() * 3; o.x = Math.max(-9.5, Math.min(9.5, g.px + Math.cos(a) * dd)); o.z = Math.max(-9.5, Math.min(9.5, g.pz + Math.sin(a) * dd)); o.m.position.set(o.x, o.y, o.z); o.m.scale.setScalar(o.sc * 0.55); o.m.visible = true; o.st = 3; o.life = 2; } } } hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
     // objects
     for (const o of objs) {
       if (o.st === 1) { o.t += dt / 0.45; const u = Math.min(1, o.t); const sc = 1 - u; o.m.position.x += (g.px - o.m.position.x) * 0.2; o.m.position.z += (g.pz - o.m.position.z) * 0.2; if (o.shape) o.m.scale.set(o.sx * sc, o.sy * sc, o.sx * sc); else o.m.scale.setScalar(o.sc * sc); if (u >= 1) { o.st = 2; o.m.visible = false; const R0 = g.R; g.R = Math.sqrt(g.R * g.R + g.k * (g.growMul || 1) * o.s * o.vh * o.s * 4 / (1 + g.R * 0.15)); g.eaten++; if (o.cat === 'orb') { g.time += 5; g.orbs = (g.orbs || 0) + 1; g.orbFlash = 1.2; g.flashText = '+5초 시간 구슬!'; } else if (o.cat === 'mag') { g.mags = (g.mags || 0) + 1; g.magnet = 6; g.orbFlash = 1.2; g.flashText = '자석! 6초 동안 끌어당겨요'; } else if (o.cat === 'gem') { g.gems = (g.gems || 0) + 1; g.score += Math.round(250 * (g.scoreMul || 1)); g.orbFlash = 1.2; g.flashText = '보석! +250점'; } else if (o.cat === 'bomb') { g.R = Math.min(R0, Math.max(Math.min(g.R, 0.9), g.R * 0.88)); g.bombs = (g.bombs || 0) + 1; g.combo = 0; g.comboT = 0; g.orbFlash = 1.4; g.flashText = '가시 폭탄! 구멍이 줄었어요'; el.setParam(wind, 'size', sizeFor(g.R)); } else g.byCat[o.cat] = (g.byCat[o.cat] || 0) + 1; g.pop = 1; g.combo = g.comboT > 0 ? g.combo + 1 : 1; g.comboT = 1.5; g.maxCombo = Math.max(g.maxCombo || 0, g.combo); g.score += Math.round(o.s * o.vh * 40 * Math.min(5, g.combo) * (g.scoreMul || 1)); el.setParam(wind, 'size', sizeFor(g.R)); } continue; }
@@ -274,7 +274,21 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     el.render(Math.min(raw / 1000, dtCap));
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, elapsed: g.elapsed || 0, orbs: g.orbs || 0, bombs: g.bombs || 0, mag: Math.ceil(g.magnet || 0), msg: (g.orbFlash || 0) > 0 ? g.flashText : '', total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
-  g.restart = () => { for (const o of objs) { o.st = 0; o.t = 0; o.m.visible = true; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  g.restart = () => { for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  // scenario maps: a re-skin and subset of the same city (floor tint, kept share of props/cars/buildings, which clusters and landmarks exist, pickup counts, falling-bomb pool); call before restart
+  g.setMap = (m = {}) => {
+    floor.material.color.set(m.tint || 0xffffff);
+    const kp = m.keep || {}, cnt = {}, lim = { orb: m.orbs, bomb: m.bombs, gem: m.gems, mag: m.mags }, cl = m.cl || [1, 2];
+    objs.forEach((o, i) => {
+      let off = false;
+      if (o.rain) { cnt.rain = (cnt.rain || 0) + 1; off = m.rain != null && cnt.rain > m.rain; }
+      else if (lim[o.cat] != null) { cnt[o.cat] = (cnt[o.cat] || 0) + 1; off = cnt[o.cat] > lim[o.cat]; }
+      else if (o.cl) off = !cl.includes(o.cl);
+      else if (o.lm) off = m.lm === false;
+      else if (kp[o.cat] != null) off = ((Math.imul(i + 1, 2654435761) >>> 0) % 1000) / 1000 >= kp[o.cat];
+      o.off = off;
+    });
+  };
   g.setTint = (hex) => { if (SG) SG.color.set(hex); };
   // daily layout: orbs and bombs move with a seed (0 = the fixed default layout); props, cars and buildings stay fixed
   g.relayout = (seed = 0) => { const ro = rnd(777 + seed * 131), rb = rnd(4242 + seed * 977); const orbs = objs.filter((q) => q.cat === 'orb'), bombs = objs.filter((q) => q.cat === 'bomb' && !q.rain);
