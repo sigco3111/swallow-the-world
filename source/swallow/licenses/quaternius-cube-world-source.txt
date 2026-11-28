@@ -1,0 +1,25 @@
+Quaternius Cube World Kit, animal models: Dog, Sheep, Chicken
+Retrieved 2026-11-29.
+
+Original publisher pack page:
+https://quaternius.com/packs/cubeworldkit.html
+The pack-specific license badge links CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Repository copies used, each individually marked Public Domain (CC0):
+https://poly.pizza/m/2kUk0QqpCg
+https://poly.pizza/m/rgJXF570ZK
+https://poly.pizza/m/Z3RCoCYss4
+Pack listing: https://poly.pizza/bundle/Cube-World-Kit-DwDr8493Fw
+
+The official download folder lists Dog.gltf, Sheep.gltf, Chicken.gltf.
+Its download quota prevented retrieval. The repository GLB copies above were
+used instead. Those individual GLB downloads carry no separate license file;
+this record preserves the observed publisher and repository CC0 grants, and
+is not represented as an original license document from the archive.
+The website's general QAL is not used as a substitute for this pack's explicit
+CC0 grant. No authorship is claimed by this game's author.
+
+Changes: scale, ground centering and orientation normalized, walk/idle clips
+connected to the game's existing animal routes. Chicken uses its supplied Run
+clip at reduced playback speed because this file has no Walk clip.

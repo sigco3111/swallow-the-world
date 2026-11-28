@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='animal-assets')return r.out.length===5&&r.out.every(x=>x.running&&x.pause&&x.reset&&x.budget)&&r.out.find(x=>x.id==='park').count===4&&r.out.find(x=>x.id==='farm').count===8&&r.out.find(x=>x.id==='space').count===0;
  if(name==='talk-log')return ['has','rows','hiddenTalk','frozen','wide','reachable','closed','reset','free'].every(k=>r[k]);
  if(name==='scene-thumbs')return r.out.length===12&&r.out.every(x=>x.loaded&&x.format&&x.selected&&x.title);
  if(name==='activity-tools')return r.switchClear&&r.out.length===3&&r.out.every(x=>x.found&&x.visible&&x.pause&&x.abort&&x.reset&&x.count);
