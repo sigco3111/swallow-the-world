@@ -84,6 +84,8 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 
 `node tests/run-regression.mjs storage-denied` throws a test-only quota error on storage writes after a run begins. It forces a goal-sized radius through the real stats handler, checks visible non-saving warnings, dashboard access and replay, and confirms no run was silently saved. It does not change a person's browser storage policy.
 
+`node tests/run-regression.mjs gem-bonus` forces one gem's ingestion at score multipliers 1, 1.5 and 2. It checks the unchanged score sum (gem bonus plus ordinary object points), one collected gem and the displayed multiplied bonus. It is not a natural collection or campaign-difficulty test.
+
 `node tests/run-regression.mjs overlay-input` sends synthetic movement/Escape keys at initial start, story reading/back, start dashboard, forced win result and result dashboard. It checks unchanged position/time and one result record. It does not represent physical keyboard events or a natural campaign win.
 
 `node tests/run-regression.mjs pointer-owner` injects two synthetic pointer IDs with a capture stub. Only the first active pointer may move or end its drag; unrelated up/cancel/lost-capture events must not clear it, and a new pointer may start after release. This handler test does not certify a real touchscreen's multitouch or capture behavior.
