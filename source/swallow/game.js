@@ -300,6 +300,15 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       for(let i=0;i<40;i++){const c=new THREE.Group(),sz=[0.25,0.33,0.4,0.5,0.62,0.75,0.9,1.05][i%8];box(c,sz*1.8,sz*1.5,sz*1.5,0,sz*0.75,0,i%2?white:orange);box(c,sz*1.85,sz*0.16,sz*1.55,0,sz*0.8,0,dark);put(c,'spaceCargo',-6+(i%8)*2.5,4+Math.floor(i/8)*2.4,sz,sz*1.5,0);}
       for(let i=0;i<14;i++){const c=new THREE.Group(),sz=0.3+i%5*0.2;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(sz,0),dark);rock.position.y=sz*0.65;c.add(rock);put(c,'moonRock',-14+(i%7)*4.5,-14+Math.floor(i/7)*28,sz,sz,0);}
     }
+    // parking-only food ladder: cones, tire stacks and ticket machines
+    {const orange=new THREE.MeshStandardMaterial({color:0xf48b30,roughness:1}),black=new THREE.MeshStandardMaterial({color:0x333b44,roughness:1}),white=new THREE.MeshStandardMaterial({color:0xe7e8dc,roughness:1});
+      for(let i=0;i<30;i++){const sz=[0.42,0.52,0.62,0.72,0.85][i%5],m=new THREE.Group();
+        if(i<15){const c=new THREE.Mesh(new THREE.ConeGeometry(sz,sz*1.8,8),orange);c.position.y=sz*0.9;m.add(c);const b=new THREE.Mesh(new THREE.BoxGeometry(sz*2.1,0.12,sz*2.1),black);b.position.y=0.06;m.add(b);}
+        else{for(let j=0;j<3;j++){const t=new THREE.Mesh(new THREE.TorusGeometry(sz*0.65,sz*0.26,7,12).rotateX(Math.PI/2),black);t.position.y=sz*(0.28+j*0.5);m.add(t);}const c=new THREE.Mesh(new THREE.BoxGeometry(sz*0.8,sz*1.5,sz*0.6),white);c.position.set(0,sz,0);m.add(c);}
+        const x=-12+(i%6)*4.8,z=-10+Math.floor(i/6)*5;m.position.set(x,0,z);m.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true}});el.arena.group.add(m);objs.push({name:i<15?'parkingCone':'tireStack',cat:'prop',m,s:sz,h:sz*1.8,vh:sz*1.8,sc:1,st:0,t:0,x,z,tier:1,fixed:true,cl:11});}
+    }
+    // harbor-only cargo: barrels, cable reels and pallet loads bridge the vehicle growth band
+    {const blue=new THREE.MeshStandardMaterial({color:0x4c859e,roughness:0.85}),wood=new THREE.MeshStandardMaterial({color:0xb7854e,roughness:1});for(let i=0;i<30;i++){const sz=[0.48,0.6,0.75,0.9,1.05,1.2][i%6],m=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(sz,sz,sz*1.5,12),i%2?wood:blue);b.position.y=sz*0.75;m.add(b);for(const y of [sz*0.15,sz*1.3]){const ring=new THREE.Mesh(new THREE.TorusGeometry(sz*1.01,sz*0.07,6,12).rotateX(Math.PI/2),wood);ring.position.y=y;m.add(ring);}const x=-12+(i%10)*2.6,z=-6+Math.floor(i/10)*5.5;m.position.set(x,0,z);m.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true}});el.arena.group.add(m);objs.push({name:'harborDrum',cat:'prop',m,s:sz,h:sz*1.5,vh:sz*1.5,sc:1,st:0,t:0,x,z,tier:1,fixed:true,cl:12});}}
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
@@ -330,10 +339,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     } }
   // ---- maps: the object pool is shared; a map repaints the floor and re-places the pool, hiding what it does not use
   const MAP_GROUPS = (() => {
-    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], cl8: [], cl9: [], cl10: [], lm: [] };
+    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], cl8: [], cl9: [], cl10: [], cl11: [], cl12: [], lm: [] };
     for (const o of objs) {
       o.x0 = o.x; o.z0 = o.z; o.ry0 = o.m.rotation.y;
-      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o); else if (o.cl === 8) G.cl8.push(o); else if (o.cl === 9) G.cl9.push(o); else if (o.cl === 10) G.cl10.push(o);
+      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o); else if (o.cl === 8) G.cl8.push(o); else if (o.cl === 9) G.cl9.push(o); else if (o.cl === 10) G.cl10.push(o); else if (o.cl === 11) G.cl11.push(o); else if (o.cl === 12) G.cl12.push(o);
       else if (/^streetlight|^trafficlight/.test(o.name)) G.poles.push(o);
       else if (o.cat === 'car') G.cars.push(o);
       else if (o.name === 'dumpster' || o.name === 'watertower') G.misc.push(o);
@@ -344,7 +353,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   })();
   const putO = (o, x, z, ry) => { o.x = x; o.z = z; o.m.position.set(x, o.y || 0, z); if (ry != null) o.m.rotation.y = ry; o.mh = false; };
   const hideO = (o) => { o.mh = true; };
-  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9, MAP_GROUPS.cl10)) hideO(o); } };
+  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9, MAP_GROUPS.cl10, MAP_GROUPS.cl11, MAP_GROUPS.cl12)) hideO(o); } };
   const rectF = (x0, z0, x1, z1, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 + x0 * ppm, PX / 2 + z0 * ppm, (x1 - x0) * ppm, (z1 - z0) * ppm); };
   const plazaBlds = [];
   const plazaMap = {
@@ -390,7 +399,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // 1) parking-lot complex: asphalt with bay rows, a store block on the north edge
   const lotB = [], lotCar = [];
   const lotMap = {
-    id: 'lot', rb: 12, bad: (x, z) => z < -14 || Math.abs(x) > 15.2 || z > 14.6,
+    id: 'lot', cl:[1,2,11], rb: 12, bad: (x, z) => z < -14 || Math.abs(x) > 15.2 || z > 14.6,
     inCl: (x, z) => lotB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.6) || lotCar.some(([cx, cz]) => Math.abs(x - cx) < 0.9 && Math.abs(z - cz) < 1.5),
     paint: () => {
       const H = FS / 2; rectF(-H, -H, H, H, '#7db35e'); rectF(-17.6, -17.6, 17.6, 17.6, '#5a5e66'); rectF(-17.6, -17.6, 17.6, -14, '#d9d3c5');
@@ -400,7 +409,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       c2.fillStyle = '#e6dfce'; c2.beginPath(); c2.arc(PX / 2, PX / 2, 2.2 * ppm, 0, 6.2832); c2.fill(); c2.strokeStyle = '#a9a18c'; c2.lineWidth = 0.12 * ppm; c2.stroke();
     },
     place: () => {
-      const G = MAP_GROUPS, R = rnd(211); lotB.length = 0; lotCar.length = 0;
+      const G = MAP_GROUPS, R = rnd(211); lotB.length = 0; lotCar.length = 0; G.cl11.forEach(o=>putO(o,o.x0,o.z0,o.ry0));
       const lb = [...Array.from({ length: 7 }, (_, i) => [-12.6 + i * 4.2, -16.2, 0]), ...Array.from({ length: 7 }, (_, i) => [-12.6 + i * 4.2, 16.4, Math.PI]), ...[-1, 1].flatMap((sg) => [-4.6, 0, 4.6].map((z) => [sg * 16.8, z, sg * 1.57]))];
       putAll(G.blds, lb); G.blds.forEach((o) => { if (!o.mh) lotB.push([o.x, o.z]); });
       G.lm.forEach((o, i) => { putO(o, [-9, 9, -9, 9][i], [-9, -9, 9, 9][i], i); lotB.push([o.x, o.z]); });
@@ -416,7 +425,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // 2) harbor warehouse: water along the south edge with a pier, warehouse rows, container stacks
   const harB = [];
   const harborMap = {
-    id: 'harbor', rb: 11, bad: (x, z) => z > 8.4 || (z < -12.6 && Math.abs(x) > 3) || Math.abs(x) > 16.4,
+    id: 'harbor', cl:[1,2,12], rb: 11, bad: (x, z) => z > 8.4 || (z < -12.6 && Math.abs(x) > 3) || Math.abs(x) > 16.4,
     inCl: (x, z) => harB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.7),
     paint: () => {
       const H = FS / 2; rectF(-H, -H, H, H, '#3f7fb0'); rectF(-17.6, -17.6, 17.6, 9.2, '#b9b6ac');
@@ -426,7 +435,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       rectF(-17.6, -14.6, 17.6, -11.6, '#9b9890'); c2.fillStyle = 'rgba(255,255,255,.35)'; for (let x = -16; x < 16; x += 3.2) c2.fillRect(PX / 2 + x * ppm, PX / 2 - 13.3 * ppm, 1.6 * ppm, 0.12 * ppm);
     },
     place: () => {
-      const G = MAP_GROUPS, R = rnd(307); harB.length = 0;
+      const G = MAP_GROUPS, R = rnd(307); harB.length = 0; G.cl12.forEach(o=>putO(o,o.x0,o.z0,o.ry0));
       const wp = []; for (let i = 0; i < 6; i++) { wp.push([-13 + i * 5.2, -16.2, 0]); } for (let i = 0; i < 6; i++) wp.push([-14 + i * 5.6, -8.2, 0]); for (const sg of [-1, 1]) for (let k = 0; k < 4; k++) wp.push([sg * 16.8, -3 + k * 4, sg * 1.57]);
       putAll(G.blds, wp); G.blds.forEach((o) => { if (!o.mh) harB.push([o.x, o.z]); }); G.lm.forEach((o, i) => { if (i < 3) { putO(o, [-10, -6, 6][i], 1, i); harB.push([o.x, o.z]); } else hideO(o); });
       putAll(G.cl1, G.cl1.map((_, i) => [-15 + (i % 3) * 2.0, 0.5 + Math.floor(i / 3) * 2.2, 0])); putAll(G.cl2, G.cl2.map((_, i) => [8 + (i % 3) * 2.0, 3 + Math.floor(i / 3) * 2.2, 0]));
@@ -578,7 +587,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     place:()=>{const G=MAP_GROUPS;for(const k of ['blds','poles','cars','misc','cl1','cl2','lm','props'])putAll(G[k],[]);G.cl10.forEach(o=>putO(o,o.x0,o.z0,o.ry0));}
   };
   const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap, amusement: amusementMap, forest: forestMap, desert: desertMap, farm: farmMap, snow: snowMap, space: spaceMap };
-  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9, MAP_GROUPS.cl10)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
+  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9, MAP_GROUPS.cl10, MAP_GROUPS.cl11, MAP_GROUPS.cl12)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
   MAP = parkMap; g_switchMap = switchMap;
   // spike bombs: dark red spiky balls with a red floor ring; swallowing one shrinks the hole by 12% (own PRNG, layout unchanged)
   { const rb = rnd(4242); const bg = new THREE.IcosahedronGeometry(1, 0); const rg = new THREE.RingGeometry(1.5, 2.0, 32).rotateX(-Math.PI / 2);
