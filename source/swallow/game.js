@@ -289,6 +289,17 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       for(let i=0;i<18;i++){const c=new THREE.Group(),sz=[0.48,0.62,0.75,0.88,1.0,1.25][i%6];for(let j=0;j<3;j++){const m=new THREE.Mesh(new THREE.CylinderGeometry(sz*0.28,sz*0.28,sz*1.6,9).rotateZ(Math.PI/2),wood);m.position.set(0,sz*0.3+(j===2?sz*0.5:0),(j%2-0.5)*sz*0.6);c.add(m);}put(c,'firewood',-12+(i%6)*4.5,11+Math.floor(i/6)*2.2,sz,sz,1);}
       for(let i=0;i<12;i++){const c=new THREE.Group();box(c,0.65,0.12,0.95,0,0.25,0,roof);for(const sg of [-1,1])box(c,0.08,0.1,1.2,sg*0.26,0.1,0,wood);put(c,'sled',-5+(i%4)*3.2,-5+Math.floor(i/4)*2.2,0.35,0.35,0);}
     }
+    // orbital outpost: habitat domes, rocket pad, solar garden, radio dishes and cargo grid
+    { const white=new THREE.MeshStandardMaterial({color:0xd4e2eb,roughness:0.6}),blue=new THREE.MeshStandardMaterial({color:0x285b8c,roughness:0.5}),dark=new THREE.MeshStandardMaterial({color:0x38434e,roughness:0.9}),orange=new THREE.MeshStandardMaterial({color:0xf4a333,roughness:0.6}),glass=new THREE.MeshStandardMaterial({color:0x56b6d0,metalness:0.2,roughness:0.3});
+      const box=(p,w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);p.add(m);return m;};
+      const put=(m,name,x,z,s,vh,tier=1)=>{m.position.set(x,0,z);m.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});el.arena.group.add(m);objs.push({name,cat:tier===2?'bld':'prop',m,s,h:vh,vh,sc:1,st:0,t:0,x,z,tier,fixed:true,cl:10});};
+      for(const [x,z,r]of [[-9,-8,1.6],[8,-9,1.5],[-11,6,1.2],[10,8,1.4]]){const c=new THREE.Group();const dome=new THREE.Mesh(new THREE.SphereGeometry(r,16,10,0,Math.PI*2,0,Math.PI/2),glass);dome.position.y=0.3;c.add(dome);const rim=new THREE.Mesh(new THREE.CylinderGeometry(r*1.05,r*1.05,0.4,16),white);rim.position.y=0.2;c.add(rim);box(c,r*0.7,r*0.65,r*0.5,0,r*0.32,r,white);put(c,'habitat',x,z,r,r*1.4,2);}
+      {const c=new THREE.Group();const body=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,3.8,14),white);body.position.y=2.2;c.add(body);const nose=new THREE.Mesh(new THREE.ConeGeometry(0.7,1.5,14),orange);nose.position.y=4.85;c.add(nose);for(const sg of [-1,1]){box(c,0.18,1.3,1.8,sg*0.65,0.85,0,blue);box(c,1.8,1.3,0.18,0,0.85,sg*0.65,blue);}put(c,'rocket',0,-11,1.6,4.0,2);}
+      for(let i=0;i<12;i++){const c=new THREE.Group(),sz=0.55+i%3*0.15;box(c,0.12,1.0,0.12,0,0.5,0,white);const panel=box(c,sz*2,0.1,sz*1.3,0,1.05,0,blue);panel.rotation.z=0.25;for(let j=-1;j<=1;j++)box(c,0.03,0.03,sz*1.2,j*sz*0.6,1.12,0,white);put(c,'solarPanel',-13+(i%4)*2.5,-2+Math.floor(i/4)*2.7,sz,1.1,1);}
+      for(let i=0;i<4;i++){const c=new THREE.Group(),sz=0.65+i*0.14;box(c,0.16,1.5,0.16,0,0.75,0,dark);const dish=new THREE.Mesh(new THREE.SphereGeometry(sz,14,8,0,Math.PI*2,0,Math.PI/2),white);dish.rotation.x=0.5;dish.position.y=1.6;c.add(dish);box(c,0.06,1.2,0.06,0,1.8,0,orange);put(c,'radioDish',6+i*2.7,-3,sz,1.8,1);}
+      for(let i=0;i<40;i++){const c=new THREE.Group(),sz=[0.25,0.33,0.4,0.5,0.62,0.75,0.9,1.05][i%8];box(c,sz*1.8,sz*1.5,sz*1.5,0,sz*0.75,0,i%2?white:orange);box(c,sz*1.85,sz*0.16,sz*1.55,0,sz*0.8,0,dark);put(c,'spaceCargo',-6+(i%8)*2.5,4+Math.floor(i/8)*2.4,sz,sz*1.5,0);}
+      for(let i=0;i<14;i++){const c=new THREE.Group(),sz=0.3+i%5*0.2;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(sz,0),dark);rock.position.y=sz*0.65;c.add(rock);put(c,'moonRock',-14+(i%7)*4.5,-14+Math.floor(i/7)*28,sz,sz,0);}
+    }
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
@@ -319,10 +330,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     } }
   // ---- maps: the object pool is shared; a map repaints the floor and re-places the pool, hiding what it does not use
   const MAP_GROUPS = (() => {
-    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], cl8: [], cl9: [], lm: [] };
+    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], cl8: [], cl9: [], cl10: [], lm: [] };
     for (const o of objs) {
       o.x0 = o.x; o.z0 = o.z; o.ry0 = o.m.rotation.y;
-      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o); else if (o.cl === 8) G.cl8.push(o); else if (o.cl === 9) G.cl9.push(o);
+      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o); else if (o.cl === 8) G.cl8.push(o); else if (o.cl === 9) G.cl9.push(o); else if (o.cl === 10) G.cl10.push(o);
       else if (/^streetlight|^trafficlight/.test(o.name)) G.poles.push(o);
       else if (o.cat === 'car') G.cars.push(o);
       else if (o.name === 'dumpster' || o.name === 'watertower') G.misc.push(o);
@@ -333,7 +344,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   })();
   const putO = (o, x, z, ry) => { o.x = x; o.z = z; o.m.position.set(x, o.y || 0, z); if (ry != null) o.m.rotation.y = ry; o.mh = false; };
   const hideO = (o) => { o.mh = true; };
-  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9)) hideO(o); } };
+  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9, MAP_GROUPS.cl10)) hideO(o); } };
   const rectF = (x0, z0, x1, z1, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 + x0 * ppm, PX / 2 + z0 * ppm, (x1 - x0) * ppm, (z1 - z0) * ppm); };
   const plazaBlds = [];
   const plazaMap = {
@@ -561,8 +572,13 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     paint:()=>{const H=FS/2;rectF(-H,-H,H,H,'#dcebf2');rectF(-3,-16,3,16,'#b4cddd');rectF(-16,-3,16,3,'#c2d8e5');for(let i=0;i<32;i++){const x=-16+(i*7%32),z=-16+(i*13%32);c2.fillStyle='rgba(255,255,255,.4)';c2.beginPath();c2.arc(PX/2+x*ppm,PX/2+z*ppm,ppm*(0.5+i%3),0,6.283);c2.fill();}rectF(-14,10,14,15,'#c6d8e1');},
     place:()=>{const G=MAP_GROUPS;for(const k of ['blds','poles','cars','misc','cl1','cl2','lm','props'])putAll(G[k],[]);G.cl9.forEach(o=>putO(o,o.x0,o.z0,o.ry0));}
   };
-  const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap, amusement: amusementMap, forest: forestMap, desert: desertMap, farm: farmMap, snow: snowMap };
-  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
+  const spaceMap={id:'space',rb:12,cl:[10],bad:(x,z)=>Math.abs(x)>15.6||Math.abs(z)>15.6,
+    inCl:(x,z)=>Math.hypot(x,z+11)<2.4||[[-9,-8],[8,-9],[-11,6],[10,8]].some(([a,b])=>Math.hypot(x-a,z-b)<2.2),
+    paint:()=>{const H=FS/2;rectF(-H,-H,H,H,'#58636f');for(let i=0;i<35;i++){const x=-16+(i*11%32),z=-16+(i*7%32);c2.strokeStyle='rgba(25,32,44,.35)';c2.lineWidth=0.18*ppm;c2.beginPath();c2.arc(PX/2+x*ppm,PX/2+z*ppm,(0.3+i%4*0.3)*ppm,0,6.283);c2.stroke();}rectF(-3,-16,3,16,'#8994a0');rectF(-16,-3,16,3,'#8994a0');rectF(-6.8,3.2,14.5,14.5,'#687781');c2.strokeStyle='#e1ba5c';c2.lineWidth=0.14*ppm;c2.beginPath();c2.arc(PX/2,PX/2-11*ppm,3.2*ppm,0,6.283);c2.stroke();},
+    place:()=>{const G=MAP_GROUPS;for(const k of ['blds','poles','cars','misc','cl1','cl2','lm','props'])putAll(G[k],[]);G.cl10.forEach(o=>putO(o,o.x0,o.z0,o.ry0));}
+  };
+  const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap, amusement: amusementMap, forest: forestMap, desert: desertMap, farm: farmMap, snow: snowMap, space: spaceMap };
+  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9, MAP_GROUPS.cl10)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
   MAP = parkMap; g_switchMap = switchMap;
   // spike bombs: dark red spiky balls with a red floor ring; swallowing one shrinks the hole by 12% (own PRNG, layout unchanged)
   { const rb = rnd(4242); const bg = new THREE.IcosahedronGeometry(1, 0); const rg = new THREE.RingGeometry(1.5, 2.0, 32).rotateX(-Math.PI / 2);
