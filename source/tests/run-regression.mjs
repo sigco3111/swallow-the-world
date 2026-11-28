@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='item-effects')return r.orb.correct&&r.magnet.correct&&r.bombs.length===4&&r.bombs.every(x=>x.correct);
  if(name==='gem-bonus')return r.out.length===3&&r.out.every(x=>x.correct);
  if(name==='overlay-input')return ['initial','reading','back','dashboard','result','resultDash'].every(k=>r[k].same)&&r.oneRecord;
  if(name==='pointer-owner')return ['initial','secondIgnored','firstAlive','otherCancelIgnored','primaryClear','noOrphan','nextAccepted'].every(k=>r[k]);

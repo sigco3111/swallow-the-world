@@ -84,6 +84,8 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 
 `node tests/run-regression.mjs storage-denied` throws a test-only quota error on storage writes after a run begins. It forces a goal-sized radius through the real stats handler, checks visible non-saving warnings, dashboard access and replay, and confirms no run was silently saved. It does not change a person's browser storage policy.
 
+`node tests/run-regression.mjs item-effects` forces time-orb, magnet and bomb ingestion. It checks +5 seconds without reducing elapsed play time, magnet 6-to-5-second countdown, bomb count/no growth at four starting radii and combo-chain break with best combo retained. The bomb expectation includes the existing generic ingestion growth before its shrink formula. This preserves current mechanics and does not establish balance or natural collection.
+
 `node tests/run-regression.mjs gem-bonus` forces one gem's ingestion at score multipliers 1, 1.5 and 2. It checks the unchanged score sum (gem bonus plus ordinary object points), one collected gem and the displayed multiplied bonus. It is not a natural collection or campaign-difficulty test.
 
 `node tests/run-regression.mjs overlay-input` sends synthetic movement/Escape keys at initial start, story reading/back, start dashboard, forced win result and result dashboard. It checks unchanged position/time and one result record. It does not represent physical keyboard events or a natural campaign win.
