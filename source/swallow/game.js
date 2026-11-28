@@ -268,6 +268,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       for(let row=0;row<5;row++)for(let col=0;col<10;col++){fa(crops[row],3.5+col*1.05,-3.5+row*2.0,0,0,0.9);}
       for(let i=0;i<12;i++){const x=-13+(i%4)*2.5,z=-1+Math.floor(i/4)*3.5;fa('tree_fat',x,z,i*0.5,1,0.85+i%3*0.17);}
       for(let i=0;i<12;i++){const x=-13+(i%6)*2.1,z=12+Math.floor(i/6)*1.8;fa('fence_simple',x,z,0,0,0.7);}
+      for(let i=0;i<6;i++){fa('tree_fat',-13+(i%3)*3.2,-14+Math.floor(i/3)*2.5,0,1,1.25);}
+      for(let i=0;i<4;i++){fa('ChickenCoop',-12+i*3.2,14.8,0,1,0.62);}
       const hay=new THREE.MeshStandardMaterial({color:0xe6b84b,roughness:1});
       for(let i=0;i<21;i++){const size=[0.48,0.6,0.72,0.85,1.0,1.2,1.4][i%7];const m=new THREE.Mesh(new THREE.CylinderGeometry(size,size,size*1.8,12).rotateZ(Math.PI/2),hay);const x=-13+(i%7)*3,z=8+Math.floor(i/7)*3;m.position.set(x,size,z);m.castShadow=true;el.arena.group.add(m);objs.push({name:'haybale',cat:'prop',m,s:size,h:size*2,vh:size*1.6,sc:1,y:size,st:0,t:0,x,z,tier:1,fixed:true,cl:8});}
     }
