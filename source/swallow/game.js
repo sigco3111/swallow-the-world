@@ -411,6 +411,22 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   })();
   const putO = (o, x, z, ry) => { o.x = x; o.z = z; o.m.position.set(x, o.y || 0, z); if (ry != null) o.m.rotation.y = ry; o.mh = false; };
   const hideO = (o) => { o.mh = true; };
+  // Preserve the pool and scale, but move only small scenery whose real footprint
+  // intersects another fixture. The old scatter rules checked centre points only.
+  const tidyProps = () => {
+    if (!['park','plaza','lot','town','harbor'].includes(MAP.id)) return;
+    const props=MAP_GROUPS.props.filter(o=>!o.mh&&/^(bench|bush|box_[AB]|trash_[AB]|firehydrant)$/.test(o.name));
+    const footprint=o=>{const scale=o.m.scale.clone(),position=o.m.position.clone();o.m.scale.setScalar(o.sc);o.m.position.set(o.x,o.y||0,o.z);const b=new THREE.Box3().setFromObject(o.m);o.m.scale.copy(scale);o.m.position.copy(position);return [b.min.x-o.x,b.min.z-o.z,b.max.x-o.x,b.max.z-o.z];};
+    const occupied=objs.filter(o=>!o.mh&&!o.resident&&!o.ext&&!props.includes(o)&&!['orb','gem','bomb','mag'].includes(o.cat)).map(o=>{const b=footprint(o);return [o.x+b[0],o.z+b[1],o.x+b[2],o.z+b[3]];});
+    for(const o of props){
+      const b=footprint(o),safe=(x,z)=>Math.hypot(x,z)>=2.6&&Math.abs(x)<16.6&&Math.abs(z)<16.6&&!MAP.bad(x,z,Math.max(Math.abs(x),Math.abs(z)))&&occupied.every(q=>x+b[2]+.18<=q[0]||x+b[0]-.18>=q[2]||z+b[3]+.18<=q[1]||z+b[1]-.18>=q[3]);
+      let x=o.x,z=o.z,found=safe(x,z);
+      for(let ring=1;!found&&ring<=80;ring++){const radius=ring*.35,n=Math.max(12,Math.ceil(radius*12));for(let k=0;k<n;k++){const a=k/n*Math.PI*2,cx=o.x+Math.cos(a)*radius,cz=o.z+Math.sin(a)*radius;if(safe(cx,cz)){x=cx;z=cz;found=true;break;}}}
+      // Never discard growth material if a dense custom layout has no valid slot.
+      if(found)putO(o,x,z,o.m.rotation.y);
+      occupied.push([o.x+b[0],o.z+b[1],o.x+b[2],o.z+b[3]]);
+    }
+  };
   const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9, MAP_GROUPS.cl10, MAP_GROUPS.cl11, MAP_GROUPS.cl12)) hideO(o); } };
   const rectF = (x0, z0, x1, z1, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 + x0 * ppm, PX / 2 + z0 * ppm, (x1 - x0) * ppm, (z1 - z0) * ppm); };
   const plazaBlds = [];
@@ -886,9 +902,9 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   g.restart = () => { g.paused=false; for(const d of g.exploration||[])d.found=false; for(const o of objs)if(o.ext)o.sightBox=null; for(const [i,o]of objs.entries())if(o.route){o.routeT=i*2.1;o.activityPhase='walk';o.activityClock=0;o.lifePath=null;o.lifeWait=0;o.lifeCooldown=0;o.lifeDetour=null;o.lifeNode=o.lifeStartNode??0;if(o.parcel)o.parcel.visible=false;if(o.legs)for(const limb of o.legs){limb.rotation.x=0;limb.rotation.z=0;}} for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); el.updateShadow(); };
   // scenario maps: a re-skin and subset of the same city (floor tint, kept share of props/cars/buildings, which clusters and landmarks exist, pickup counts, falling-bomb pool); call before restart
   // random object layout (multi-round mode): props, poles, cars and misc swap places among themselves (same objects, so the growth material is unchanged); buildings and landmarks stay, since pickup placement depends on them. Call after setMap, before restart.
-  g.shuffleObjs = (seed) => { const R = rnd(31337 + seed * 17); for (const k of ['props', 'poles', 'cars', 'misc']) { const L = (MAP_GROUPS[k] || []).filter((o) => !o.mh && !o.off); const P = L.map((o) => [o.x, o.z, o.m.rotation.y]); for (let i = P.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; } L.forEach((o, i) => putO(o, P[i][0], P[i][1], P[i][2])); } configureLife(MAP.id);configureActivities(MAP.id); };
+  g.shuffleObjs = (seed) => { const R = rnd(31337 + seed * 17); for (const k of ['props', 'poles', 'cars', 'misc']) { const L = (MAP_GROUPS[k] || []).filter((o) => !o.mh && !o.off); const P = L.map((o) => [o.x, o.z, o.m.rotation.y]); for (let i = P.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; } L.forEach((o, i) => putO(o, P[i][0], P[i][1], P[i][2])); } tidyProps();configureLife(MAP.id);configureActivities(MAP.id); };
   g.setMap = (m = {}) => {
-    g_switchMap(m.id || 'park'); configureLife(m.id||'park'); g.exploration=districtPlan(m.id||'park').map(d=>({...d,found:false}));
+    g_switchMap(m.id || 'park'); tidyProps(); configureLife(m.id||'park'); g.exploration=districtPlan(m.id||'park').map(d=>({...d,found:false}));
     const ei=['forest','desert','farm','snow','space'].indexOf(MAP.id);g.mapLimit=ei<0?20:24+ei*3;
     for(const o of MAP_GROUPS.extensions){o.mh=o.ext!==MAP.id;if(!o.mh)putO(o,o.x0,o.z0,o.ry0);}
     if(ei>=0){const lim=g.mapLimit,roads=['#8b7c57','#bc9365','#c2a779','#b5d1df','#7b8c9a'],pads=['#6a8050','#c9a575','#91a95d','#c3dce9','#647887'];

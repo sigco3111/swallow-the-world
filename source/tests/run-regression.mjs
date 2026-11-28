@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='prop-clearance')return r.back===96&&r.out.every(x=>x.props===96&&x.overlaps===0&&x.preserved&&x.visible&&x.finite);
  if(name==='bush-classification')return r.every(x=>x.bad===0);
  if(name==='map-finite')return r.every(x=>!x.bad.length);
  if(name==='outer-district-boundaries')return r.parkLeak===0&&r.failures.length===0&&r.out.every(x=>x.bad===0&&x.drift===0&&x.finite&&x.wrong===0&&x.outOfBounds===0&&x.ingested===x.fix&&x.moved===x.workers);
