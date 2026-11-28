@@ -191,7 +191,7 @@ const stats = (s) => {
   $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   $('combo').className = s.combo > 1 ? 'on' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
-  if(cfg&&mode===5&&s.state==='play'&&!g.paused){const k=s.elapsed<5?0:s.elapsed<18?1:s.elapsed<35?2:3;if(k!==talkStep){talkStep=k;if(k===0)talk(cfg.stage,'작은 것부터 천천히. 오늘의 목표는 '+objText(STORY[cfg.stage])+'!');else if(k<3)talk(cfg.stage,BANTER[cfg.stage][k-1]);else $('talk').hidden=true;}}
+  if(cfg&&mode===5&&s.state==='play'&&!g.paused)storyTalk(s,pr);
   if (s.state !== 'play') { const opening = !saved; if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').innerHTML = '<div class="tiles"><div><b>' + s.score + '</b><span>점수</span></div><div><b>' + s.diam + 'm</b><span>지름</span></div><div><b>' + s.eaten + '</b><span>삼킴</span></div></div><div class="res ' + s.state + '">' + (s.state === 'win' ? '남은 ' + s.time + '초' : ob ? '목표까지 ' + OBJ[ob] + ' ' + Math.max(0, cfg.target - pr) + (ob === 'eat' || ob === 'gems' ? '개' : '점') + ' 부족' : '목표까지 ' + Math.max(0, s.goal - s.diam).toFixed(1) + 'm 부족') + '</div>'; $('end').style.display = 'flex'; if (opening) $('end').querySelector('.card').scrollTop = 0; $('talk').hidden=true; $('pausebtn').hidden=true; }
 };
 const ldSet = (f, msg) => { const b = $('ldfill'); if (b) b.style.width = Math.round(f * 100) + '%'; const m = $('ldmsg'); if (m && msg) m.textContent = msg; };
@@ -209,7 +209,31 @@ const CAST={king:{n:'우주왕 몽글',img:'king'},mayor:{n:'동네 반장 두�
 const SPEAKERS=['king','mayor','mayor','robot','robot','mayor','king','farmer','robot','farmer','mayor','king'];
 const BANTER=[['왕실 비품은 칼로리에서 제외해 다오!', '잘한다! 이 정도면 별도 소화하겠구나.'], ['허가증은 먹는 게 아니에요!', '광장이 넓어졌네요. 예산은 줄었고요.'], ['주차선까지 없어지면 무료주차인가요?','큰 차는 아직 무리면 남겨 둬요. 작은 물건부터!'], ['별 신호 양호. 점심 신호는 더 강합니다.', '보라색은 보석, 빨간색은 수리비입니다.'], ['상자 안에 상자. 포장 철학이 깊군요.', '배송 완료. 주소는 회오리 뱃속입니다.'], ['안전모 대신 안전거리 확보!', '일이 빠르네요. 식당은 남겨 주세요.'], ['자유이용권에 무한섭취는 없었는데!','롤러코스터보다 네 배가 잘 도는구나.'], ['장작은 겨울 저축이었는데!','강아지들 산책길은 남겨 줘!'], ['모래 0원. 치과 비용은 별도입니다.', '선인장에게 또 길을 묻지 않겠습니다.'], ['건초는 디저트가 아니라니까!', '호박은 풍년인데 냉장고는 흉년이야!'], ['눈사람 경비원, 근무지 이탈!', '당근의 소유권은 아직 농장에 있어요.'], ['로켓 맛은 왕실 기밀로 해 두자.', '모모: 추진체 대신 식욕을 사용합니다.']];
 const showSpeaker=(i)=>{const C=CAST[SPEAKERS[i]];const img=document.querySelector('#dlg img');img.src=PORTRAITS[C.img];img.alt=C.n;document.querySelector('#dlg .dname').textContent=C.n;};
-let talkStep=-1;
+let talkSeen=new Set(),talkUntil=0;
+const MILESTONE=[
+ '벌써 절반이다! 왕실 청소기는 이쯤에서 먼지통을 비우지. 넌 계속 먹는구나.',
+ '서른 개 정리됐어요! 통행증 반쪽 발급. 나머지 반쪽도 먹으면 안 돼요.',
+ '몸집이 커졌네요. 이제 주변을 다시 살펴봐요. 아까 못 먹던 물건도 메뉴가 됐을 거예요.',
+ '보석 신호 둘 확인. 마지막도 보라색입니다. 색상 예산을 아꼈습니다.',
+ '상자 속 별 신호가 선명해졌습니다. 포장재보다 내용물이 적다는 결론입니다.',
+ '절반 정리했어요! 현장 반장이 박수를 치려는데 장갑도 삼켰네요.',
+ '스물다섯 개! 자유이용권의 본전을 뽑는 방식이 과격하구나.',
+ '벌써 이만큼 자랐네! 강아지가 널 새 산책로로 착각해. 잠깐만 비켜 줘.',
+ '성장 절반 확인. 연료 없이 움직이는 운송수단이라 주유소가 긴장합니다.',
+ '이천 점! 풍년은 맞는데 수확물이 전부 네 쪽으로 가는구나.',
+ '절반 넘었어요. 눈사람이 사직서를 냈어요. 녹기 전에 처리해 달래요.',
+ '별 신호 절반 복원! 모모가 네 식비를 발사 비용으로 처리했단다.'
+];
+const storyTalk=(s,progress)=>{
+ const elapsed=s.elapsed||0,S=STORY[cfg.stage],ratio=cfg.obj==='size'?Math.max(0,(s.diam-1.8)/(cfg.target-1.8)):progress/cfg.target;
+ const say=(key,text)=>{talkSeen.add(key);talkUntil=elapsed+5;talk(cfg.stage,text);};
+ if(!talkSeen.has('begin'))say('begin','작은 것부터 천천히. 오늘의 목표는 '+objText(S)+'!');
+ else if(!talkSeen.has('bomb')&&(g.bombs||0)>0)say('bomb','빨간 가시는 별 조각이 아니에요! 몸집을 다시 키워요. 수리비 대신 작은 물건부터.');
+ else if(!talkSeen.has('half')&&ratio>=.5&&elapsed>=talkUntil)say('half',MILESTONE[cfg.stage]);
+ else if(!talkSeen.has('late')&&s.time<=20&&elapsed>=talkUntil)say('late',cfg.obj==='gems'?'보라 보석 신호를 따라가요. 빨간 가시는 두고요!':cfg.obj==='score'?'작은 물건을 연속으로 삼키면 점수가 더 올라요!':cfg.obj==='eat'?'개수가 목표예요. 큰 건물 하나보다 작은 물건 여러 개부터!':'아까 너무 컸던 물건을 다시 살펴봐요. 작은 것부터 먹고 돌아오면 돼요!');
+ else if(!talkSeen.has('banter')&&elapsed>=8&&elapsed>=talkUntil)say('banter',BANTER[cfg.stage][0]);
+ else if(elapsed>=talkUntil)$('talk').hidden=true;
+};
 const talk=(i,text)=>{if(mode!==5)return;const C=CAST[SPEAKERS[i]],t=$('talk');t.querySelector('img').src=PORTRAITS[C.img];t.querySelector('b').textContent=C.n;t.querySelector('p').textContent=text;t.hidden=false;};
 const THUMBS=Object.fromEntries(Object.entries(import.meta.glob('./thumbs/*.svg',{eager:true,query:'?url',import:'default'})).map(([p,u])=>[p.split('/').pop().replace('.svg',''),u]));
 const renderStages = () => {
@@ -253,7 +277,7 @@ const cardDaily = () => { const d = daily(), mm = dmod(); MODES[3] = d; document
 cardDaily();
 setInterval(cardDaily, 20000); document.addEventListener('visibilitychange', cardDaily);   // an open tab keeps the card in step with the date; the run itself uses its start snapshot
 showMode();
-const apply = () => { const day = today(); if (mode === 3) cardDaily(); const M = mode === 3 ? daily(day) : mode === 5 ? STORY[stage] : mode === 6 ? { n: '회차 도전', time: 90 + NR.b.t * 5, goal: nrGoal() } : MODES[mode]; cfg = { mode, day, rv: RV, time: M.time, goal: M.goal, mod: mode === 3 ? dmod(day) : mode === 4 ? M.mod : mode === 6 ? nrMod() : mode === 5 ? Object.assign({}, M.mod, { n: stage + 1 + '장 ' + M.n + (M.mod ? ' · ' + M.mod.n : '') }) : null, stage: mode === 5 ? stage : 0 }; g.setMap(mode === 5 ? MP[M.map] : (mode === 3 ? {} : mode === 6 ? { id: NR.map } : { id: freeMap })); if (mode === 6) g.shuffleObjs(NR.seed); g.setMod(cfg.mod || {}); g.relayout(mode === 3 ? (dseed(day) % 997) + 1 : mode === 5 ? M.seed : mode === 6 ? NR.seed : 0); cfg.obj = mode === 5 ? M.obj : 'size'; cfg.target = mode === 5 ? M.goal : M.goal; g.setMode(cfg.time, cfg.obj === 'size' ? cfg.goal : 60); g.objv = cfg.obj === 'size' ? null : { k: cfg.obj, t: cfg.target }; g.setTint(LV[lvOf(loadProf().xp)][2]); talkStep=-1; $('talk').hidden=true; };
+const apply = () => { const day = today(); if (mode === 3) cardDaily(); const M = mode === 3 ? daily(day) : mode === 5 ? STORY[stage] : mode === 6 ? { n: '회차 도전', time: 90 + NR.b.t * 5, goal: nrGoal() } : MODES[mode]; cfg = { mode, day, rv: RV, time: M.time, goal: M.goal, mod: mode === 3 ? dmod(day) : mode === 4 ? M.mod : mode === 6 ? nrMod() : mode === 5 ? Object.assign({}, M.mod, { n: stage + 1 + '장 ' + M.n + (M.mod ? ' · ' + M.mod.n : '') }) : null, stage: mode === 5 ? stage : 0 }; g.setMap(mode === 5 ? MP[M.map] : (mode === 3 ? {} : mode === 6 ? { id: NR.map } : { id: freeMap })); if (mode === 6) g.shuffleObjs(NR.seed); g.setMod(cfg.mod || {}); g.relayout(mode === 3 ? (dseed(day) % 997) + 1 : mode === 5 ? M.seed : mode === 6 ? NR.seed : 0); cfg.obj = mode === 5 ? M.obj : 'size'; cfg.target = mode === 5 ? M.goal : M.goal; g.setMode(cfg.time, cfg.obj === 'size' ? cfg.goal : 60); g.objv = cfg.obj === 'size' ? null : { k: cfg.obj, t: cfg.target }; g.setTint(LV[lvOf(loadProf().xp)][2]); talkSeen=new Set();talkUntil=0; $('talk').hidden=true; };
 const storyGate=()=>{if(mode!==5)return;const C=CAST[SPEAKERS[stage]],S=STORY[stage];g.pause(true);$('talk').hidden=true;$('pausebtn').hidden=true;$('chapterart').src=PORTRAITS[C.img];$('chapternum').textContent=(stage+1)+'장 · '+S.n;$('chapterwho').textContent=C.n;$('chapterline').textContent=S.intro;$('chaptergoal').textContent='목표 '+objText(S)+' · '+S.time+'초 · 탐사구역 '+(g.mapLimit*2)+'m × '+(g.mapLimit*2)+'m';$('chapterintro').hidden=false;};
 $('chapterbegin').onclick=()=>{$('chapterintro').hidden=true;g.pause(false);$('pausebtn').hidden=false;};
 $('chapterback').onclick=()=>{$('chapterintro').hidden=true;$('start').style.display='flex';$('hud').hidden=true;showMode();};
