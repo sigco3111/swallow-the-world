@@ -91,6 +91,28 @@ function record(s) {
   if (run.win && (bestT == null || run.used < bestT)) bits.push('최단 시간 기록!');
   $('rec').textContent = (mode === 3 ? '오늘의 도전' : MODES[mode].n) + storyBit + nrBit + (mode === 6 ? '' : ' ' + p.plays + '회차') + ' · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(p.xp) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(p.xp)][1] : ' · +' + gain(run) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
 }
+
+// per-mode dashboard: tab -1 is the overall view; tabs 0..6 follow MODES. Best score and best time come from the lifetime profile; counts, averages and the chart come from the stored recent runs (up to 200)
+let dashTab = -1;
+const dtabs = document.createElement('div'); dtabs.id = 'dtabs'; dtabs.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:420px';
+$('lvl').parentNode.insertBefore(dtabs, $('cards'));
+const TABN = ['전체', '기본', '속전속결', '마라톤', '오늘의 도전', '세상 삼키기', '이야기', '회차 도전'];
+const tabMode = (t) => t - 1;
+const renderTabs = () => { dtabs.innerHTML = TABN.map((n, i) => '<button type="button" data-t="' + (i - 1) + '" style="padding:6px 10px;border-radius:9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:2px solid ' + (i - 1 === dashTab ? '#8fd0ff' : '#44506a') + ';background:' + (i - 1 === dashTab ? '#2c4a68' : '#1c2433') + ';color:#fff">' + n + '</button>').join(''); dtabs.querySelectorAll('button').forEach((b) => { b.onclick = () => { dashTab = +b.dataset.t; dash(); }; }); };
+function dashMode(r, p) {
+  const md = dashTab, rs = r.filter((x) => (x.mode || 0) === md), n = rs.length, w = rs.filter((x) => x.win).length, sum = (f) => rs.reduce((a, x) => a + f(x), 0);
+  const okT = (x) => x.win && (x.uv === 2 || !(x.orbs > 0));
+  const bt = md === 3 ? (rs.filter(okT).length ? Math.min(...rs.filter(okT).map((x) => x.used)) : null) : p.modeTime[md];
+  const bs = md === 3 ? (n ? Math.max(...rs.map((x) => x.score)) : 0) : p.modeBest[md];
+  let cards;
+  if (md === 5) { const sd = storyLoad(); cards = [['클리어한 장', sd.stars.filter((v) => v > 0).length + ' / ' + STORY.length], ['별 합계', sd.stars.reduce((a, v) => a + v, 0) + ' / ' + STORY.length * 3], ['최고 점수', bs || '-'], ['플레이 (최근)', n + '회'], ['달성률 (최근)', n ? Math.round(w / n * 100) + '%' : '-'], ['최대 지름 (최근)', n ? fmt(Math.max(...rs.map((x) => x.diam)), 1) + 'm' : '-']]; }
+  else if (md === 6) { cards = [['최고 회차', NR.best + '회차'], ['현재 회차', NR.round + '회차'], ['보너스 합', (NR.b.s + NR.b.t + NR.b.g) + ' / ' + NRCAP * 3], ['최고 점수', bs || '-'], ['플레이 (최근)', n + '회'], ['클리어 (최근)', w + '회']]; }
+  else { cards = [['플레이 (최근)', n + '회'], ['달성률 (최근)', n ? Math.round(w / n * 100) + '%' : '-'], ['최고 점수', bs || '-'], ['평균 점수 (최근)', n ? Math.round(sum((x) => x.score) / n) : '-'], ['최대 지름 (최근)', n ? fmt(Math.max(...rs.map((x) => x.diam)), 1) + 'm' : '-'], ['최단 달성', bt != null ? fmt(bt, 1) + '초' : '-'], ['최고 연속 (최근)', n ? 'x' + Math.max(...rs.map((x) => x.combo || 0)) : '-'], ['평균 삼킴 (최근)', n ? Math.round(sum((x) => x.eaten) / n) + '개' : '-'], ['최근 10판 달성률', n ? Math.round(rs.slice(-10).filter((x) => x.win).length / Math.min(10, n) * 100) + '%' : '-']]; }
+  $('cards').innerHTML = cards.map(([a, b]) => '<div class="cd"><b>' + b + '</b><span>' + a + '</span></div>').join('');
+  const last = rs.slice(-14), mx = Math.max(1, ...last.map((x) => x.score));
+  $('chart').innerHTML = last.length ? last.map((x) => '<i class="' + (x.win ? '' : 'l') + '" style="height:' + Math.max(4, x.score / mx * 100) + '%"></i>').join('') : '<span style="margin:auto;font-size:13px">이 모드의 기록이 아직 없습니다</span>';
+  $('recent').innerHTML = (last.length ? TABN[md + 1] + ' 최근 점수 (파랑 달성, 빨강 시간 종료)<br>' + last.slice().reverse().slice(0, 6).map((x) => x.score + '점 · ' + fmt(x.diam, 1) + 'm · ' + (x.win ? '달성 ' + (okT(x) ? fmt(x.used, 1) + '초' : '시간 신뢰불가') : '시간 종료') + (x.mod ? ' · ' + x.mod : '')).join('<br>') : '') + '<br>* 점수와 시간 최고는 전체 기록, 나머지는 저장된 최근 기록 기준입니다.';
+}
 function dash() {
   prof = null; const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today() && p.dayBest.rv === RV;
   const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성' + (p.timePartial ? '*' : ''), p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간' + (p.timePartial ? '*' : ''), Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개'], ['시간 구슬', (p.orbs || 0) + '개'], ['폭탄 삼킴', (p.bombs || 0) + '개'], ['보석 삼킴', (p.gems || 0) + '개'], ['총 점수', p.score], ['판당 삼킨 물체', n ? Math.round(p.eaten / n) + '개' : '-'], ['세상 삼키기 최고', p.modeBest[4] || '-'], ['세상 삼키기 최단', p.modeTime[4] != null ? fmt(p.modeTime[4], 1) + '초' : '-'], ['최근 달성', r.filter((x) => x.win).length + '/' + r.length], ['이야기 클리어', storyLoad().stars.filter((v) => v > 0).length + '/' + STORY.length + '장'], ['이야기 별', storyLoad().stars.reduce((a, b) => a + b, 0) + '/' + STORY.length * 3], ['이야기 최고', p.modeBest[5] || '-'], ['자석 삼킴', (p.mags || 0) + '개'], ['달성 횟수', p.wins + '회'], ['시간 종료', (n - p.wins) + '회']];
@@ -103,6 +125,7 @@ function dash() {
   $('recent').innerHTML = last.length ? '최근 점수 (파랑 달성, 빨강 시간 종료)<br>' + last.slice().reverse().slice(0, 6).map((x, i) => (n - i) + '회차 ' + x.score + '점 · ' + fmt(x.diam, 1) + 'm · ' + (MODES[x.mode || 0].n + ' · ' + (x.win ? '달성 ' + (x.uv === 2 || !(x.orbs > 0) ? fmt(x.used, 1) + '초' : '시간 신뢰불가') : '시간 종료'))).join('<br>') : '';
   if (p.timePartial) $('recent').innerHTML += '<br>* 시간 기록은 이전 버전의 오류로 일부를 복원할 수 없어, 저장된 최근 기록 기준입니다. 점수와 경험치는 그대로입니다.';
   if (!storeOk) $('recent').innerHTML += '<br>이 브라우저에서는 기록이 저장되지 않습니다. 지난 기록은 남지 않습니다.';
+  renderTabs(); if (dashTab >= 0) dashMode(r, p);
   $('dash').style.display = 'flex';
 }
 const stats = (s) => {
@@ -141,8 +164,8 @@ if (!NR || NR.v !== 1 || !MAPLIST.some((q) => q.id === NR.map)) NR = nrNew();
 const nrSave = () => { try { localStorage.setItem(NRK, JSON.stringify(NR)); } catch {} };
 const nrGoal = () => Math.min(12, 8 + Math.floor((NR.round - 1) / 2));
 const nrMod = () => ({ n: NR.round + '회차 · ' + MAPLIST.find((q) => q.id === NR.map).n, startR: 0.9 + 0.12 * NR.b.s, grow: 1 + 0.06 * NR.b.g });
-const nrSub = () => '회차 ' + NR.round + ' · 최고 ' + NR.best + '회차 · 보너스 크기 +' + NR.b.s + ' 시간 +' + NR.b.t * 5 + '초 성장 +' + NR.b.g * 6 + '%';
-const pickBox = (id) => { const d = document.createElement('div'); d.className = 'nrp'; d.id = id; d.style.cssText = 'display:none;margin:10px 0;text-align:center'; d.innerHTML = '<div style="font-size:14px;color:#cfd8ea;margin-bottom:8px">다음 회차로 가져갈 보너스를 고르세요 (종류마다 최대 5번)</div>' + [['s', '시작 크기', '+0.12'], ['t', '제한 시간', '+5초'], ['g', '성장 속도', '+6%']].map(([k, a, b]) => '<button type="button" data-k="' + k + '" style="margin:3px;padding:8px 12px;border-radius:10px;border:2px solid #8fd0ff;background:#2c4a68;color:#fff;font:inherit;font-weight:700;cursor:pointer">' + a + '<br><span style="font-weight:400;font-size:12px">' + b + '</span></button>').join(''); return d; };
+const nrSub = () => '회차 ' + NR.round + ' · 최고 ' + NR.best + '회차 · 보너스 시작 크기 +' + (NR.b.s * 0.24).toFixed(2) + 'm 시간 +' + NR.b.t * 5 + '초 성장 +' + NR.b.g * 6 + '%';
+const pickBox = (id) => { const d = document.createElement('div'); d.className = 'nrp'; d.id = id; d.style.cssText = 'display:none;margin:10px 0;text-align:center'; d.innerHTML = '<div style="font-size:14px;color:#cfd8ea;margin-bottom:8px">다음 회차로 가져갈 보너스를 고르세요 (종류마다 최대 5번)</div>' + [['s', '시작 크기', '+0.24m'], ['t', '제한 시간', '+5초'], ['g', '성장 속도', '+6%']].map(([k, a, b]) => '<button type="button" data-k="' + k + '" style="margin:3px;padding:8px 12px;border-radius:10px;border:2px solid #8fd0ff;background:#2c4a68;color:#fff;font:inherit;font-weight:700;cursor:pointer">' + a + '<br><span style="font-weight:400;font-size:12px">' + b + '</span></button>').join(''); return d; };
 const pkS = pickBox('nrpS'), pkE = pickBox('nrpE');
 $('go').parentNode.insertBefore(pkS, $('go')); $('again').parentNode.insertBefore(pkE, $('again'));
 const nrRefresh = () => { const need = NR.pend; [pkS, pkE].forEach((d) => d.querySelectorAll('button').forEach((b) => { const c = NR.b[b.dataset.k] >= NRCAP; b.style.opacity = c ? 0.4 : 1; b.firstChild.nodeValue = ({ s: '시작 크기', t: '제한 시간', g: '성장 속도' })[b.dataset.k] + ' ' + NR.b[b.dataset.k] + '/' + NRCAP; })); pkS.style.display = need && mode === 6 ? 'block' : 'none'; if (mode === 6) { $('go').style.display = need ? 'none' : ''; const sp = document.querySelector('.md[data-m="6"] span'); if (sp) sp.textContent = nrSub(); } else $('go').style.display = ''; };
