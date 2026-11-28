@@ -706,7 +706,18 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       if(o.kind!=='person')continue;
       if(!o.parcel){o.parcel=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.27),new THREE.MeshStandardMaterial({color:0xc99c63,roughness:1}));o.parcel.position.set(0,.64,.24);o.m.add(o.parcel);}o.parcel.visible=false;
       o.useLifeGrid=true;o.lifeStartNode=i%o.route.length;const initial=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied,2.8));o.x=initial[0];o.z=initial[1];o.m.position.set(o.x,0,o.z);occupied.push([o.x,o.z]);o.lifeNode=o.lifeStartNode;
-      if(!enabled){const start=[o.x,o.z],local=[];for(let j=0;j<8;j++){const a=i*2.4+j*Math.PI/4,p=lifeGrid.point(lifeGrid.cell(start[0]+Math.cos(a)*3.5,start[1]+Math.sin(a)*3.5,occupied));const path=lifeGrid.route(start,p);if(path&&path.length>2)local.push(p);if(local.length===2)break;}if(local.length){o.route=[start,...local];o.lifeStartNode=1;o.lifeNode=1;}continue;}
+      if(!enabled){
+        const start=[o.x,o.z],local=[];
+        for(let j=0;j<8;j++){const a=i*2.4+j*Math.PI/4,p=lifeGrid.point(lifeGrid.cell(start[0]+Math.cos(a)*3.5,start[1]+Math.sin(a)*3.5,occupied));const path=lifeGrid.route(start,p);if(path&&path.length>2)local.push(p);if(local.length===2)break;}
+        if(local.length){o.route=[start,...local];o.lifeStartNode=1;o.lifeNode=1;}
+        const jobs={construction:[/^(frame|tractorShovel|truck)$/, '현장 자재 확인','check'],amusement:[/^(stall|bench)/,'놀이공원 안내','wave'],forest:[/^campfire_stones$/,'모닥불 옆 휴식','look'],desert:[/^(pump|tanker)$/,'급유 설비 점검','check'],farm:[/^(haybale|Well)$/,'수확물 확인','work'],snow:[/^(skiLift|chalet)$/,'스키 준비운동','stretch'],space:[/^solarPanel$/,'태양광 설비 점검','check']};
+        const job=jobs[id];if(!job||i%3===2)continue;
+        const targets=fixtures.filter(q=>job[0].test(q.name||'')).sort((a,b)=>Math.hypot(a.x-start[0],a.z-start[1])-Math.hypot(b.x-start[0],b.z-start[1]));
+        let chosen=null;
+        for(const q of targets){const box=new THREE.Box3().setFromObject(q.m),c=box.getCenter(new THREE.Vector3());for(const p of [[c.x,box.max.z+.7],[box.min.x-.7,c.z],[box.max.x+.7,c.z],[c.x,box.min.z-.7]]){const [x,z]=lifeGrid.point(lifeGrid.cell(...p));if(Math.abs(x)>17||Math.abs(z)>17||Math.hypot(x-start[0],z-start[1])>11||destinations.some(p=>Math.hypot(x-p[0],z-p[1])<1.4)||lifeGrid.boxes.some(b=>x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z))continue;const path=lifeGrid.route(start,[x,z]);if(path&&path.length>2){chosen={q,x,z};break;}}if(chosen)break;}
+        if(chosen){const {q,x,z}=chosen;destinations.push([x,z]);o.activity={x,z,face:Math.atan2(q.x-x,q.z-z),label:job[1],pose:job[2],dwell:4+i%4,fixture:q.name,anchor:q};o.route=[start,...local,[x,z]];o.activityNode=o.route.length-1;o.lifeStartNode=o.route.length>2?1:0;o.lifeNode=o.lifeStartNode;}
+        continue;
+      }
       let targets=[],label='',pose='look';
       if(id==='park'){targets=fixtures.filter(q=>q.name==='bench');label='벤치 옆 스트레칭';pose='stretch';}
       if(id==='plaza'){label='광장 구경';pose=i%2?'wave':'look';}
@@ -766,6 +777,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     if(o.useLifeGrid){
       const a=o.activity,P=o.route;if(o.lifeCooldown>0){o.lifeCooldown-=dt;return;}
       if(o.activityPhase==='act'){
+        if(a.anchor&&(a.anchor.st!==0||a.anchor.off)){o.activityPhase='walk';o.activityClock=0;o.lifePath=null;o.lifeNode=(o.lifeNode+1)%P.length;if(o.parcel)o.parcel.visible=false;return;}
         animateActivity(o,dt);
         if(o.activityClock>=a.dwell){o.activityPhase='walk';o.activityClock=0;o.lifePath=null;o.lifeNode=(o.lifeNode+1)%P.length;if(o.parcel)o.parcel.visible=false;}
         return;

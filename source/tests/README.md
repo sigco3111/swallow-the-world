@@ -74,7 +74,9 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 
 `node tests/run-regression.mjs district-spacing` checks independent outer fixtures on the last five maps, not parts inside one voxel mesh. It checks footprint overlap, full-footprint map bounds, unchanged size/eating values and stable layout after a map roundtrip. Placement uses conservative rectangular bounds, so open frames can have more space than their visible mesh needs.
 
-`node tests/run-regression.mjs late-residents` advances central residents/animals on chapters 6-12 for 180 simulated seconds, keeping the hole at the origin. It checks fixture bounds expanded by 0.32m, spacing of at least 0.65m, movement without jumps, and pause/restart. Residents use local walks and yield routes, not the first-five-map activity poses. Movement totals do not mean every resident walks continuously.
+`node tests/run-regression.mjs late-activities` runs chapters 6-12 for 180 simulated seconds with the hole held away. It reports assigned/entered/returned activity counts and checks fixture bounds, actor spacing, pause/restart and skipped future activity after the fixture is removed. Safe assignment is conditional, not a promise that all residents perform a task. Activity poses are reused gestures with map-specific targets, not full job simulations. Inspect pixels separately.
+
+`node tests/run-regression.mjs late-residents` advances central residents/animals on chapters 6-12 for 180 simulated seconds, keeping the hole at the origin. It checks fixture bounds expanded by 0.32m, spacing of at least 0.65m, movement without jumps, and pause/restart. Residents use safe local walks and, where a safe facility destination exists, a map-specific activity pose. Movement totals do not mean every resident walks continuously.
 
 `WIDTH=320 HEIGHT=568 node tests/run-regression.mjs hud-touch` checks the menu and exploration toggle minimum 44px height, no overlap with the expanded list, list bounds, pause/resume and unchanged run records. Repeat at 667x375 for short landscape. It is a layout and handler test, not a physical touch test.
 
