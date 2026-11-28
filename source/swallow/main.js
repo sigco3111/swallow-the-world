@@ -29,18 +29,18 @@ const MP = {
 };
 const G12 = {n:'성장 x1.2',grow:1.2}, G13 = {n:'성장 x1.3',grow:1.3};
 const STORY = [
- {n:'동네 먼지의 아침',map:'park',obj:'size',goal:4,time:70,seed:11,intro:'작은 회오리가 공원에서 눈을 떴어요. 상자와 덤불부터 삼켜 보세요. 아직 폭탄은 없어요.',outro:'먼지 같은 몸이 제법 커졌어요. 광장 쪽에서 누군가 부르네요.'},
- {n:'광장의 분실물',map:'plaza',obj:'eat',goal:60,time:70,seed:12,intro:'광장 청소 시간이래요. 분수 주변의 작은 물건부터 60개를 삼키세요.',outro:'광장이 한결 넓어졌어요. 다음은 차들이 빽빽한 주차장이에요.'},
- {n:'주차장 소동',map:'lot',obj:'size',goal:6,time:80,seed:23,intro:'차들 사이로 작은 물건이 보여요. 먼저 몸을 키운 뒤 자동차에 도전하세요.',outro:'주차장에 길이 뚫렸어요. 시가지의 불빛을 따라가요.'},
- {n:'시가지 보석 수색',map:'town',obj:'gems',goal:3,time:80,seed:24,intro:'건물 사이에 보라 보석이 흩어졌어요. 가시 폭탄을 피해 보석 3개를 찾으세요.',outro:'보석 세 개를 모았어요. 항구에서 배의 기적이 들려요.'},
- {n:'항구의 큰 짐',map:'harbor',obj:'size',goal:7,time:90,seed:37,intro:'항구 창고에 짐이 쌓였어요. 작은 화물부터 삼키며 지름 7m까지 커지세요.',outro:'부두가 한결 가벼워졌어요. 공사장에서도 일손을 찾네요.'},
- {n:'공사장의 점심시간',map:'construction',obj:'score',goal:2500,time:90,seed:38,intro:'골조와 장비 사이에 자재가 가득해요. 연속으로 삼켜 2500점을 만드세요.',outro:'일을 마쳤으니 놀러 가요. 코스터가 기다려요.'},
- {n:'놀이공원 개장',map:'amusement',obj:'eat',goal:50,time:100,seed:41,intro:'매점과 코스터 사이로 50개를 삼키세요. 작은 꽃과 풀부터 시작해도 좋아요.',outro:'떠들썩한 놀이공원을 뒤로하고 숲길로 들어가요.'},
- {n:'숲의 저녁 모닥불',map:'forest',obj:'size',goal:8,time:110,seed:42,mod:G12,intro:'버섯과 장작 사이에서 숲의 저녁이 시작돼요. 나무를 삼킬 만큼 커지세요.',outro:'모닥불이 잦아들었어요. 저 멀리 모래바람이 보여요.'},
- {n:'사막의 마지막 주유소',map:'desert',obj:'size',goal:8,time:110,seed:51,mod:G12,intro:'선인장 너머로 주유소가 보여요. 작은 소품, 펌프, 야자 순으로 몸을 키워 보세요.',outro:'모래바람을 건넜어요. 초록빛 농장이 나타나요.'},
- {n:'농장의 수확 축제',map:'farm',obj:'score',goal:4000,time:120,seed:52,mod:G12,intro:'당근과 호박이 줄지어 익었어요. 수확을 이어가며 4000점을 모으세요.',outro:'수확을 마쳤어요. 이제 눈 덮인 산으로 올라가요.'},
- {n:'설산 마을의 겨울',map:'snow',obj:'size',goal:8,time:100,seed:53,mod:G13,intro:'눈사람과 썰매가 반겨요. 장작을 삼키고 눈전나무보다 크게 자라세요.',outro:'눈구름 위로 로켓이 보여요. 마지막 목적지는 우주예요.'},
- {n:'세상 끝 우주기지',map:'space',obj:'size',goal:9,time:150,seed:54,mod:G13,intro:'화물, 태양광 패널, 거주돔을 삼키며 지름 9m에 도전하세요. 회오리의 여행이 끝을 향해요.',outro:'작은 먼지에서 우주까지 왔어요. 세상 끝에서 또 다른 바람이 불어요.'},
+ {n:'동네 먼지의 아침',map:'park',obj:'size',goal:4,time:70,seed:11,intro:'왕실 비상사태다! 내가 재채기를 했더니 내일 뜰 별들이 지상으로 떨어졌구나. 너, 방금 태어난 회오리지? 우선 공원의 작은 물건부터 삼켜 지름 4m가 되어라. 별 수거는 그다음이다. 왕관은 먹지 말고!',outro:'지름 4m! 훌륭하다. 왕실 청소기보다 조용하고 더 잘 먹는구나. 광장의 두리 반장에게 가거라. 내가 보냈다고 하면… 허가증부터 물을 텐데.'},
+ {n:'광장의 분실물',map:'plaza',obj:'eat',goal:60,time:70,seed:12,intro:'왕이 보냈다고요? 청소 허가증은요? 없다고요? 좋아요, 오늘은 몸으로 납부하세요. 분수 주변 물건 60개만 정리하면 통행증을 드릴게요. 분수까지 없어지면… 새 광장이라고 우기죠.',outro:'60개 정리 완료! 허가증에 이름 대신 동그라미를 그렸어요. 잘 어울리네요. 다음은 주차장이에요. 거기서도 합법이라는 뜻은 아니고요.'},
+ {n:'주차장 소동',map:'lot',obj:'size',goal:6,time:80,seed:23,intro:'통행증 발급 완료! 그런데 주차장 출구가 막혔네요. 작은 물건부터 삼켜 지름 6m까지 커져요. 자동차는 몸집을 키운 뒤에요. 주차비는 시간당인데, 차가 없어지면 어떻게 계산하죠?',outro:'출구가 뚫렸어요. 주차장도 같이 뚫렸지만요. 시가지에서 모모가 반짝이는 걸 찾았대요. 이번엔 자동차 열쇠가 아니길 바라죠.'},
+ {n:'시가지 보석 수색',map:'town',obj:'gems',goal:3,time:80,seed:24,intro:'모모 탐사 보고. 보라 보석에서 별의 신호를 검출했습니다. 3개를 회수하세요. 빨간 가시는 보석이 아닙니다. 지난 로봇도 그걸 보석이라고 했습니다. 수리비는 아직 갚는 중입니다.',outro:'보석 3개 회수. 별 좌표 복원률이 올랐습니다. 왕실 서버가 축하 메시지 대신 점심 메뉴를 보냈군요. 다음 신호는 항구입니다.'},
+ {n:'항구의 큰 짐',map:'harbor',obj:'size',goal:7,time:90,seed:37,intro:'항구에 도착했습니다. 별 조각은 큰 상자에, 큰 상자는 더 큰 상자에 포장돼 있습니다. 인간의 배송 체계는 신기하군요. 작은 화물부터 먹어 지름 7m가 되세요. 배송 완료 서명은 제가 합니다.',outro:'화물 처리 완료. 인수자 이름을 회오리라고 썼더니 배송 시스템이 날씨로 분류했습니다. 다음 목적지는 공사장. 반품은 불가합니다.'},
+ {n:'공사장의 점심시간',map:'construction',obj:'score',goal:2500,time:90,seed:38,intro:'현장 안내입니다. 점심 전에 자재 2500점어치를 정리해 주세요. 연속으로 삼키면 빨리 끝나요. 안전모를 드리고 싶은데 머리가 어디죠? 일단 안전수칙은 읽은 것으로 처리할게요.',outro:'2500점 정리 끝! 점심시간을 지켰네요. 다만 식당도 없어졌어요. 도시락은 제가 챙길 테니 놀이공원에서 잠깐 쉬고 와요.'},
+ {n:'놀이공원 개장',map:'amusement',obj:'eat',goal:50,time:100,seed:41,intro:'수고한 회오리에게는 놀이공원 자유이용권이다! 이용이 아니라 섭취라고? 왕실 회계는 구분하지 않는다. 50개를 삼켜라. 단, 회전목마를 먹고 어지럽다고 왕에게 토하지 말거라.',outro:'50개나 즐겼느냐! 놀이공원에서 가장 인기 있는 기구가 네가 됐구나. 이제 숲의 별가루를 찾자. 나무는 줄을 서지 않아도 된단다.'},
+ {n:'숲의 저녁 모닥불',map:'forest',obj:'size',goal:8,time:110,seed:42,mod:G12,intro:'어서 와! 숲이 별가루 때문에 밤에도 환해져서 닭들이 야근 중이야. 버섯과 장작부터 먹고 지름 8m가 되어 줘. 오두막은 가능하면 남겨… 이미 식단표에 적었다고? 협상이 빠르네.',outro:'숲이 조용해졌어. 닭들도 드디어 퇴근했네. 사막에 가면 모모에게 안부 전해 줘. 자꾸 선인장한테 길을 물어본다더라.'},
+ {n:'사막의 마지막 주유소',map:'desert',obj:'size',goal:8,time:110,seed:51,mod:G12,intro:'사막 기지입니다. 신호를 따라왔는데 연료 탱크와 간식 통의 구분이 어렵습니다. 작은 물건부터 삼켜 지름 8m에 도달하세요. 모래는 무료입니다. 추천 메뉴라는 뜻은 아닙니다.',outro:'8m 도달. 선인장의 길 안내는 부정확했지만 경청해 주었습니다. 다음은 농장입니다. 경고: 먹을 수 있는 것과 농부의 재산이 많이 겹칩니다.'},
+ {n:'농장의 수확 축제',map:'farm',obj:'score',goal:4000,time:120,seed:52,mod:G12,intro:'큰일이야! 별가루를 뿌렸더니 호박이 밤새 자랐어. 수확을 도와 4000점을 모아 줘. 건초는 소에게 남겨 주면 좋겠지만… 소도 입맛을 다시네. 너희 둘, 식비는 각자 내는 거다!',outro:'수확 끝! 창고 장부에는 풍년, 냉장고에는 공백이 남았네. 설산에는 도시락 챙겨 가. 뭐? 방금 도시락도 먹었다고?'},
+ {n:'설산 마을의 겨울',map:'snow',obj:'size',goal:8,time:100,seed:53,mod:G13,intro:'우주로 갈 마지막 길은 설산이에요. 눈사람이 길을 막았지만 본인은 경비원이라네요. 작은 장작부터 삼켜 지름 8m가 되세요. 눈사람 코는 반납할까요? 아, 당근은 농장 소유였군요.',outro:'산길 통과! 당근은 농장에 반납했고 눈사람은 순무로 재취업했어요. 우주 기지에서 왕이 기다려요. 드디어 큰일을 끝내겠네요. 아마요.'},
+ {n:'세상 끝 우주기지',map:'space',obj:'size',goal:9,time:150,seed:54,mod:G13,intro:'드디어 발사장이다! 모은 별 신호를 우주로 돌려보내려면 지름 9m의 회오리가 필요하단다. 로켓은 먹지 말고… 모모야, 왜 이미 영수증이 나왔지? 좋다. 오늘부터 네가 로켓이다!',outro:'별들이 제자리로 돌아갔다! 왕실 천문대도 정상이다. 잠깐, 저 빈 별자리는 내 왕관 모양인데? 모모: 후속 탐사 경로를 열었습니다. 회차 도전에서 새 맵과 배치, 이월 보너스로 계속하세요!'},
 ];
 const STK = 'swallow-story-v1';
 const storyLoad = () => { let s = null; try { s = JSON.parse(localStorage.getItem(STK)); } catch {} if (!s || !Array.isArray(s.stars)) s = { v: 1, stars: STORY.map(() => 0), best: STORY.map(() => 0) }; while (s.stars.length < STORY.length) { s.stars.push(0); s.best.push(0); } return s; };
@@ -162,7 +162,7 @@ const stats = (s) => {
   $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   $('combo').className = s.combo > 1 ? 'on' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
-  if(mode===5&&s.state==='play'){const k=s.elapsed<5?0:s.elapsed<18?1:s.elapsed<35?2:3;if(k!==talkStep){talkStep=k;if(k===0)talk(cfg.stage,STORY[cfg.stage].intro);else if(k<3)talk(cfg.stage,BANTER[cfg.stage][k-1]);else $('talk').hidden=true;}}
+  if(mode===5&&s.state==='play'&&!g.paused){const k=s.elapsed<5?0:s.elapsed<18?1:s.elapsed<35?2:3;if(k!==talkStep){talkStep=k;if(k===0)talk(cfg.stage,'작은 것부터 천천히. 오늘의 목표는 '+objText(STORY[cfg.stage])+'!');else if(k<3)talk(cfg.stage,BANTER[cfg.stage][k-1]);else $('talk').hidden=true;}}
   if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').innerHTML = '<div class="tiles"><div><b>' + s.score + '</b><span>점수</span></div><div><b>' + s.diam + 'm</b><span>지름</span></div><div><b>' + s.eaten + '</b><span>삼킴</span></div></div><div class="res ' + s.state + '">' + (s.state === 'win' ? '남은 ' + s.time + '초' : ob ? '목표까지 ' + OBJ[ob] + ' ' + Math.max(0, cfg.target - pr) + (ob === 'eat' || ob === 'gems' ? '개' : '점') + ' 부족' : '목표까지 ' + Math.max(0, s.goal - s.diam).toFixed(1) + 'm 부족') + '</div>'; $('end').style.display = 'flex'; $('talk').hidden=true; $('pausebtn').hidden=true; }
 };
 const ldSet = (f, msg) => { const b = $('ldfill'); if (b) b.style.width = Math.round(f * 100) + '%'; const m = $('ldmsg'); if (m && msg) m.textContent = msg; };
@@ -174,10 +174,10 @@ try {
   window.__ready = true;
 } catch (e) { $('go').textContent = '실행할 수 없습니다'; ldSet(1, '불러오기에 실패했어요. 새로고침 해 주세요.'); document.querySelector('#start p').textContent = String(e.message || e); window.__err = String(e && e.message || e); }
 const SNM = {park:'동네 공원',plaza:'중앙 광장',lot:'주차장 단지',town:'시가지',harbor:'항구 창고',construction:'공사 현장',amusement:'놀이공원',forest:'숲 마을',desert:'사막 주유소',farm:'농장',snow:'설산 마을',space:'우주 기지'};
-const PORTRAITS=Object.fromEntries(Object.entries(import.meta.glob('./portraits/*.svg',{eager:true,query:'?url',import:'default'})).map(([p,u])=>[p.split('/').pop().replace('.svg',''),u]));
+const PORTRAITS=Object.fromEntries(Object.entries(import.meta.glob('./portraits/*.webp',{eager:true,query:'?url',import:'default'})).map(([p,u])=>[p.split('/').pop().replace('.webp',''),u]));
 const CAST={king:{n:'우주왕 몽글',img:'king'},mayor:{n:'동네 반장 두리',img:'mayor'},farmer:{n:'수확대장 밀리',img:'farmer'},robot:{n:'탐사로봇 모모',img:'robot'}};
-const SPEAKERS=['king','mayor','mayor','mayor','robot','robot','king','farmer','robot','farmer','farmer','king'];
-const BANTER=[['먼지 한 톨이 이만큼 자랐다니!','이 기세면 하늘도 간질간질하겠구나.'],['깨끗해지는 소리가 들리는걸!','조금만 더, 반장도 응원할게!'],['차보다 먼저 작은 것부터!','주차선은 먹는 게 아니야. 아마도!'],['반짝이는 보석을 놓치지 마!','세 개만 모으면 오늘 임무 끝!'],['화물 무게 분석 중. 맛은 미확인.','덩치 상승 감지! 항구가 가벼워집니다.'],['안전모 착용! 회오리는 예외입니다.','골조보다 먼저 자재부터 처리하세요.'],['코스터보다 네 배가 더 신나는구나!','매점 냄새가 솔솔 나는걸.'],['버섯은 숲의 작은 보물이야.','장작까지 먹다니, 오늘 저녁은 춥겠어!'],['모래 유입 감지. 필터는 없습니다.','저기 펌프가 보입니다. 연료 대신 성장!'],['올해 수확은 네 배로 들어가겠네!','건초는 디저트가 아니라니까!'],['눈사람 코만 남기고 먹지 마!','장작부터 차근차근, 눈길은 미끄러워.'],['작은 먼지가 별을 올려다보는구나.','세상 끝은 끝이 아니라 다음 출발이지!']];
+const SPEAKERS=['king','mayor','mayor','robot','robot','mayor','king','farmer','robot','farmer','mayor','king'];
+const BANTER=[['왕실 비품은 칼로리에서 제외해 다오!', '잘한다! 이 정도면 별도 소화하겠구나.'], ['허가증은 먹는 게 아니에요!', '광장이 넓어졌네요. 예산은 줄었고요.'], ['주차선까지 없어지면 무료주차인가요?', '좋아요. 이제 차보다 회오리가 커요!'], ['별 신호 양호. 점심 신호는 더 강합니다.', '보라색은 보석, 빨간색은 수리비입니다.'], ['상자 안에 상자. 포장 철학이 깊군요.', '배송 완료. 주소는 회오리 뱃속입니다.'], ['안전모 대신 안전거리 확보!', '일이 빠르네요. 식당은 남겨 주세요.'], ['자유이용권에 무한섭취는 없었는데!', '대관람차보다 네 배가 잘 도는구나.'], ['장작은 겨울 저축이었는데!', '닭들이 퇴근 도장을 찍고 있어.'], ['모래 0원. 치과 비용은 별도입니다.', '선인장에게 또 길을 묻지 않겠습니다.'], ['건초는 디저트가 아니라니까!', '호박은 풍년인데 냉장고는 흉년이야!'], ['눈사람 경비원, 근무지 이탈!', '당근의 소유권은 아직 농장에 있어요.'], ['로켓 맛은 왕실 기밀로 해 두자.', '모모: 추진체 대신 식욕을 사용합니다.']];
 const showSpeaker=(i)=>{const C=CAST[SPEAKERS[i]];const img=document.querySelector('#dlg img');img.src=PORTRAITS[C.img];img.alt=C.n;document.querySelector('#dlg .dname').textContent=C.n;};
 let talkStep=-1;
 const talk=(i,text)=>{if(mode!==5)return;const C=CAST[SPEAKERS[i]],t=$('talk');t.querySelector('img').src=PORTRAITS[C.img];t.querySelector('b').textContent=C.n;t.querySelector('p').textContent=text;t.hidden=false;};
@@ -219,9 +219,12 @@ cardDaily();
 setInterval(cardDaily, 20000); document.addEventListener('visibilitychange', cardDaily);   // an open tab keeps the card in step with the date; the run itself uses its start snapshot
 showMode();
 const apply = () => { const day = today(); if (mode === 3) cardDaily(); const M = mode === 3 ? daily(day) : mode === 5 ? STORY[stage] : mode === 6 ? { n: '회차 도전', time: 90 + NR.b.t * 5, goal: nrGoal() } : MODES[mode]; cfg = { mode, day, rv: RV, time: M.time, goal: M.goal, mod: mode === 3 ? dmod(day) : mode === 4 ? M.mod : mode === 6 ? nrMod() : mode === 5 ? Object.assign({}, M.mod, { n: stage + 1 + '장 ' + M.n + (M.mod ? ' · ' + M.mod.n : '') }) : null, stage: mode === 5 ? stage : 0 }; g.setMap(mode === 5 ? MP[M.map] : (mode === 3 ? {} : mode === 6 ? { id: NR.map } : { id: freeMap })); if (mode === 6) g.shuffleObjs(NR.seed); g.setMod(cfg.mod || {}); g.relayout(mode === 3 ? (dseed(day) % 997) + 1 : mode === 5 ? M.seed : mode === 6 ? NR.seed : 0); cfg.obj = mode === 5 ? M.obj : 'size'; cfg.target = mode === 5 ? M.goal : M.goal; g.setMode(cfg.time, cfg.obj === 'size' ? cfg.goal : 60); g.objv = cfg.obj === 'size' ? null : { k: cfg.obj, t: cfg.target }; g.setTint(LV[lvOf(loadProf().xp)][2]); talkStep=-1; $('talk').hidden=true; };
-$('go').onclick = () => { if (!g) return; apply(); $('start').style.display = 'none'; $('hud').hidden = false; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart(); };
-$('next').onclick = () => { if(stage===STORY.length-1){mode=6;try{localStorage.setItem('swallow-mode','6');}catch{}$('end').style.display='none';$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;showMode();return;} stage = Math.min(STORY.length - 1, stage + 1); apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart(); };
-$('again').onclick = () => { apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart(); };
+const storyGate=()=>{if(mode!==5)return;const C=CAST[SPEAKERS[stage]],S=STORY[stage];g.pause(true);$('talk').hidden=true;$('pausebtn').hidden=true;$('chapterart').src=PORTRAITS[C.img];$('chapternum').textContent=(stage+1)+'장 · '+S.n;$('chapterwho').textContent=C.n;$('chapterline').textContent=S.intro;$('chaptergoal').textContent='목표 '+objText(S)+' · '+S.time+'초';$('chapterintro').hidden=false;};
+$('chapterbegin').onclick=()=>{$('chapterintro').hidden=true;g.pause(false);$('pausebtn').hidden=false;};
+$('chapterback').onclick=()=>{$('chapterintro').hidden=true;$('start').style.display='flex';$('hud').hidden=true;showMode();};
+$('go').onclick = () => { if (!g) return; apply(); $('start').style.display = 'none'; $('hud').hidden = false; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();storyGate(); };
+$('next').onclick = () => { if(stage===STORY.length-1){mode=6;try{localStorage.setItem('swallow-mode','6');}catch{}$('end').style.display='none';$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;showMode();return;} stage = Math.min(STORY.length - 1, stage + 1); apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();storyGate(); };
+$('again').onclick = () => { apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();storyGate(); };
 $('dbtn').onclick = dash; $('dbtn2').onclick = dash; $('dclose').onclick = () => { $('dash').style.display = 'none'; };
 $('dreset').onclick = () => { if (confirm('기록과 이야기 진행을 모두 지울까요?')) { setKey(STK, { v: 1, stars: STORY.map(() => 0), best: STORY.map(() => 0) }); store([]); prof = blank(); setKey(KEYP, prof); dash(); } };
 addEventListener('keydown', (e) => { if (!g) return; g.keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (e.key.startsWith('Arrow')) e.preventDefault(); });
@@ -233,7 +236,7 @@ const menu=(open)=>{if(!g||g.state!=='play')return;g.pause(open);$('pausemenu').
 $('pausebtn').onclick=()=>menu(true);$('resume').onclick=()=>menu(false);
 $('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 시작할까요? 저장된 기록은 유지돼요.'))return;apply();saved=false;maxCombo=0;g.restart();$('pausemenu').hidden=true;};
 $('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.'))return;g.pause(true);$('pausemenu').hidden=true;$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;$('talk').hidden=true;showMode();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g&&g.state==='play'&&$('start').style.display==='none')menu(!g.paused);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g&&g.state==='play'&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(!g.paused);});
 const up = () => { org = null; if (g) { g.inX = 0; g.inY = 0; } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 window.__g = g; window.__story = { set: (i) => { stage = i; }, n: STORY.length, data: STORY.map(s=>({...s})), maps: MP };
