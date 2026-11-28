@@ -271,10 +271,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     place: () => {
       const G = MAP_GROUPS, R = rnd(419); townB.length = 0;
       const cx = [-9.1, 9.1, -15.7, 15.7], pts = [];
-      for (const x of [-9.1, 0, 9.1, -15.7, 15.7]) for (const z of [-9.1, 0, 9.1, -15.7, 15.7]) { if (x === 0 && z === 0) continue; if ((Math.abs(x) > 12 && Math.abs(z) > 12) || (Math.abs(x) < 1 || Math.abs(z) < 1) && (Math.abs(x) > 12 || Math.abs(z) > 12)) continue; pts.push([x, z]); }
+      for (const x of [-9.1, 0, 9.1, -15.7, 15.7]) for (const z of [-9.1, 0, 9.1, -15.7, 15.7]) { if (x === 0 && z === 0) continue; if (Math.abs(x) === 9.1 && Math.abs(z) === 9.1) continue; if ((Math.abs(x) > 12 && Math.abs(z) > 12) || (Math.abs(x) < 1 || Math.abs(z) < 1) && (Math.abs(x) > 12 || Math.abs(z) > 12)) continue; pts.push([x, z]); }
       const bp = []; for (const [x, z] of pts) { bp.push([x - 1.6, z - 1.6, 0], [x + 1.6, z - 1.6, 0], [x - 1.6, z + 1.6, Math.PI], [x + 1.6, z + 1.6, Math.PI]); }
       putAll(G.blds, bp.filter((p) => !(Math.abs(p[0]) < 4.4 && Math.abs(p[1]) < 4.4))); G.blds.forEach((o) => { if (!o.mh) townB.push([o.x, o.z]); });
-      G.lm.forEach((o, i) => { putO(o, [3, -3, 3, -3][i], [3, 3, -3, -3][i], i); townB.push([o.x, o.z]); });
+      G.lm.forEach((o, i) => { putO(o, [9.1, -9.1, 9.1, -9.1][i], [9.1, 9.1, -9.1, -9.1][i], i); townB.push([o.x, o.z]); });
       const cp = []; for (const v of [-12.6, -5.6, 5.6, 12.6]) for (let k = 0; k < 8; k++) { const a = -14 + k * 4; cp.push([a, v + 0.8, 1.57], [v + 0.8, a, 0]); }
       G.cars.forEach((o, i) => { const p = cp[i]; if (p && R() < 0.85) putO(o, p[0], p[1], p[2]); else hideO(o); });
       putAll(G.cl1, G.cl1.map((_, i) => [-3 + (i % 3) * 1.2, 5.6 + Math.floor(i / 3) * 0, 0].slice(0, 3))); putAll(G.cl2, G.cl2.map((_, i) => [3 - (i % 3) * 1.2, -5.6, 0]));
