@@ -48,7 +48,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // objects: KayKit City Builder Bits (CC0) models placed by zone; falls back to plain shapes if they cannot load
   const r = rnd(7), objs = [];
   const KK = './models/kaykit/';
-  const NAMES = ['ck:tractorShovel','ck:truck','ck:garbageTruck','am:park-entrance','am:station','am:ride-entrance','am:ride-exit','am:stall-food','am:stall-drinks','am:stall-information','am:queue-straight','am:queue-corner','am:bench','am:trash','am:coaster-train','am:coaster-steel-straight','am:coaster-steel-corner-large','firehydrant', 'bench', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B', 'streetlight', 'trafficlight_A', 'trafficlight_B', 'trafficlight_C', 'dumpster', 'watertower', 'car_hatchback', 'car_police', 'car_sedan', 'car_stationwagon', 'car_taxi', 'building_A', 'building_B', 'building_C', 'building_D', 'building_E', 'building_F', 'building_G', 'building_H'];
+  const NAMES = ['ck:tractorShovel','ck:truck','ck:garbageTruck','am:park-entrance','am:station','am:ride-entrance','am:ride-exit','am:stall-food','am:stall-drinks','am:stall-information','am:queue-straight','am:queue-corner','am:bench','am:trash','am:coaster-train','am:coaster-steel-straight','am:coaster-steel-corner-large','am:tree','am:tree-large','am:flowers','am:grass','firehydrant', 'bench', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B', 'streetlight', 'trafficlight_A', 'trafficlight_B', 'trafficlight_C', 'dumpster', 'watertower', 'car_hatchback', 'car_police', 'car_sedan', 'car_stationwagon', 'car_taxi', 'building_A', 'building_B', 'building_C', 'building_D', 'building_E', 'building_F', 'building_G', 'building_H'];
   const lib = {};
   let modelsOk = true;
   try {
@@ -155,7 +155,12 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       amAdd('am:park-entrance', 0, 14.2, 0, 2, 1.7, 2.6);
       // benches and bins around the plaza
       amAdd('am:bench', -2.6, 7.2, 0.6, 0); amAdd('am:bench', 2.6, 7.2, -0.6, 0); amAdd('am:bench', -2.6, 10.2, 2.6, 0); amAdd('am:bench', 2.6, 10.2, -2.6, 0);
-      amAdd('am:trash', -1.8, 8.6, 0, 0); amAdd('am:trash', 1.8, 8.6, 0, 0); amAdd('am:trash', 9, 5.2, 0, 0); }
+      amAdd('am:trash', -1.8, 8.6, 0, 0); amAdd('am:trash', 1.8, 8.6, 0, 0); amAdd('am:trash', 9, 5.2, 0, 0);
+      // landscaping doubles as the mid-size growth ladder (bot found a wall at 2.5m diameter): small trees first, large trees later
+      amAdd('am:tree', -9, -9, 0, 1); amAdd('am:tree', 0, -10.5, 0.8, 1); amAdd('am:tree', 9, -9, 1.6, 1); amAdd('am:tree', -10.5, -1, 2.4, 1); amAdd('am:tree', 12, -7, 0.4, 1); amAdd('am:tree', 12, 5, 1.2, 1); amAdd('am:tree', -9, 9, 2.0, 1); amAdd('am:tree', -8, 12, 0.6, 1); amAdd('am:tree', 8, 12, 1.4, 1); amAdd('am:tree', 9, 9, 2.8, 1);
+      amAdd('am:tree-large', -13, -13, 0, 2, 0.9, 2.4); amAdd('am:tree-large', 13, -13, 1, 2, 0.9, 2.4); amAdd('am:tree-large', -13, 13, 2, 2, 0.9, 2.4); amAdd('am:tree-large', 13, 13, 3, 2, 0.9, 2.4);
+      amAdd('am:flowers', -2.2, 7, 0, 0); amAdd('am:flowers', 2.2, 7.8, 0, 0); amAdd('am:flowers', -2.2, 10.6, 0, 0); amAdd('am:flowers', 2.2, 11.6, 0, 0); amAdd('am:flowers', -4.6, 8.4, 0, 0); amAdd('am:flowers', 4.6, 8.4, 0, 0); amAdd('am:flowers', 0, -2, 0, 0); amAdd('am:flowers', 2, -4, 0, 0); amAdd('am:flowers', -2, -4, 0, 0);
+      amAdd('am:grass', 1, 0, 0, 0); amAdd('am:grass', -1, 0.6, 0, 0); amAdd('am:grass', 0.4, -5.4, 0, 0); amAdd('am:grass', -3.4, -1.8, 0, 0); amAdd('am:grass', 3.2, -1.6, 0, 0); amAdd('am:grass', -6.4, 7.6, 0, 0); amAdd('am:grass', 6.4, 7.6, 0, 0); amAdd('am:grass', -11, 4, 0, 0); amAdd('am:grass', 11, 8.6, 0, 0); amAdd('am:grass', -6.4, -10.8, 0, 0); }
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
