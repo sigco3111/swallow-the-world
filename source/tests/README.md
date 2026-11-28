@@ -84,6 +84,8 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 
 `node tests/run-regression.mjs storage-denied` throws a test-only quota error on storage writes after a run begins. It forces a goal-sized radius through the real stats handler, checks visible non-saving warnings, dashboard access and replay, and confirms no run was silently saved. It does not change a person's browser storage policy.
 
+`node tests/run-regression.mjs visibility-pause` overrides `document.hidden` only in a fresh test page and dispatches visibility events without blur. Synthetic keyboard/drag values and direct physics steps check input clearing, zero timer/movement while paused, explicit resume and no extra menu over a story reading card. It is not a real phone backgrounding or browser-throttling test.
+
 `node tests/run-regression.mjs daily-midnight` replaces Date only inside an isolated test page, starting at local November 29, 2026 23:59:50 then crossing to November 30 00:00:10. Forced goal wins use the actual stats callback. It checks that an open run keeps its original rules/layout/date, the next run gets the new date/modifier/layout, same-day layout repeats, and records/day best use the right day. It does not change the device clock, wait overnight or prove natural daily completion.
 
 `node tests/run-regression.mjs records-reset` seeds isolated story stars, statistics and round bonuses, then cancels and accepts the real reset handler with a test confirmation stub. It checks immediate start-card level/story refresh, zeroed stars, unchanged round storage and the confirmation's preservation notice. It does not delete a real person's records or test the browser's native dialog layout.

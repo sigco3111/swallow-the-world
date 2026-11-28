@@ -275,5 +275,7 @@ $('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하�
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g&&g.state==='play'&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(!g.paused);});
 const up = () => { org = null; if (g) { g.inX = 0; g.inY = 0; } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture',up);
-addEventListener('blur',()=>{up();g?.keys.clear();if(g&&g.state==='play'&&!g.paused&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(true);});
+const pauseForFocusLoss=()=>{up();g?.keys.clear();if(g&&g.state==='play'&&!g.paused&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(true);};
+addEventListener('blur',pauseForFocusLoss);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForFocusLoss();});
 window.__g = g; window.__story = { set: (i) => { stage = i; }, n: STORY.length, data: STORY.map(s=>({...s})), maps: MP };
