@@ -15,7 +15,7 @@ const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'
 const OBJ = { size: '지름', eat: '삼키기', score: '점수', gems: '보석' };
 const MP = {   // interim map variants (floor tint, kept share, clusters, landmarks, pickup counts); separate-geometry maps replace these one by one
   park: { tint: 0xbff0b8, keep: { prop: 1, car: 0.5 }, orbs: 8, bombs: 0, gems: 3, mags: 1, rain: 0, cl: [], lm: false },
-  alley: { tint: 0xffe0b0, keep: { prop: 1, car: 0.6 }, orbs: 9, bombs: 2, gems: 5, mags: 2, rain: 0, cl: [1], lm: false },
+  alley: { id: 'plaza', keep: { prop: 1, car: 1 }, orbs: 9, bombs: 2, gems: 5, mags: 2, rain: 0, cl: [1], lm: false },
   lot: { tint: 0xb8d0ff, keep: { prop: 0.6, car: 1 }, orbs: 10, bombs: 4, gems: 4, mags: 2, rain: 1, cl: [1], lm: false },
   yard: { tint: 0xffbea0, orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [2], lm: false },
   town: { tint: 0xdcc8ff, orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
