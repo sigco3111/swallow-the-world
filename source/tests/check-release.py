@@ -99,7 +99,7 @@ if args.fonts:
         from fontTools.ttLib import TTFont
     except ImportError:
         raise SystemExit('--fonts requires fonttools and brotli; normal build/check does not')
-    game = ''.join((ROOT / 'swallow' / n).read_text() for n in ('index.html', 'main.js', 'game.js'))
+    game = (ROOT / 'swallow/index.html').read_text() + ''.join(p.read_text() for p in (ROOT / 'swallow').glob('*.js'))
     notice = (dist / 'NOTICES.html').read_text()
     class Text(HTMLParser):
         def __init__(self):

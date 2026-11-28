@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='story-chat')return r.out.length===12&&r.out.every(x=>x.closed&&x.opened&&x.lines&&x.paused&&x.wide&&x.reachable&&x.began&&x.reset);
  if(name==='story-retry')return r.out.length===12&&r.out.every(x=>x.lose&&x.next&&x.kept&&x.hint&&x.replay);
  if(name==='hud-long-goal')return r.separate&&r.within&&r.menuHeight>=44;
  if(name==='story-reactive')return r.out.length===12&&r.out.every(x=>x.begin&&x.correct&&x.repeat&&x.bomb&&x.late&&x.hides);
