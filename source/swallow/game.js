@@ -675,7 +675,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const buildLifeGrid=(fixtures)=>{
     const step=.7,lo=-18,n=53,boxes=fixtures.filter(o=>!o.route&&o.s>.4&&!['orb','gem','bomb','mag'].includes(o.cat)).map(o=>new THREE.Box3().setFromObject(o.m).expandByScalar(.32));
     const open=new Uint8Array(n*n);for(let z=0;z<n;z++)for(let x=0;x<n;x++){const p=new THREE.Vector3(lo+x*step,.5,lo+z*step);open[z*n+x]=boxes.every(b=>p.x<b.min.x||p.x>b.max.x||p.z<b.min.z||p.z>b.max.z)?1:0;}
-    const cell=(x,z,avoid=[])=>{const cx=Math.max(0,Math.min(n-1,Math.round((x-lo)/step))),cz=Math.max(0,Math.min(n-1,Math.round((z-lo)/step)));let best=cz*n+cx,dist=Infinity;for(let r=0;r<8;r++){for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const a=cx+dx,b=cz+dz;if(a<0||b<0||a>=n||b>=n||!open[b*n+a]||avoid.some(p=>Math.hypot(lo+a*step-p[0],lo+b*step-p[1])<.85))continue;const d=dx*dx+dz*dz;if(d<dist){dist=d;best=b*n+a;}}if(dist<Infinity)return best;}return best;};
+    const cell=(x,z,avoid=[],minOrigin=0)=>{const cx=Math.max(0,Math.min(n-1,Math.round((x-lo)/step))),cz=Math.max(0,Math.min(n-1,Math.round((z-lo)/step)));let best=cz*n+cx,dist=Infinity;for(let r=0;r<8;r++){for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const a=cx+dx,b=cz+dz;if(a<0||b<0||a>=n||b>=n||!open[b*n+a]||Math.hypot(lo+a*step,lo+b*step)<minOrigin||avoid.some(p=>Math.hypot(lo+a*step-p[0],lo+b*step-p[1])<.85))continue;const d=dx*dx+dz*dz;if(d<dist){dist=d;best=b*n+a;}}if(dist<Infinity)return best;}return best;};
     const point=k=>[lo+(k%n)*step,lo+Math.floor(k/n)*step];
     const route=(from,to,avoid=[])=>{const start=cell(...from),end=cell(...to),cost=new Float32Array(n*n).fill(Infinity),prev=new Int32Array(n*n).fill(-1),closed=new Uint8Array(n*n),todo=[start];cost[start]=0;const ex=end%n,ez=Math.floor(end/n);let found=false;while(todo.length){let bi=0,bs=Infinity;for(let i=0;i<todo.length;i++){const k=todo[i],score=cost[k]+Math.abs(k%n-ex)+Math.abs(Math.floor(k/n)-ez);if(score<bs){bs=score;bi=i;}}const k=todo.splice(bi,1)[0];if(k===end){found=true;break;}if(closed[k])continue;closed[k]=1;const x=k%n,z=Math.floor(k/n);for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=z+dz,j=b*n+a;if(a<0||b<0||a>=n||b>=n||!open[j]||closed[j])continue;const [x0,z0]=point(k),[x1,z1]=point(j);const [ax,az]=point(j);if(j!==start&&avoid.some(p=>Math.hypot(ax-p[0],az-p[1])<.65))continue;if(boxes.some(r=>Math.max(x0,x1)>=r.min.x&&Math.min(x0,x1)<=r.max.x&&Math.max(z0,z1)>=r.min.z&&Math.min(z0,z1)<=r.max.z))continue;const v=cost[k]+1;if(v<cost[j]){cost[j]=v;prev[j]=k;todo.push(j);}}}
       if(!found)return null;const path=[];let k=end;while(k!==start&&k>=0){path.push(point(k));k=prev[k];}path.reverse();path.unshift(point(start));return path;
@@ -687,11 +687,11 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     const occupied=[],destinations=[];
     for(const [i,o]of MAP_GROUPS.actors.entries()){
       o.lifeDetour=null;o.lifeCooldown=0;o.lifeWait=0;o.activity=null;o.useLifeGrid=false;o.lifePath=null;o.activityPhase='walk';o.activityClock=0;o.activityIndex=0;
-      if(enabled&&o.route&&o.kind!=='person'){o.useLifeGrid=true;o.lifeStartNode=i%o.route.length;const p=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied));o.x=p[0];o.z=p[1];o.m.position.set(o.x,0,o.z);occupied.push([o.x,o.z]);o.lifeNode=o.lifeStartNode;}
+      if(enabled&&o.route&&o.kind!=='person'){o.useLifeGrid=true;o.lifeStartNode=i%o.route.length;const p=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied,2.8));o.x=p[0];o.z=p[1];o.m.position.set(o.x,0,o.z);occupied.push([o.x,o.z]);o.lifeNode=o.lifeStartNode;}
       if(o.kind!=='person')continue;
       if(!o.parcel){o.parcel=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.27),new THREE.MeshStandardMaterial({color:0xc99c63,roughness:1}));o.parcel.position.set(0,.64,.24);o.m.add(o.parcel);}o.parcel.visible=false;
       if(!enabled)continue;
-      o.useLifeGrid=true;o.lifeStartNode=i%o.route.length;const initial=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied));o.x=initial[0];o.z=initial[1];o.m.position.set(o.x,0,o.z);occupied.push([o.x,o.z]);o.lifeNode=o.lifeStartNode;
+      o.useLifeGrid=true;o.lifeStartNode=i%o.route.length;const initial=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied,2.8));o.x=initial[0];o.z=initial[1];o.m.position.set(o.x,0,o.z);occupied.push([o.x,o.z]);o.lifeNode=o.lifeStartNode;
       let targets=[],label='',pose='look';
       if(id==='park'){targets=fixtures.filter(q=>q.name==='bench');label='벤치 옆 스트레칭';pose='stretch';}
       if(id==='plaza'){label='광장 구경';pose=i%2?'wave':'look';}
@@ -712,7 +712,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       // A local errand circuit avoids sending every resident through the same four map corners.
       const local=[];for(let j=0;j<2;j++){const angle=i*2.4+j*2.1,radius=3+j;local.push(lifeGrid.point(lifeGrid.cell(Math.max(-16,Math.min(16,x+Math.cos(angle)*radius)),Math.max(-16,Math.min(16,z+Math.sin(angle)*radius)),destinations.concat(local))));}
       o.route=[...local,[x,z]];o.activityNode=2;
-      o.routeT=0;o.lifeStartNode=i%2;const start=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied.filter(p=>p[0]!==o.x||p[1]!==o.z)));o.x=start[0];o.z=start[1];o.m.position.set(o.x,0,o.z);occupied[occupied.length-1]=[o.x,o.z];o.lifeNode=o.lifeStartNode;
+      o.routeT=0;o.lifeStartNode=i%2;const start=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied.filter(p=>p[0]!==o.x||p[1]!==o.z),2.8));o.route[o.lifeStartNode]=start;o.x=start[0];o.z=start[1];o.m.position.set(o.x,0,o.z);occupied[occupied.length-1]=[o.x,o.z];o.lifeNode=o.lifeStartNode;
     }
   };
   const configureLife=(id)=>{const route=liveRoutes[id]||liveRoutes.park;for(const [i,o] of MAP_GROUPS.actors.entries()){const human=o.kind==='person',allow=human||(id==='farm'&&o.kind!=='dog')||(['park','forest','snow'].includes(id)&&o.kind==='dog');o.mh=!allow;o.route=allow?(human?route:id==='farm'?[[3,6],[12,6],[12,13],[3,13]]:[[-9,-5],[-4,-5],[-4,7],[-9,7]]):null;o.routeT=i*2.1;if(human){const lane=i%3-1;o.route=route.map(([x,z])=>[x+lane*0.45,z+lane*0.3]);}const p=o.route?o.route[i%o.route.length]:route[0];o.x=p[0];o.z=p[1];o.m.position.set(o.x,0,o.z);}
