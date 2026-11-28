@@ -8,7 +8,7 @@ const daily = (day = today()) => { const s = dseed(day); return { n: '오늘의 
 const DMODS = [{ n: '작게 시작', startR: 0.7, grow: 1.4 }, { n: '질주', speed: 1.3 }, { n: '점수 2배', score: 2 }, { n: '무거운 성장', grow: 0.8, score: 1.5 }, { n: '느긋한 걸음', speed: 0.85, grow: 1.3 }, { n: '폭풍 질주', speed: 1.2, startR: 0.8, score: 1.5 }];
 const RV = 9;   // daily rule version: bump when the daily rules change so same-day records are not compared across rule sets
 const dmod = (day = today()) => DMODS[(dseed(day) >>> 8) % DMODS.length];
-const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily(), { n: '세상 삼키기', time: 180, goal: 16, mod: { n: '성장 x1.3', grow: 1.3 } }, { n: '이야기 모드', time: 0, goal: 0 }];
+const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily(), { n: '세상 삼키기', time: 180, goal: 16, mod: { n: '성장 x1.3', grow: 1.3 } }, { n: '이야기 모드', time: 0, goal: 0 }, { n: '회차 도전', time: 90, goal: 8 }];
 const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'], [350, '거리 청소부', '#9dffb8'], [750, '도시 삼키미', '#ffe08a'], [1400, '폭풍의 눈', '#ffa5d8'], [2400, '세상 끝 회오리', '#d3b8ff']];
 
 // scenario mode: five chapters. Each chapter re-skins and re-populates the same city (floor tint, kept share of props, cars and buildings, clusters, landmarks, pickup counts), so the maps differ in feel and content but share the same geometry
@@ -46,7 +46,7 @@ const lvOf = (xp) => { let i = 0; while (i + 1 < LV.length && xp >= LV[i + 1][0]
 let mode = 0, cfg = null;   // cfg: snapshot taken when a run starts (mode, day, rule version, time, goal, modifier); everything about that run reads it, so a midnight crossing cannot mix days
 try { mode = Math.min(MODES.length - 1, Math.max(0, +localStorage.getItem('swallow-mode') || 0)); } catch {}
 const KEYP = 'swallow-prof-v1';
-const blank = () => ({ v: 2, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0, 0, 0], modeTime: [null, null, null, null, null, null], dayBest: { day: 0, rv: 0, score: 0, time: null } });
+const blank = () => ({ v: 2, plays: 0, wins: 0, xp: 0, score: 0, eaten: 0, prop: 0, car: 0, bld: 0, used: 0, bestScore: 0, bestDiam: 0, bestCombo: 0, bestTime: null, modeBest: [0, 0, 0, 0, 0, 0, 0], modeTime: [null, null, null, null, null, null, null], dayBest: { day: 0, rv: 0, score: 0, time: null } });
 const minT = (a, b) => (a == null ? b : b == null ? a : Math.min(a, b));
 function addRun(p, x) {
   const okT = x.uv === 2 || !(x.orbs > 0);   // runs with time orbs saved before the fix have a wrong used time
@@ -64,7 +64,7 @@ const setKey = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); con
 const store = (a) => setKey(KEY, a.slice(-200));
 // lifetime profile: totals, bests and experience live here, separate from the recent-run list (which keeps the last 200 for the chart)
 let prof = null;
-function loadProf() { const p = loadProf0(); while (p.modeBest.length < 6) p.modeBest.push(0); while (p.modeTime.length < 6) p.modeTime.push(null); return p; }
+function loadProf() { const p = loadProf0(); while (p.modeBest.length < 7) p.modeBest.push(0); while (p.modeTime.length < 7) p.modeTime.push(null); return p; }
 function loadProf0() {
   if (prof) return prof;
   try { const raw = localStorage.getItem(KEYP); if (raw) { prof = JSON.parse(raw); if (prof && prof.v === 2) return prof; if (prof && prof.v === 1) { const rr = load(); if (prof.plays <= rr.length) { prof = rr.reduce(addRun, blank()); } else {   // more plays than stored runs: the old time totals cannot be checked, so drop them and rebuild the time stats from the stored runs that have a valid time
@@ -84,10 +84,12 @@ function record(s) {
   addRun(p, run); runs.push(run); const ok = store(runs) & setKey(KEYP, p);
   let storyBit = '';
   if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); setKey(STK, sd); storyBit = run.win ? ' · ' + (cfg.stage + 1) + '장 클리어 별 ' + st + '개' + (st > had && had > 0 ? ' (갱신)' : '') : ''; $('story').textContent = run.win ? STORY[k].outro : ''; $('next').style.display = run.win && k < STORY.length - 1 ? 'inline-block' : 'none'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
+  let nrBit = ''; pkE.style.display = 'none'; $('again').style.display = ''; $('again').textContent = '다시 하기';
+  if (mode === 6) { if (run.win) { NR.best = Math.max(NR.best, NR.round); NR.round++; NR.pend = true; NR.map = MAPLIST[(Math.random() * MAPLIST.length) | 0].id; NR.seed = 1 + ((Math.random() * 996) | 0); nrBit = ' · ' + (NR.round - 1) + '회차 클리어'; pkE.style.display = 'block'; $('again').style.display = 'none'; $('again').textContent = '다음 회차 시작'; } else { nrBit = ' · ' + NR.round + '회차에서 종료 (최고 ' + NR.best + '회차)'; const keep = NR.best; NR = nrNew(); NR.best = keep; $('again').textContent = '새 회차 도전'; } nrSave(); nrRefresh(); }
   const bits = [];
   if (run.score > bestS) bits.push('최고 점수 갱신!');
   if (run.win && (bestT == null || run.used < bestT)) bits.push('최단 시간 기록!');
-  $('rec').textContent = (mode === 3 ? '오늘의 도전' : MODES[mode].n) + storyBit + ' ' + p.plays + '회차 · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(p.xp) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(p.xp)][1] : ' · +' + gain(run) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
+  $('rec').textContent = (mode === 3 ? '오늘의 도전' : MODES[mode].n) + storyBit + nrBit + (mode === 6 ? '' : ' ' + p.plays + '회차') + ' · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(p.xp) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(p.xp)][1] : ' · +' + gain(run) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
 }
 function dash() {
   prof = null; const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today() && p.dayBest.rv === RV;
@@ -130,13 +132,28 @@ mpick.innerHTML = '<span>맵</span>' + MAPLIST.map((q) => '<button type="button"
 $('stg').parentNode.insertBefore(mpick, $('stg'));
 const showMap = () => mpick.querySelectorAll('.mp').forEach((b) => { const on = b.dataset.id === freeMap; b.style.cssText = 'padding:8px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:2px solid ' + (on ? '#8fd0ff' : '#44506a') + ';background:' + (on ? '#2c4a68' : '#1c2433') + ';color:#fff'; });
 mpick.querySelectorAll('.mp').forEach((b) => { b.onclick = () => { freeMap = b.dataset.id; try { localStorage.setItem('swallow-map', freeMap); } catch {} showMap(); }; });
-const showMode = () => { if (mode === 5) { if (!window.__stageSet) { stage = nextStage(); window.__stageSet = true; } renderStages(); } $('stg').style.display = mode === 5 ? 'block' : 'none'; $('legend').style.display = mode === 5 ? 'none' : 'block'; document.querySelectorAll('.md').forEach((b) => b.classList.toggle('on', +b.dataset.m === mode)); $('dnote').style.display = mode === 3 ? 'block' : 'none'; mpick.style.display = (mode === 3 || mode === 5) ? 'none' : 'flex'; showMap(); };
+
+// 회차 도전 (multi-round): every round is a random map with a random layout; a cleared round lets you carry one bonus into the next, a failed round ends the run
+const NRK = 'swallow-nr-v1';
+const nrNew = () => ({ v: 1, round: 1, b: { s: 0, t: 0, g: 0 }, best: 0, pend: false, map: MAPLIST[(Math.random() * MAPLIST.length) | 0].id, seed: 1 + ((Math.random() * 996) | 0) });
+let NR; try { NR = JSON.parse(localStorage.getItem(NRK)); } catch {}
+if (!NR || NR.v !== 1 || !MAPLIST.some((q) => q.id === NR.map)) NR = nrNew();
+const nrSave = () => { try { localStorage.setItem(NRK, JSON.stringify(NR)); } catch {} };
+const nrGoal = () => Math.min(12, 8 + Math.floor((NR.round - 1) / 2));
+const nrMod = () => ({ n: NR.round + '회차 · ' + MAPLIST.find((q) => q.id === NR.map).n, startR: 0.9 + 0.12 * NR.b.s, grow: 1 + 0.06 * NR.b.g });
+const nrSub = () => '회차 ' + NR.round + ' · 최고 ' + NR.best + '회차 · 보너스 크기 +' + NR.b.s + ' 시간 +' + NR.b.t * 5 + '초 성장 +' + NR.b.g * 6 + '%';
+const pickBox = (id) => { const d = document.createElement('div'); d.className = 'nrp'; d.id = id; d.style.cssText = 'display:none;margin:10px 0;text-align:center'; d.innerHTML = '<div style="font-size:14px;color:#cfd8ea;margin-bottom:8px">다음 회차로 가져갈 보너스를 고르세요</div>' + [['s', '시작 크기', '+0.12'], ['t', '제한 시간', '+5초'], ['g', '성장 속도', '+6%']].map(([k, a, b]) => '<button type="button" data-k="' + k + '" style="margin:3px;padding:8px 12px;border-radius:10px;border:2px solid #8fd0ff;background:#2c4a68;color:#fff;font:inherit;font-weight:700;cursor:pointer">' + a + '<br><span style="font-weight:400;font-size:12px">' + b + '</span></button>').join(''); return d; };
+const pkS = pickBox('nrpS'), pkE = pickBox('nrpE');
+$('go').parentNode.insertBefore(pkS, $('go')); $('again').parentNode.insertBefore(pkE, $('again'));
+const nrRefresh = () => { const need = NR.pend; pkS.style.display = need && mode === 6 ? 'block' : 'none'; if (mode === 6) { $('go').style.display = need ? 'none' : ''; const sp = document.querySelector('.md[data-m="6"] span'); if (sp) sp.textContent = nrSub(); } else $('go').style.display = ''; };
+[pkS, pkE].forEach((d) => d.querySelectorAll('button').forEach((b) => { b.onclick = () => { NR.b[b.dataset.k]++; NR.pend = false; nrSave(); pkE.style.display = 'none'; $('again').style.display = ''; nrRefresh(); }; }));
+const showMode = () => { if (mode === 5) { if (!window.__stageSet) { stage = nextStage(); window.__stageSet = true; } renderStages(); } $('stg').style.display = mode === 5 ? 'block' : 'none'; $('legend').style.display = mode === 5 ? 'none' : 'block'; document.querySelectorAll('.md').forEach((b) => b.classList.toggle('on', +b.dataset.m === mode)); $('dnote').style.display = mode === 3 ? 'block' : 'none'; mpick.style.display = (mode === 3 || mode === 5 || mode === 6) ? 'none' : 'flex'; showMap(); nrRefresh(); };
 document.querySelectorAll('.md').forEach((b) => { b.onclick = () => { mode = +b.dataset.m; try { localStorage.setItem('swallow-mode', String(mode)); } catch {} showMode(); }; });
 const cardDaily = () => { const d = daily(), mm = dmod(); MODES[3] = d; document.querySelector('.md[data-m="3"] span').textContent = d.time + '초 · 지름 ' + d.goal + 'm · ' + mm.n; };
 cardDaily();
 setInterval(cardDaily, 20000); document.addEventListener('visibilitychange', cardDaily);   // an open tab keeps the card in step with the date; the run itself uses its start snapshot
 showMode();
-const apply = () => { const day = today(); if (mode === 3) cardDaily(); const M = mode === 3 ? daily(day) : mode === 5 ? STORY[stage] : MODES[mode]; cfg = { mode, day, rv: RV, time: M.time, goal: M.goal, mod: mode === 3 ? dmod(day) : mode === 4 ? M.mod : mode === 5 ? Object.assign({}, M.mod, { n: stage + 1 + '장 ' + M.n + (M.mod ? ' · ' + M.mod.n : '') }) : null, stage: mode === 5 ? stage : 0 }; g.setMap(mode === 5 ? MP[M.map] : (mode === 3 ? {} : { id: freeMap })); g.setMod(cfg.mod || {}); g.relayout(mode === 3 ? (dseed(day) % 997) + 1 : mode === 5 ? M.seed : 0); cfg.obj = mode === 5 ? M.obj : 'size'; cfg.target = mode === 5 ? M.goal : M.goal; g.setMode(cfg.time, cfg.obj === 'size' ? cfg.goal : 60); g.objv = cfg.obj === 'size' ? null : { k: cfg.obj, t: cfg.target }; g.setTint(LV[lvOf(loadProf().xp)][2]); };
+const apply = () => { const day = today(); if (mode === 3) cardDaily(); const M = mode === 3 ? daily(day) : mode === 5 ? STORY[stage] : mode === 6 ? { n: '회차 도전', time: 90 + NR.b.t * 5, goal: nrGoal() } : MODES[mode]; cfg = { mode, day, rv: RV, time: M.time, goal: M.goal, mod: mode === 3 ? dmod(day) : mode === 4 ? M.mod : mode === 6 ? nrMod() : mode === 5 ? Object.assign({}, M.mod, { n: stage + 1 + '장 ' + M.n + (M.mod ? ' · ' + M.mod.n : '') }) : null, stage: mode === 5 ? stage : 0 }; g.setMap(mode === 5 ? MP[M.map] : (mode === 3 ? {} : mode === 6 ? { id: NR.map } : { id: freeMap })); g.setMod(cfg.mod || {}); g.relayout(mode === 3 ? (dseed(day) % 997) + 1 : mode === 5 ? M.seed : mode === 6 ? NR.seed : 0); cfg.obj = mode === 5 ? M.obj : 'size'; cfg.target = mode === 5 ? M.goal : M.goal; g.setMode(cfg.time, cfg.obj === 'size' ? cfg.goal : 60); g.objv = cfg.obj === 'size' ? null : { k: cfg.obj, t: cfg.target }; g.setTint(LV[lvOf(loadProf().xp)][2]); };
 $('go').onclick = () => { if (!g) return; apply(); $('start').style.display = 'none'; $('hud').hidden = false; saved = false; maxCombo = 0; g.restart(); };
 $('next').onclick = () => { stage = Math.min(STORY.length - 1, stage + 1); apply(); $('end').style.display = 'none'; saved = false; maxCombo = 0; g.restart(); };
 $('again').onclick = () => { apply(); $('end').style.display = 'none'; saved = false; maxCombo = 0; g.restart(); };
