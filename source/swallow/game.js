@@ -209,7 +209,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
         for (const [cx, cz] of [[-2.9, -1.8], [2.9, -1.8], [-2.9, 1.8], [2.9, 1.8]]) { const c = new THREE.Mesh(colG2, steel2); c.position.set(cx, 1.3, cz); cp.add(c); }
         cp.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
         cp.position.set(-7, 0, -3); el.arena.group.add(cp);
-        objs.push({ name: 'canopy', cat: 'bld', m: cp, s: 1.7, h: 2.8, vh: 1.2, sc: 1, fixed: true, st: 0, t: 0, x: -7, z: -3, tier: 2, cl: 7 }); }
+        objs.push({ name: 'canopy', cat: 'bld', m: cp, s: 1.6, h: 2.8, vh: 1.5, sc: 1, fixed: true, st: 0, t: 0, x: -7, z: -3, tier: 2, cl: 7 }); }
       // three pumps under the canopy
       for (let i = 0; i < 3; i++) { const pm = new THREE.Group();
         const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.34), red); body.position.y = 0.45; pm.add(body);
@@ -241,7 +241,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       deAdd('fo:rock_largeA', -6.5, 12.5, 0, 1, 0.65, 0.4); deAdd('fo:rock_largeB', 4.5, 13.5, 1, 1, 0.65, 0.4); deAdd('fo:rock_largeC', -12.5, -13.5, 2, 1, 0.65, 0.4); deAdd('fo:rock_largeA', 14, 8.5, 0.8, 1, 0.65, 0.4);
       deAdd('fo:tree_palm', -1.5, -5.5, 0, 1, 0.8, 1.5); deAdd('fo:tree_palm', 1.8, -4.2, 1.2, 1, 0.8, 1.5); deAdd('fo:tree_palm', -12.8, -3.5, 2.1, 1, 0.8, 1.5); deAdd('fo:tree_palm', -4.8, 9.8, 0.6, 1, 0.8, 1.5); deAdd('fo:tree_palm', 8.8, 10.8, 1.7, 1, 0.8, 1.5);
       deAdd('fo:tree_palmDetailedTall', -14.2, -6.5, 0, 2, 1.05, 1.6); deAdd('fo:tree_palmDetailedTall', 5.5, -11.8, 1, 2, 1.05, 1.6); deAdd('fo:tree_palmDetailedTall', 13.8, 13.8, 2, 2, 1.05, 1.6);
-      deAdd('fo:rock_largeB', -9.5, 6.5, 0.4, 2, 1.15, 0.7); deAdd('fo:rock_largeC', 12.8, -7.8, 1.4, 2, 1.15, 0.7); }
+      deAdd('fo:rock_largeB', -9.5, 6.5, 0.4, 2, 1.15, 0.7); deAdd('fo:rock_largeC', 12.8, -7.8, 1.4, 2, 1.15, 0.7);
+      // endgame bridge: a live run plateaued at 6.5m with only the canopy left, so rock mesas and tall palms fill 1.35-1.5
+      deAdd('fo:rock_largeA', 8, -13.2, 0.2, 2, 1.35, 0.9); deAdd('fo:rock_largeB', -14, 10.2, 1.1, 2, 1.35, 0.9);
+      deAdd('fo:tree_palmDetailedTall', -8.2, 13.8, 2.6, 2, 1.2, 1.7); deAdd('fo:tree_palmDetailedTall', 14.2, -13.6, 0.9, 2, 1.2, 1.7); }
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
