@@ -152,11 +152,22 @@ function dash() {
   renderTabs(); if (dashTab >= 0) dashMode(r, p);
   $('dash').style.display = 'flex';
 }
+const renderExplore=()=>{
+  const destinations=g.exploration||[],found=destinations.filter(d=>d.found).length;
+  $('explore').hidden=!destinations.length;
+  if(destinations.length){
+    $('exploretoggle').textContent='선택 탐험 '+found+'/'+destinations.length+($('explorelist').hidden?' ▾':' ▴');
+    const arrows=['↑','↗','→','↘','↓','↙','←','↖'];
+    $('explorelist').replaceChildren();const note=document.createElement('p');note.textContent='방문은 자유! 본편 목표·점수는 그대로예요.';$('explorelist').append(note);
+    for(const d of destinations){const dx=d.x-g.px,dz=d.z-g.pz,screenX=dx*Math.cos(g.yaw)-dz*Math.sin(g.yaw),screenUp=-dx*Math.sin(g.yaw)-dz*Math.cos(g.yaw),angle=(Math.atan2(screenX,screenUp)+Math.PI*2)%(Math.PI*2),row=document.createElement('div');row.textContent=(d.found?'✓':arrows[Math.round(angle/(Math.PI/4))%8])+' '+d.label+(d.found?' · 방문':' · '+Math.round(Math.hypot(dx,dz))+'m');$('explorelist').append(row);}
+  }
+};
 const stats = (s) => {
   const ob = cfg && cfg.mode === 5 && cfg.obj !== 'size' ? cfg.obj : '', pr = ob === 'eat' ? s.eaten : ob === 'score' ? s.score : ob === 'gems' ? (g.gems || 0) : 0;
   $('t').textContent = s.time + '초'; $('s').textContent = s.score + '점';
   $('fill').style.width = Math.max(0, Math.min(100, ob ? pr / cfg.target * 100 : (s.diam - 1.8) / (s.goal - 1.8) * 100)) + '%';
   $('sub').textContent = (ob ? OBJ[ob] + ' ' + pr + ' / 목표 ' + cfg.target + ' · ' + s.diam + 'm' : s.diam + 'm / 목표 ' + s.goal + 'm') + (cfg && cfg.mod ? ' · ' + cfg.mod.n : '') + (s.mag > 0 ? ' · 자석 ' + s.mag + '초' : '');
+  renderExplore();
   const FICON = { orb: '●', mag: '◎', gem: '◆', bomb: '▲' };
   if (s.msg) { const f = $('flash'); if (f.dataset.msg !== s.msg) { f.dataset.msg = s.msg; f.className = ''; f.innerHTML = '<i>' + (FICON[s.msgKind] || '●') + '</i>' + s.msg; f.className = 'show ' + (s.msgKind || ''); } } else { $('flash').className = ''; $('flash').dataset.msg = ''; }
   $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
@@ -223,9 +234,9 @@ const apply = () => { const day = today(); if (mode === 3) cardDaily(); const M 
 const storyGate=()=>{if(mode!==5)return;const C=CAST[SPEAKERS[stage]],S=STORY[stage];g.pause(true);$('talk').hidden=true;$('pausebtn').hidden=true;$('chapterart').src=PORTRAITS[C.img];$('chapternum').textContent=(stage+1)+'장 · '+S.n;$('chapterwho').textContent=C.n;$('chapterline').textContent=S.intro;$('chaptergoal').textContent='목표 '+objText(S)+' · '+S.time+'초 · 탐사구역 '+(g.mapLimit*2)+'m × '+(g.mapLimit*2)+'m';$('chapterintro').hidden=false;};
 $('chapterbegin').onclick=()=>{$('chapterintro').hidden=true;g.pause(false);$('pausebtn').hidden=false;};
 $('chapterback').onclick=()=>{$('chapterintro').hidden=true;$('start').style.display='flex';$('hud').hidden=true;showMode();};
-$('go').onclick = () => { if (!g) return; apply(); $('start').style.display = 'none'; $('hud').hidden = false; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();storyGate(); };
-$('next').onclick = () => { if(stage===STORY.length-1){mode=6;try{localStorage.setItem('swallow-mode','6');}catch{}$('end').style.display='none';$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;showMode();return;} stage = Math.min(STORY.length - 1, stage + 1); apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();storyGate(); };
-$('again').onclick = () => { apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();storyGate(); };
+$('go').onclick = () => { if (!g) return; apply(); $('start').style.display = 'none'; $('hud').hidden = false; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();renderExplore();storyGate(); };
+$('next').onclick = () => { if(stage===STORY.length-1){mode=6;try{localStorage.setItem('swallow-mode','6');}catch{}$('end').style.display='none';$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;showMode();return;} stage = Math.min(STORY.length - 1, stage + 1); apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();renderExplore();storyGate(); };
+$('again').onclick = () => { apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();renderExplore();storyGate(); };
 $('dbtn').onclick = dash; $('dbtn2').onclick = dash; $('dclose').onclick = () => { $('dash').style.display = 'none'; };
 $('dreset').onclick = () => { if (confirm('기록과 이야기 진행을 모두 지울까요?')) { setKey(STK, { v: 1, stars: STORY.map(() => 0), best: STORY.map(() => 0) }); store([]); prof = blank(); setKey(KEYP, prof); dash(); } };
 addEventListener('keydown', (e) => { if (!g) return; g.keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (e.key.startsWith('Arrow')) e.preventDefault(); });
@@ -234,6 +245,7 @@ const cv = document.querySelector('canvas');
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); org = [e.clientX, e.clientY]; });
 cv.addEventListener('pointermove', (e) => { if (!org || !g) return; const dx = e.clientX - org[0], dy = e.clientY - org[1], m = Math.hypot(dx, dy), k = Math.min(1, m / 50); g.inX = m ? dx / m * k : 0; g.inY = m ? dy / m * k : 0; });
 const menu=(open)=>{if(!g||g.state!=='play')return;g.pause(open);$('pausemenu').hidden=!open;};
+$('exploretoggle').onclick=()=>{const open=$('explorelist').hidden;$('explorelist').hidden=!open;$('exploretoggle').setAttribute('aria-expanded',String(open));renderExplore();};
 $('pausebtn').onclick=()=>menu(true);$('resume').onclick=()=>menu(false);
 $('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 시작할까요? 저장된 기록은 유지돼요.'))return;apply();saved=false;maxCombo=0;g.restart();$('pausemenu').hidden=true;};
 $('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.'))return;g.pause(true);$('pausemenu').hidden=true;$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;$('talk').hidden=true;showMode();};
