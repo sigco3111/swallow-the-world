@@ -47,3 +47,5 @@ Campaign bots demonstrate simulation reachability with full map knowledge. They 
 Resident activity diagnostics also check that first-five-map residents start at least 2.8m from the hole centre. This is a start-only clearance, not an invisible barrier during play. Local errands can later pass through the central lawn.
 
 `node tests/run-regression.mjs rain-clearance` forces 40 falling-bomb spawn opportunities per map at four player positions, using a seeded replacement for test randomness. It checks static fixture clearance, distance from the hole, bounded postponement/recovery, the unchanged three-object pool, two-second warning and ten-second lifetime. Artificial timers/player positions are not ordinary campaign play. Existing moving bombs can later pass near a landing spot; the pickup-distance rule is checked when choosing the landing.
+
+Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol segment, with 2.2m clearance, rather than only its instantaneous position. This keeps a patrol from passing through a newly chosen warning spot. Loose-object suction and player movement can still alter the scene later.
