@@ -239,10 +239,10 @@ $('next').onclick = () => { if(stage===STORY.length-1){mode=6;try{localStorage.s
 $('again').onclick = () => { apply(); $('end').style.display = 'none'; $('pausebtn').hidden=false; saved = false; maxCombo = 0; g.restart();renderExplore();storyGate(); };
 $('dbtn').onclick = dash; $('dbtn2').onclick = dash; $('dclose').onclick = () => { $('dash').style.display = 'none'; };
 $('dreset').onclick = () => { if (confirm('기록과 이야기 진행을 모두 지울까요?')) { setKey(STK, { v: 1, stars: STORY.map(() => 0), best: STORY.map(() => 0) }); store([]); prof = blank(); setKey(KEYP, prof); dash(); } };
-addEventListener('keydown', (e) => { if (!g) return; g.keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keydown', (e) => { if (!g || g.paused || g.state!=='play' || !['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key.length===1?e.key.toLowerCase():e.key)) return; g.keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', (e) => { g && g.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
 const cv = document.querySelector('canvas');
-cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); org = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerdown', (e) => { if(!g||g.paused||g.state!=='play')return;cv.setPointerCapture(e.pointerId); org = [e.clientX, e.clientY]; });
 cv.addEventListener('pointermove', (e) => { if (!org || !g) return; const dx = e.clientX - org[0], dy = e.clientY - org[1], m = Math.hypot(dx, dy), k = Math.min(1, m / 50); g.inX = m ? dx / m * k : 0; g.inY = m ? dy / m * k : 0; });
 const menu=(open)=>{if(!g||g.state!=='play')return;g.pause(open);if(open)org=null;$('pausemenu').hidden=!open;};
 $('exploretoggle').onclick=()=>{const open=$('explorelist').hidden;$('explorelist').hidden=!open;$('exploretoggle').setAttribute('aria-expanded',String(open));renderExplore();};
@@ -251,5 +251,6 @@ $('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 �
 $('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.'))return;g.pause(true);$('pausemenu').hidden=true;$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;$('talk').hidden=true;showMode();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g&&g.state==='play'&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(!g.paused);});
 const up = () => { org = null; if (g) { g.inX = 0; g.inY = 0; } };
-cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture',up);
+addEventListener('blur',()=>{up();g?.keys.clear();if(g&&g.state==='play'&&!g.paused&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(true);});
 window.__g = g; window.__story = { set: (i) => { stage = i; }, n: STORY.length, data: STORY.map(s=>({...s})), maps: MP };
