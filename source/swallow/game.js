@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createElements } from '../elements.js';
+import MODEL_BOUNDS from './model-bounds.json';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const rnd = (seed) => { let a = seed; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -50,19 +51,16 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const KK = './models/kaykit/';
   const NAMES = ['ck:tractorShovel','ck:truck','ck:garbageTruck','am:park-entrance','am:station','am:ride-entrance','am:ride-exit','am:stall-food','am:stall-drinks','am:stall-information','am:queue-straight','am:queue-corner','am:bench','am:trash','am:coaster-train','am:coaster-steel-straight','am:coaster-steel-corner-large','am:tree','am:tree-large','am:flowers','am:grass','fo:tree_pineDefaultA','fo:tree_fat','fo:tent_detailedOpen','fo:tent_detailedClosed','fo:tent_smallClosed','fo:campfire_stones','fo:log','fo:log_stack','fo:log_stackLarge','fo:stump_old','fo:stump_round','fo:mushroom_redGroup','fo:mushroom_tan','fo:plant_bush','fo:plant_bushLarge','fo:stone_tallB','fo:statue_columnDamaged','fo:fence_gate','fo:fence_simple','fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE','fa:Barn','fa:SmallBarn','fa:Silo','fa:Windmill','fa:Well','fa:ChickenCoop','fa:WaterTower','fo:crop_carrot','fo:crop_pumpkin','fo:crop_melon','fo:crops_cornStageD','fo:crops_wheatStageB','firehydrant', 'bench', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B', 'streetlight', 'trafficlight_A', 'trafficlight_B', 'trafficlight_C', 'dumpster', 'watertower', 'car_hatchback', 'car_police', 'car_sedan', 'car_stationwagon', 'car_taxi', 'building_A', 'building_B', 'building_C', 'building_D', 'building_E', 'building_F', 'building_G', 'building_H'];
   const lib = {};
-  let modelsOk = true;
-  try {
-    const gl = new GLTFLoader();
-    let ldDone = 0; const ldTotal = NAMES.length;
-    await Promise.all(NAMES.map(async (n) => {
-      const raw = n; const pre = raw.startsWith('ck:') ? 'ck' : raw.startsWith('am:') ? 'am' : raw.startsWith('fo:') ? 'fo' : raw.startsWith('fa:') ? 'fa' : ''; n = pre ? raw.slice(3) : n; const root = (await gl.loadAsync(pre ? './models/' + (pre === 'ck' ? 'carkit' : pre === 'am' ? 'coaster' : pre === 'fa' ? 'farm' : 'nature') + '/' + n + '.glb' : KK + n + '.gltf')).scene;
-      ldDone++; onProgress?.(0.05 + 0.75 * ldDone / ldTotal);
-      const bb = new THREE.Box3().setFromObject(root), sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
-      const wrap = new THREE.Group(); root.position.set(-ce.x, -bb.min.y, -ce.z); wrap.add(root);
-      root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) o.material.roughness = 1; } });
-      lib[n] = { wrap, fx: Math.max(sz.x, sz.z), fy: sz.y };
-    }));
-  } catch (e) { modelsOk = false; console.warn('models unavailable, using shapes', e); }
+  const modelFailures=[];
+  const gl=new GLTFLoader();let ldDone=0;
+  await Promise.all(NAMES.map(async raw=>{
+    const pre=raw.includes(':')?raw.slice(0,2):'',n=pre?raw.slice(3):raw;
+    const url=pre?'./models/'+({ck:'carkit',am:'coaster',fo:'nature',fa:'farm'}[pre])+'/'+n+'.glb':KK+n+'.gltf';
+    let root=null;for(let attempt=0;attempt<2;attempt++){try{root=(await gl.loadAsync(url)).scene;break;}catch(e){if(attempt===1)modelFailures.push({name:n,url});}}
+    if(!root){const [x,y,z]=MODEL_BOUNDS[n]||[1,1,1];root=new THREE.Group();const mesh=new THREE.Mesh(new THREE.BoxGeometry(x,y,z),new THREE.MeshStandardMaterial({color:0xb79070,roughness:1}));mesh.position.y=y/2;root.add(mesh);}
+    const bb=new THREE.Box3().setFromObject(root),sz=bb.getSize(new THREE.Vector3()),ce=bb.getCenter(new THREE.Vector3()),wrap=new THREE.Group();root.position.set(-ce.x,-bb.min.y,-ce.z);wrap.add(root);root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material)o.material.roughness=1;}});lib[n]={wrap,fx:Math.max(sz.x,sz.z),fy:sz.y};ldDone++;onProgress?.(.05+.75*ldDone/NAMES.length);
+  }));
+  const modelsOk=true; // per-asset fallback preserves every map pool instead of discarding the scene
   const F = 1.6;
   const pick = (arr) => arr[(r() * arr.length) | 0];
   const add = (name, x, z, rotY, tier, vmin, vmax) => {
@@ -785,6 +783,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   g.relayout(0);
   g.setMod = (m) => { g.startR = m.startR || 0.9; g.growMul = m.grow || 1; g.speedMul = m.speed || 1; g.scoreMul = m.score || 1; };
   g.setMode = (time, goalDiam) => { g.cfgTime = time; g.timeLimit = time; g.goal = goalDiam / 2; };
+  g.modelFailures=modelFailures;
   g.pause=(v=true)=>{g.paused=v;g.inX=0;g.inY=0;g.keys.clear();last=performance.now();hidden=true;};
   g.step = step;
   renderer.setAnimationLoop(loop);

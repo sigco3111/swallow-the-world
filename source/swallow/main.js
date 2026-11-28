@@ -171,6 +171,7 @@ try {
   g = await startGame(document.querySelector('canvas'), { onStats: stats, onProgress: (f) => ldSet(f, f < 0.8 ? '모델 불러오는 중… ' + Math.round(f / 0.8 * 100) + '%' : '효과 준비 중…') });
   g.restart(); $('go').disabled = false; $('go').textContent = '시작';
   document.body.classList.remove('busy'); const ld = $('ld'); if (ld) ld.style.display = 'none';
+  if(g.modelFailures.length){const p=document.createElement('p');p.id='assetwarning';p.textContent='그림 모델 '+g.modelFailures.length+'개를 불러오지 못해 해당 물체만 임시 모양으로 표시합니다. 크기와 게임 진행은 유지됩니다. 연결을 확인한 뒤 새로고침하면 다시 불러옵니다.';$('go').parentNode.before(p);}
   window.__ready = true;
 } catch (e) { $('go').textContent = '실행할 수 없습니다'; ldSet(1, '불러오기에 실패했어요. 새로고침 해 주세요.'); document.querySelector('#start p').textContent = String(e.message || e); window.__err = String(e && e.message || e); }
 const SNM = {park:'동네 공원',plaza:'중앙 광장',lot:'주차장 단지',town:'시가지',harbor:'항구 창고',construction:'공사 현장',amusement:'놀이공원',forest:'숲 마을',desert:'사막 주유소',farm:'농장',snow:'설산 마을',space:'우주 기지'};
