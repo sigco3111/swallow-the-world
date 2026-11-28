@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='round-flow')return r.handoff&&r.auto&&r.kept&&r.restarted&&r.story&&r.out.length===15&&r.out.every(x=>x.advanced&&x.wait&&x.picked&&x.cap)&&Object.values(r.capped.b).every(n=>n===5);
  if(name==='result-repeat')return r.first&&r.bottom>0&&r.stable&&r.reading&&r.reset&&r.title&&r.next&&r.count===2&&r.buttons.every(x=>x.visible&&x.height>=44);
  if(name==='dashboard-close')return r.closed&&r.bottomClosed&&r.records&&r.positions.every(x=>x.visible&&x.height>=44);
  if(name==='story-layout')return r.length===12&&r.every(x=>x.paused&&x.wide&&x.reachable&&x.art);
@@ -49,7 +50,7 @@ try{
  await send('Runtime.enable');await send('Page.enable');await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();'});await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Emulation.setDeviceMetricsOverride',{width:+(process.env.WIDTH||390),height:+(process.env.HEIGHT||750),deviceScaleFactor:1,mobile:true});
  for(const name of names){
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
-  if(name==='result-repeat')await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'});
+  if(['result-repeat','round-flow'].includes(name))await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'});
   await send('Page.navigate',{url:base+'/'});let ready=false;for(let n=0;n<100;n++){await delay(500);if(await evaluate('window.__ready===true')){ready=true;break;}}if(!ready)throw Error('Game readiness timeout');
   errors.length=0;
   const started=Date.now(),script=await fs.readFile(path.join(testsDir,name+'.js'),'utf8'),raw=await evaluate(script),result=typeof raw==='string'?JSON.parse(raw):raw,pass=check(name,result)&&errors.length===0;
