@@ -19,6 +19,18 @@ node tests/run-regression.mjs map-finite outer-visibility
 
 One JSON result per test reports `pass`, measured test duration, details and page exceptions. The command exits nonzero if a check fails or the browser cannot run it. The runner does not decide whether a screen looks right. Inspect screenshots separately before shipping visual changes.
 
+## Build-artifact and Korean font checks
+
+```
+npm run build:swallow
+npm run check:swallow-release
+python3 tests/check-release.py --fonts
+```
+
+The normal release check uses only Python's standard library. It checks nonempty entry/notice files, HTML/CSS local links, saved font copies, expected license sections, all source GLBs and their external texture/buffer paths. It is not a visual check or a full JavaScript runtime dependency audit. Pass `--dist PATH` to inspect a copied deployment directory.
+
+The optional `--fonts` check needs `fonttools` and `brotli`. It compares both saved font cmaps with Korean syllables/jamo in current game sources and built notices. It does not certify shaping, punctuation, layout or all languages. Rebuild the game font after changing Korean text, then build and run these checks again. This optional dependency is not needed for the ordinary build.
+
 ## Default checks
 
 - `map-finite`: all 12 maps have finite positions, scales and eating sizes.

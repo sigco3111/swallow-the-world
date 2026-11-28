@@ -8,7 +8,8 @@
     "dev": "vite --config vite.config.mjs",
     "build:swallow": "vite build --config swallow.config.mjs && python3 swallow/make_notices.py",
     "dev:swallow": "vite --config swallow.config.mjs",
-    "test:swallow": "node tests/run-regression.mjs"
+    "test:swallow": "node tests/run-regression.mjs",
+    "check:swallow-release": "python3 tests/check-release.py"
   },
   "dependencies": {
     "three": "0.186.1"
