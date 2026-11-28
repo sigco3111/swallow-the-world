@@ -18,6 +18,7 @@ const MP = {   // interim map variants (floor tint, kept share, clusters, landma
   alley: { id: 'plaza', keep: { prop: 1, car: 1 }, orbs: 9, bombs: 2, gems: 5, mags: 2, rain: 0, cl: [1], lm: false },
   lot: { id: 'lot', orbs: 10, bombs: 4, gems: 4, mags: 2, rain: 1, cl: [1, 2], lm: false },
   yard: { id: 'harbor', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: false },
+  con: { id: 'construction', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
   town: { id: 'town', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
   park2: { id: 'park', keep: { prop: 1, car: 1 }, orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
 };
@@ -29,8 +30,8 @@ const STORY = [
   { n: '보석 도둑', map: 'alley', obj: 'gems', goal: 3, time: 80, seed: 24, intro: '골목 어딘가에 보라 보석이 흩어져 있어요. 3개를 찾아 삼키세요.', outro: '보석을 모았어요. 주차장이 기다려요.' },
   { n: '주차장 소동', map: 'lot', obj: 'size', goal: 7, time: 90, seed: 37, intro: '주차장의 차들이 길을 막았어요. 하늘에서 하얀 고리가 커지면 곧 폭탄이 떨어져요.', outro: '차들이 사라졌어요. 하지만 점수가 아직 모자라요.' },
   { n: '점수 사냥', map: 'lot', obj: 'score', goal: 2500, time: 90, seed: 38, intro: '차를 삼켜 연속 점수를 쌓으세요. 2500점이 목표예요.', outro: '큰 점수를 냈어요. 이제 공사장으로 가요.' },
-  { n: '공사장 정리', map: 'yard', obj: 'eat', goal: 110, time: 100, seed: 41, intro: '공사장에 물건이 쌓여 있어요. 폭탄이 쏟아지니 110개를 삼키며 피하세요.', outro: '공사장이 한결 깨끗해졌어요.' },
-  { n: '공사장 비상', map: 'yard', obj: 'size', goal: 10, time: 110, seed: 42, mod: G12, intro: '공사장에서 폭탄이 쏟아져요. 물탱크와 쓰레기통을 삼켜 힘을 모으세요. 성장이 조금 빨라요.', outro: '공사장도 말끔해졌어요. 이제 도심으로 가요.' },
+  { n: '공사장 정리', map: 'con', obj: 'eat', goal: 110, time: 100, seed: 41, intro: '공사장에 물건이 쌓여 있어요. 폭탄이 쏟아지니 110개를 삼키며 피하세요.', outro: '공사장이 한결 깨끗해졌어요.' },
+  { n: '공사장 비상', map: 'con', obj: 'size', goal: 10, time: 110, seed: 42, mod: G12, intro: '공사장에서 폭탄이 쏟아져요. 물탱크와 쓰레기통을 삼켜 힘을 모으세요. 성장이 조금 빨라요.', outro: '공사장도 말끔해졌어요. 이제 도심으로 가요.' },
   { n: '도심 입성', map: 'town', obj: 'size', goal: 11, time: 120, seed: 51, mod: G12, intro: '도심에 들어왔어요. 큰 건물이 보이면 먼저 작은 것으로 힘을 키우세요.', outro: '도심이 눈앞에 있어요.' },
   { n: '도심 대소동', map: 'town', obj: 'score', goal: 6000, time: 120, seed: 52, mod: G12, intro: '도심을 휩쓸어 6000점을 만드세요. 보석과 큰 건물이 큰 점수를 줘요.', outro: '도심이 들썩였어요. 마지막 준비를 해요.' },
   { n: '돌아온 공원', map: 'park2', obj: 'size', goal: 11, time: 100, seed: 53, mod: G13, intro: '처음의 공원으로 돌아왔어요. 이제 시간이 짧아요. 처음보다 훨씬 빨리 커야 해요.', outro: '공원이 작아 보여요. 이제 세상 끝으로.' },
@@ -163,7 +164,7 @@ try {
   g = await startGame(document.querySelector('canvas'), { onStats: stats });
   g.restart(); $('go').disabled = false; $('go').textContent = '시작';
 } catch (e) { $('go').textContent = '실행할 수 없습니다'; document.querySelector('#start p').textContent = String(e.message || e); }
-const SNM = { park: '공원', alley: '중앙 광장', lot: '주차장', yard: '항구 창고', town: '시가지', park2: '공원' };   // chapter card labels; independent maps replace these names in unit 2
+const SNM = { park: '공원', alley: '중앙 광장', lot: '주차장', yard: '항구 창고', town: '시가지', park2: '공원', con: '공사 현장' };   // chapter card labels; independent maps replace these names in unit 2
 const renderStages = () => {
   const sd = storyLoad(); let h = ''; if (stage > 0 && !(sd.stars[stage - 1] > 0)) stage = nextStage();   // never leave a locked chapter selected
   STORY.forEach((S, i) => { const open = i === 0 || sd.stars[i - 1] > 0, n = sd.stars[i] || 0; h += '<button type="button" class="sg' + (i === stage ? ' on' : '') + (open ? '' : ' lk') + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '><b>' + (i + 1) + '</b><span class="nm">' + SNM[S.map] + '</span><span class="st">' + (open ? '<em>' + '★'.repeat(n) + '</em><i>' + '★'.repeat(3 - n) + '</i>' : '잠김') + '</span></button>'; });
@@ -172,7 +173,7 @@ const renderStages = () => {
 };
 $('hero').onclick = () => { mode = 5; try { localStorage.setItem('swallow-mode', '5'); } catch {} window.__stageSet = false; showMode(); $('go').click(); };
 $('hbtn').onclick = () => { const h = $('help'); h.open = !h.open; if (h.open) h.scrollIntoView({ block: 'end' }); };
-const MAPLIST = [{ id: 'park', n: '공원' }, { id: 'plaza', n: '중앙 광장' }, { id: 'lot', n: '주차장 단지' }, { id: 'harbor', n: '항구 창고' }, { id: 'town', n: '시가지' }];   // free-mode picker; new maps are appended here
+const MAPLIST = [{ id: 'park', n: '공원' }, { id: 'plaza', n: '중앙 광장' }, { id: 'lot', n: '주차장 단지' }, { id: 'harbor', n: '항구 창고' }, { id: 'town', n: '시가지' }, { id: 'construction', n: '공사 현장' }];   // free-mode picker; new maps are appended here
 let freeMap = 'park'; try { const s = localStorage.getItem('swallow-map'); if (MAPLIST.some((q) => q.id === s)) freeMap = s; } catch {}
 const mpick = document.createElement('div'); mpick.id = 'mpick'; mpick.className = 'row'; mpick.style.display = 'none';
 mpick.innerHTML = '<span>맵</span>' + MAPLIST.map((q) => '<button type="button" class="mp" data-id="' + q.id + '">' + q.n + '</button>').join('');
