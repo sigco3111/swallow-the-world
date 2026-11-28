@@ -33,3 +33,7 @@ One JSON result per test reports `pass`, measured test duration, details and pag
 The `.js` files are page expressions that can be evaluated in an isolated test browser after the game is ready. Some older campaign diagnostics directly configure internal state or assume a story reading card was already dismissed. They do not all have pass/fail validators in the runner. The runner deliberately rejects an unvalidated test instead of treating arbitrary output as success.
 
 Campaign bots demonstrate simulation reachability with full map knowledge. They cannot establish human difficulty, mobile performance or touch quality. A forced camera or forced time/radius never counts as original-condition completion. Result UI waits must allow software rendering to catch up, without increasing the game's own time limit.
+
+## Resident activity diagnostic
+
+`node tests/run-regression.mjs resident-activities` runs the first five maps for 180 simulated seconds, with the player away from residents and test time/goal set to 1000. It checks expanded fixture bounds, resident spacing, activity entry and return to walking, pause/restart, removed anchors and map roundtrips. Activity counts are reported, not assumed to include every resident. Residents without a safe activity destination keep walking. This is not ordinary play or a mobile performance test.
