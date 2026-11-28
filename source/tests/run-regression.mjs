@@ -24,6 +24,8 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='storage-refresh')return r.merge&&r.best&&r.clear;
+ if(name==='storage-denied')return r.first&&r.warning&&r.dashboard&&r.note&&r.replay&&r.noRecord;
  if(name==='record-lifetime')return r.totals.plays===205&&r.totals.wins===205&&r.totals.score===41410&&r.totals.eaten===1025&&r.totals.recent===200&&r.totals.first===105&&r.totals.last===304&&r.totals.best===304&&r.totals.bestTime===12.3&&Math.abs(r.totals.used-2521.5)<.001&&r.totals.orbs===205&&r.totals.finite&&r.migration.version===2&&r.migration.plays===205&&r.migration.score===41410&&r.migration.xp===r.totals.xp&&r.migration.used===12.3&&r.migration.bestTime===12.3&&r.migration.partial&&r.migration.note;
  if(name==='round-pending')return r.visible&&r.gated&&r.exact&&r.ready&&r.started&&r.before.pend&&!r.after.pend&&r.after.b.t===1&&r.after.b.s===1&&r.after.round===2;
  if(name==='hud-touch')return r.menuHeight>=44&&r.toggleHeight>=44&&r.separate&&r.reachable&&r.collapsed&&r.paused&&r.resumed&&r.records;
@@ -58,7 +60,7 @@ try{
  for(const name of names){
   if(fixtureId){await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixtureId});fixtureId=null;}
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
-  if(['result-repeat','round-flow','record-lifetime'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
+  if(['result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
   if(name==='round-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:2,b:{s:1,t:0,g:0},best:1,pend:true,map:'town',seed:37}));`})).result.identifier;
   await send('Page.navigate',{url:base+'/'});let ready=false;for(let n=0;n<100;n++){await delay(500);if(await evaluate('window.__ready===true')){ready=true;break;}}if(!ready)throw Error('Game readiness timeout');
   errors.length=0;
