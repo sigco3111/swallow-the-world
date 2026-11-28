@@ -427,6 +427,21 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       occupied.push([o.x+b[0],o.z+b[1],o.x+b[2],o.z+b[3]]);
     }
   };
+  const tidyDistricts=()=>{
+    if(!OUTER_IDS.includes(MAP.id))return;
+    const extensions=MAP_GROUPS.extensions.filter(o=>o.ext===MAP.id&&o.fixed);
+    const footprint=o=>{o.m.position.set(o.x,o.y||0,o.z);o.m.scale.setScalar(o.sc);const b=new THREE.Box3().setFromObject(o.m);return [b.min.x-o.x,b.min.z-o.z,b.max.x-o.x,b.max.z-o.z];};
+    const occupied=objs.filter(o=>!o.off&&!o.ext&&!o.route&&o.fixed).map(o=>{const b=footprint(o);return [o.x+b[0],o.z+b[1],o.x+b[2],o.z+b[3]];});
+    // Keep large landmarks in their intended sites first; smaller items fit around them.
+    const parts=extensions.map(o=>({o,b:footprint(o)})).sort((a,b)=>(b.b[2]-b.b[0])*(b.b[3]-b.b[1])-(a.b[2]-a.b[0])*(a.b[3]-a.b[1]));
+    for(const {o,b}of parts){
+      const safe=(x,z)=>x+b[0]>=-g.mapLimit+.25&&x+b[2]<=g.mapLimit-.25&&z+b[1]>=-g.mapLimit+.25&&z+b[3]<=g.mapLimit-.25&&occupied.every(q=>x+b[2]+.22<=q[0]||x+b[0]-.22>=q[2]||z+b[3]+.22<=q[1]||z+b[1]-.22>=q[3]);
+      let x=o.x,z=o.z,found=safe(x,z);
+      for(let ring=1;!found&&ring<=80;ring++){const radius=ring*.2,n=Math.max(16,Math.ceil(radius*16));for(let k=0;k<n;k++){const a=k/n*Math.PI*2,cx=o.x+Math.cos(a)*radius,cz=o.z+Math.sin(a)*radius;if(safe(cx,cz)){x=cx;z=cz;found=true;break;}}}
+      if(found)putO(o,x,z,o.m.rotation.y);
+      occupied.push([o.x+b[0],o.z+b[1],o.x+b[2],o.z+b[3]]);
+    }
+  };
   const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9, MAP_GROUPS.cl10, MAP_GROUPS.cl11, MAP_GROUPS.cl12)) hideO(o); } };
   const rectF = (x0, z0, x1, z1, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 + x0 * ppm, PX / 2 + z0 * ppm, (x1 - x0) * ppm, (z1 - z0) * ppm); };
   const plazaBlds = [];
@@ -727,7 +742,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     for(const o of fixtures){o.m.position.set(o.x,o.y||0,o.z);if(o.shape)o.m.scale.set(o.sx,o.sy,o.sx);else o.m.scale.setScalar(o.sc);}
     const lim=g.mapLimit,grid=buildLifeGrid(fixtures,-lim,Math.floor(2*lim/.7)+1);
     for(const o of MAP_GROUPS.extensions.filter(o=>!o.off&&o.route)){
-      o.districtRoute||=o.route.map(p=>[...p]);const points=o.districtRoute.map(p=>grid.point(grid.cell(...p))),start=points[0];o.route=[start,...points.slice(1).filter(p=>{const path=grid.route(start,p);return path&&path.length>1;})];if(o.route.length===1){for(const [dx,dz]of [[2.8,0],[-2.8,0],[0,2.8],[0,-2.8]]){const p=grid.point(grid.cell(start[0]+dx,start[1]+dz)),path=grid.route(start,p);if(path&&path.length>1){o.route.push(p);break;}}}
+      o.districtRoute||=o.route.map(p=>[...p]);const points=o.districtRoute.map(p=>grid.point(grid.cell(...p))),start=points[0];o.route=[start,...points.slice(1).filter(p=>{const path=grid.route(start,p);return path&&path.length>1;})];if(!o.route.some(p=>Math.hypot(p[0]-start[0],p[1]-start[1])>.7)){let found=false;for(let ring=1;!found&&ring<=12;ring++)for(let k=0;k<16;k++){const a=k/16*Math.PI*2,p=grid.point(grid.cell(start[0]+Math.cos(a)*ring*.7,start[1]+Math.sin(a)*ring*.7)),path=grid.route(start,p);if(path&&path.length>2&&Math.hypot(p[0]-start[0],p[1]-start[1])>.7){o.route=[start,p];found=true;break;}}}
+      if(o.route.length===1){let found=false;for(let ring=1;!found&&ring<=10;ring++)for(let k=0;k<16;k++){const a=k/16*Math.PI*2,p=grid.point(grid.cell(start[0]+Math.cos(a)*ring*.7,start[1]+Math.sin(a)*ring*.7));for(const [dx,dz]of [[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]]){const q=grid.point(grid.cell(p[0]+dx,p[1]+dz)),path=grid.route(p,q);if(path&&path.length>=3&&Math.hypot(q[0]-p[0],q[1]-p[1])>1){o.route=[p,q];found=true;break;}}if(found)break;}}
       o.useLifeGrid=true;o.walkGrid=grid;o.lifeStartNode=o.route.length>1?1:0;o.lifeNode=o.lifeStartNode;o.lifePath=null;o.lifeCooldown=0;o.lifeWait=0;o.lifeDetour=null;o.activity=null;o.activityPhase='walk';
       [o.x,o.z]=o.route[0];o.m.position.set(o.x,o.y||0,o.z);
     }
@@ -944,7 +960,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       else if (kp[o.cat] != null) off = ((Math.imul(i + 1, 2654435761) >>> 0) % 1000) / 1000 >= kp[o.cat];
       o.off = off || !!o.mh;
     });
-    configureActivities(m.id||'park');configureDistrictWorkers();
+    tidyDistricts();configureActivities(m.id||'park');configureDistrictWorkers();
   };
   g.setTint = (hex) => { if (SG) SG.color.set(hex); };
   // daily layout: orbs and bombs move with a seed (0 = the fixed default layout); props, cars and buildings stay fixed
