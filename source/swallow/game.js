@@ -254,7 +254,11 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
         tk.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
         tk.position.set(-13.2, 0, -10.6); tk.rotation.y = 0.5; el.arena.group.add(tk);
         objs.push({ name: 'tanker', cat: 'bld', m: tk, s: 1.55, h: 1.9, vh: 1.5, sc: 1, fixed: true, st: 0, t: 0, x: -13.2, z: -10.6, tier: 2, cl: 7 }); }
-      deAdd('fo:cactus_tall', -9, 9.5, 0.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', 9, -5.5, 1.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', -5.5, -10.5, 2.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', 10.5, 10.8, 0.9, 1, 0.95, 0.95); }
+      deAdd('fo:cactus_tall', -9, 9.5, 0.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', 9, -5.5, 1.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', -5.5, -10.5, 2.4, 1, 0.95, 0.95); deAdd('fo:cactus_tall', 10.5, 10.8, 0.9, 1, 0.95, 0.95);
+      // bomb-margin band: percent-shrink bombs cost several square-meters late, so mid tiers carry spare budget
+      deAdd('fo:cactus_tall', -11.5, 5.5, 0.2, 1, 0.7, 0.85); deAdd('fo:cactus_tall', 11.8, -10.8, 1.1, 1, 0.7, 0.85); deAdd('fo:cactus_tall', 2.8, 11.8, 2.0, 1, 0.7, 0.85); deAdd('fo:cactus_tall', -2.8, -11.2, 2.9, 1, 0.7, 0.85);
+      deAdd('fo:tree_palm', -6.8, -13.5, 0.7, 1, 1.0, 1.5); deAdd('fo:tree_palm', 6.2, 13.8, 1.9, 1, 1.0, 1.5); deAdd('fo:tree_palm', 14.5, 5.8, 2.6, 1, 1.0, 1.5);
+      deAdd('fo:rock_largeC', -12.2, 13.2, 0.5, 1, 0.78, 0.5); deAdd('fo:rock_largeA', 12.6, 12.6, 1.6, 1, 0.78, 0.5); deAdd('fo:rock_largeB', -14.5, -3.2, 2.2, 1, 0.78, 0.5); }
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
