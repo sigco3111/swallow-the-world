@@ -18,7 +18,7 @@ const MP = {   // interim map variants (floor tint, kept share, clusters, landma
   alley: { id: 'plaza', keep: { prop: 1, car: 1 }, orbs: 9, bombs: 2, gems: 5, mags: 2, rain: 0, cl: [1], lm: false },
   lot: { id: 'lot', orbs: 10, bombs: 4, gems: 4, mags: 2, rain: 1, cl: [1, 2], lm: false },
   yard: { id: 'harbor', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: false },
-  con: { id: 'construction', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
+  con: { id: 'construction', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, lm: true },
   town: { id: 'town', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
   park2: { id: 'park', keep: { prop: 1, car: 1 }, orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
 };

@@ -120,6 +120,16 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     [[-7.5, -7.5, 0.7], [7.5, 7.5, 0.7], [0, -8.6, 0.7], [0, 8.6, 0.7]].forEach(([x, z, rr], q) => { add(['building_H', 'building_G', 'building_F', 'building_E'][q], x, z, rr * q, 2, 1.15, 1.3); objs[objs.length - 1].lm = 1; });
     // construction-site vehicles (Kenney Car Kit, CC0): appended last; only the construction map places them
     for (let k = 0; k < 9; k++) { add(['tractorShovel', 'truck', 'garbageTruck'][k % 3], 0, 0, 0, 1, 0.95, 1.1); objs[objs.length - 1].cl = 3; }
+    // construction-site rising frame (procedural steel skeleton, see-through so the spawn view stays open): cl=4, only the construction map places it
+    { const steel = new THREE.MeshStandardMaterial({ color: 0xd9871f, roughness: 0.55 }); const conc = new THREE.MeshStandardMaterial({ color: 0xb0aa9c, roughness: 0.9 });
+      const fr = new THREE.Group();
+      const colG = new THREE.BoxGeometry(0.3, 5.6, 0.3), bxG = new THREE.BoxGeometry(3.3, 0.22, 0.22), bzG = new THREE.BoxGeometry(0.22, 0.22, 3.3), slG = new THREE.BoxGeometry(3.6, 0.24, 3.6);
+      for (const [cx, cz] of [[-1.5, -1.5], [1.5, -1.5], [-1.5, 1.5], [1.5, 1.5]]) { const c = new THREE.Mesh(colG, steel); c.position.set(cx, 2.8, cz); fr.add(c); }
+      for (const y of [1.9, 3.7]) { for (const z of [-1.5, 1.5]) { const b = new THREE.Mesh(bxG, steel); b.position.set(0, y, z); fr.add(b); } for (const x of [-1.5, 1.5]) { const b = new THREE.Mesh(bzG, steel); b.position.set(x, y, 0); fr.add(b); } }
+      { const sl = new THREE.Mesh(slG, conc); sl.position.set(0, 4.0, 0); fr.add(sl); }
+      fr.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+      el.arena.group.add(fr);
+      objs.push({ name: 'frame', cat: 'bld', m: fr, s: 1.9, h: 6, vh: 5.2, sc: 1, fixed: true, st: 0, t: 0, x: 0, z: 0, tier: 2, cl: 4 }); }
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
@@ -150,10 +160,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     } }
   // ---- maps: the object pool is shared; a map repaints the floor and re-places the pool, hiding what it does not use
   const MAP_GROUPS = (() => {
-    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], lm: [] };
+    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], lm: [] };
     for (const o of objs) {
       o.x0 = o.x; o.z0 = o.z; o.ry0 = o.m.rotation.y;
-      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o);
+      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o);
       else if (/^streetlight|^trafficlight/.test(o.name)) G.poles.push(o);
       else if (o.cat === 'car') G.cars.push(o);
       else if (o.name === 'dumpster' || o.name === 'watertower') G.misc.push(o);
@@ -164,7 +174,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   })();
   const putO = (o, x, z, ry) => { o.x = x; o.z = z; o.m.position.set(x, o.y || 0, z); if (ry != null) o.m.rotation.y = ry; o.mh = false; };
   const hideO = (o) => { o.mh = true; };
-  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && o.cl !== 3) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3) hideO(o); } };
+  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && o.cl !== 3 && o.cl !== 4) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4)) hideO(o); } };
   const rectF = (x0, z0, x1, z1, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 + x0 * ppm, PX / 2 + z0 * ppm, (x1 - x0) * ppm, (z1 - z0) * ppm); };
   const plazaBlds = [];
   const plazaMap = {
@@ -291,8 +301,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // 6) construction site: dirt ground, gravel access ring, concrete pad with the rising frame, material yards, site vehicles
   const conB = [], conV = [];
   const constructionMap = {
-    id: 'construction', rb: 12, bad: (x, z) => Math.abs(x) > 15.6 || Math.abs(z) > 15.6,
-    inCl: (x, z) => conB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.6) || conV.some(([cx, cz]) => Math.abs(x - cx) < 1.1 && Math.abs(z - cz) < 1.7),
+    id: 'construction', rb: 12, cl: [1, 2, 3, 4], bad: (x, z) => Math.abs(x) > 15.6 || Math.abs(z) > 15.6,
+    inCl: (x, z) => Math.hypot(x, z + 3.1) < 2.5 || conB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.6) || conV.some(([cx, cz]) => Math.abs(x - cx) < 1.1 && Math.abs(z - cz) < 1.7),
     paint: () => {
       const H = FS / 2; rectF(-H, -H, H, H, '#c9a06e');
       for (let i = 0; i < 40; i++) { const a = (i * 37 % 100) / 100 * 6.283, rr = 3 + (i * 53 % 100) / 100 * 13; c2.fillStyle = i % 2 ? 'rgba(140,105,66,.25)' : 'rgba(230,200,150,.22)'; c2.beginPath(); c2.arc(PX / 2 + Math.cos(a) * rr * ppm, PX / 2 + Math.sin(a) * rr * ppm, (0.7 + (i % 4) * 0.4) * ppm, 0, 6.2832); c2.fill(); }
@@ -303,9 +313,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     },
     place: () => {
       const G = MAP_GROUPS, R = rnd(311); conB.length = 0; conV.length = 0;
-      const lb = [[-9.5, -16.4, 0], [-3.2, -16.4, 0], [3.2, -16.4, 0], [9.5, -16.4, 0], [-14.6, 16.2, Math.PI], [-6.8, 16.2, Math.PI], [6.8, 16.2, Math.PI], [14.6, 16.2, Math.PI]];
+      const lb = [[-9.5, -16.4, 0], [-3.2, -16.4, 0], [3.2, -16.4, 0], [9.5, -16.4, 0]];   // finished blocks stay on the far north edge as backdrop
       putAll(G.blds, lb); G.blds.forEach((o) => { if (!o.mh) conB.push([o.x, o.z]); });
-      G.lm.forEach((o, i) => { putO(o, [-2.6, 2.6, -2.6, 2.6][i], [-2.6, -2.6, 2.6, 2.6][i], i); conB.push([o.x, o.z]); });
+      G.lm.forEach((o, i) => { if (i < 2) { putO(o, [-13.4, 13.4][i], -16.2, 0); conB.push([o.x, o.z]); } else hideO(o); });
+      putAll(G.cl4, [[0, -3.1, 0]]);   // the rising frame anchors the pad's north half; the spawn stays clear on the south half
       G.cl3.forEach((o, i) => { const p = [[-8.6, -7.6, 0.5], [-8.6, -3.4, 0.2], [-8.6, 1.0, -0.3], [8.6, -6.2, Math.PI - 0.4], [8.6, -1.6, Math.PI + 0.3], [8.6, 3.2, Math.PI], [-3.4, 8.8, -1.4], [1.4, 8.8, -1.8], [6.0, 8.6, -1.6]][i]; if (p) { putO(o, p[0], p[1], p[2]); conV.push([p[0], p[1]]); } else hideO(o); });
       const pts = []; for (const sg of [-1, 1]) for (let k = 0; k < 20; k++) pts.push([sg * (7.2 + k * 0.02), 0, 0]);
       G.cars.forEach((o, i) => { const row = Math.floor(i / 11), k = i % 11, p = [-13.8 + k * 2.6, row ? 14.0 : -14.0, row ? Math.PI : 0]; if (R() < 0.8) { putO(o, p[0], p[1], p[2]); conV.push([p[0], p[1]]); } else hideO(o); });
@@ -318,7 +329,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     },
   };
   const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap };
-  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
+  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
   MAP = parkMap; g_switchMap = switchMap;
   // spike bombs: dark red spiky balls with a red floor ring; swallowing one shrinks the hole by 12% (own PRNG, layout unchanged)
   { const rb = rnd(4242); const bg = new THREE.IcosahedronGeometry(1, 0); const rg = new THREE.RingGeometry(1.5, 2.0, 32).rotateX(-Math.PI / 2);
@@ -465,7 +476,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   g.setMap = (m = {}) => {
     g_switchMap(m.id || 'park');
     floor.material.color.set(m.tint || 0xffffff);
-    const kp = m.keep || {}, cnt = {}, lim = { orb: m.orbs, bomb: m.bombs, gem: m.gems, mag: m.mags }, cl = m.cl || [1, 2];
+    const kp = m.keep || {}, cnt = {}, lim = { orb: m.orbs, bomb: m.bombs, gem: m.gems, mag: m.mags }, cl = m.cl || MAP.cl || [1, 2];
     objs.forEach((o, i) => {
       let off = false;
       if (o.rain) { cnt.rain = (cnt.rain || 0) + 1; off = m.rain != null && cnt.rain > m.rain; }
