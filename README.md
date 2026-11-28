@@ -38,8 +38,7 @@
 ```
 cd source
 npm ci
-npm run build:swallow          # source/dist-swallow 에 결과 생성
-python3 swallow/make_notices.py  # dist-swallow/NOTICES.html 생성
+npm run build:swallow          # 게임·고지·고지 글꼴을 source/dist-swallow 에 생성
 ```
 
 결과(`dist-swallow`의 내용)와 `.nojekyll`을 저장소 루트에 복사해 올립니다. 개발 중 확인은 `npm run dev:swallow`.

@@ -1,8 +1,9 @@
 """Writes NOTICES.html (full third-party license texts) next to the built game.
-Run from the source/ folder after `npm ci && npm run build:swallow`:  python3 swallow/make_notices.py
+Runs automatically at the end of `npm run build:swallow`.
+Use --rebuild-font only when intentionally rebuilding the bundled notice font.
 """
 import html
-import subprocess, shutil
+import subprocess, shutil, sys
 R = './'
 parts = [
  ("elements-ko (MIT) https://github.com/sigco3111/elements-ko  LICENSE", open(R + 'LICENSE').read()),
@@ -26,9 +27,9 @@ parts.extend([
 body = ''.join('<h2>%s</h2><pre>%s</pre>' % (html.escape(a), html.escape('\n'.join(line.rstrip() for line in b.splitlines()))) for a, b in parts)
 # Build a separate, complete subset for these Korean notice labels when the source TTF is available.
 font='swallow/fonts/noto-sans-kr-notices-700.woff2'
-if __import__('os').path.exists('/downloads/ast/NotoSansKR.ttf'):
+if '--rebuild-font' in sys.argv:
     open('/tmp/swallow-notice-glyphs.txt','w').write('오픈소스 고지'+''.join(a+b for a,b in parts))
     subprocess.run(['fonttools','varLib.instancer','/downloads/ast/NotoSansKR.ttf','wght=700','-o','/tmp/swallow-notices-700.ttf'],check=True,stdout=subprocess.PIPE)
     subprocess.run(['pyftsubset','/tmp/swallow-notices-700.ttf','--text-file=/tmp/swallow-notice-glyphs.txt','--flavor=woff2','--output-file='+font],check=True)
-if __import__('os').path.exists(font): shutil.copyfile(font,'dist-swallow/notices-font.woff2')
+shutil.copyfile(font,'dist-swallow/notices-font.woff2')
 open('dist-swallow/NOTICES.html', 'w').write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오픈소스 고지</title><style>@font-face{font-family:NoticeKR;src:url(notices-font.woff2) format("woff2");font-weight:700}body{overflow-wrap:anywhere;word-break:break-word;font-family:NoticeKR,system-ui,"Noto Sans KR","Malgun Gothic",sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#f3f3f3;padding:10px;border-radius:8px}</style></head><body><h1>오픈소스 고지</h1>' + body + '</body></html>')
