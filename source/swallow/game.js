@@ -273,6 +273,22 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       const hay=new THREE.MeshStandardMaterial({color:0xe6b84b,roughness:1});
       for(let i=0;i<21;i++){const size=[0.48,0.6,0.72,0.85,1.0,1.2,1.4][i%7];const m=new THREE.Mesh(new THREE.CylinderGeometry(size,size,size*1.8,12).rotateZ(Math.PI/2),hay);const x=-13+(i%7)*3,z=8+Math.floor(i/7)*3;m.position.set(x,size,z);m.castShadow=true;el.arena.group.add(m);objs.push({name:'haybale',cat:'prop',m,s:size,h:size*2,vh:size*1.6,sc:1,y:size,st:0,t:0,x,z,tier:1,fixed:true,cl:8});}
     }
+    // snow village: peaked chalets, ski lift, snowmen, firs and logs; isolated cl9 pool
+    { const snow=new THREE.MeshStandardMaterial({color:0xeaf5fa,roughness:1}),wood=new THREE.MeshStandardMaterial({color:0xa55a39,roughness:1}),roof=new THREE.MeshStandardMaterial({color:0x3b6d8e,roughness:1}),glass=new THREE.MeshStandardMaterial({color:0xffce68,roughness:0.5}),iron=new THREE.MeshStandardMaterial({color:0x4b5965,roughness:0.7});
+      const box=(parent,w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;};
+      const put=(m,name,x,z,s,vh,tier=1,y=0)=>{m.position.set(x,y,z);m.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;}});el.arena.group.add(m);objs.push({name,cat:tier===2?'bld':'prop',m,s,h:vh,vh,sc:1,y,st:0,t:0,x,z,tier,fixed:true,cl:9});};
+      for(const [i,x,z,sz] of [[0,-8,-7,1.4],[1,8,-9,1.7],[2,-10,6,1.2],[3,10,6,1.3]]){const c=new THREE.Group();box(c,sz*2,sz*1.5,sz*1.8,0,sz*0.75,0,wood);for(const sg of [-1,1]){const r=box(c,sz*1.5,0.16,sz*2.1,sg*sz*0.55,sz*1.85,0,roof);r.rotation.z=-sg*0.55;const cap=box(c,sz*1.5,0.12,sz*2.15,sg*sz*0.55,sz*1.95,0,snow);cap.rotation.z=-sg*0.55;}box(c,0.5,0.7,0.08,0,sz*0.8,sz*0.91,glass);box(c,0.3,sz*0.8,0.3,sz*0.65,sz*2,0,wood);put(c,'chalet',x,z,sz,sz*1.7,2);}
+      // lift towers and chairs along the north edge
+      for(let i=0;i<3;i++){const c=new THREE.Group();box(c,0.22,4.3,0.22,0,2.15,0,iron);box(c,3.1,0.18,0.2,0,4.2,0,iron);for(const sg of [-1,1]){box(c,0.06,1.5,0.06,sg,3.3,0,iron);box(c,0.75,0.12,0.6,sg,2.55,0,roof);box(c,0.75,0.5,0.12,sg,2.8,-0.25,roof);}put(c,'skiLift',-12+i*12,-13,1.2,2.3,2);}
+      // snowmen: three stacked snowballs, dark eyes, orange nose
+      const coal=new THREE.MeshStandardMaterial({color:0x292e36}),orange=new THREE.MeshStandardMaterial({color:0xf58a36});
+      for(let i=0;i<12;i++){const c=new THREE.Group();const sz=0.34+(i%3)*0.08;for(const [rr,y]of [[sz,sz],[sz*0.72,sz*2.2],[sz*0.5,sz*3.15]]){const m=new THREE.Mesh(new THREE.SphereGeometry(rr,12,8),snow);m.position.y=y;c.add(m);}for(const sg of [-1,1])box(c,0.06,0.06,0.06,sg*sz*0.2,sz*3.3,sz*0.48,coal);const nose=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.3,8).rotateX(Math.PI/2),orange);nose.position.set(0,sz*3.1,sz*0.65);c.add(nose);put(c,'snowman',-7+(i%4)*4.5,-2+Math.floor(i/4)*4.5,sz,sz*3.65,0);}
+      // snow-capped pine ring
+      for(let i=0;i<20;i++){const x=-14+(i%5)*7,z=-10+Math.floor(i/5)*7;const c=new THREE.Group(),sz=0.62+(i%4)*0.18;box(c,0.2,sz*1.2,0.2,0,sz*0.6,0,wood);for(let j=0;j<3;j++){const m=new THREE.Mesh(new THREE.ConeGeometry(sz*(1-j*0.2),sz*1.6,7),j%2?snow:roof);m.position.y=sz*(1.2+j*0.7);c.add(m);}put(c,'snowFir',x,z,sz,sz*2.7,1);}
+      // stove wood piles and sleds in the south square, growth ladder
+      for(let i=0;i<18;i++){const c=new THREE.Group(),sz=[0.48,0.62,0.75,0.88,1.0,1.25][i%6];for(let j=0;j<3;j++){const m=new THREE.Mesh(new THREE.CylinderGeometry(sz*0.28,sz*0.28,sz*1.6,9).rotateZ(Math.PI/2),wood);m.position.set(0,sz*0.3+(j===2?sz*0.5:0),(j%2-0.5)*sz*0.6);c.add(m);}put(c,'firewood',-12+(i%6)*4.5,11+Math.floor(i/6)*2.2,sz,sz,1);}
+      for(let i=0;i<12;i++){const c=new THREE.Group();box(c,0.65,0.12,0.95,0,0.25,0,roof);for(const sg of [-1,1])box(c,0.08,0.1,1.2,sg*0.26,0.1,0,wood);put(c,'sled',-5+(i%4)*3.2,-5+Math.floor(i/4)*2.2,0.35,0.35,0);}
+    }
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
@@ -303,10 +319,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     } }
   // ---- maps: the object pool is shared; a map repaints the floor and re-places the pool, hiding what it does not use
   const MAP_GROUPS = (() => {
-    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], cl8: [], lm: [] };
+    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], cl8: [], cl9: [], lm: [] };
     for (const o of objs) {
       o.x0 = o.x; o.z0 = o.z; o.ry0 = o.m.rotation.y;
-      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o); else if (o.cl === 8) G.cl8.push(o);
+      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o); else if (o.cl === 8) G.cl8.push(o); else if (o.cl === 9) G.cl9.push(o);
       else if (/^streetlight|^trafficlight/.test(o.name)) G.poles.push(o);
       else if (o.cat === 'car') G.cars.push(o);
       else if (o.name === 'dumpster' || o.name === 'watertower') G.misc.push(o);
@@ -317,7 +333,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   })();
   const putO = (o, x, z, ry) => { o.x = x; o.z = z; o.m.position.set(x, o.y || 0, z); if (ry != null) o.m.rotation.y = ry; o.mh = false; };
   const hideO = (o) => { o.mh = true; };
-  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8)) hideO(o); } };
+  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9)) hideO(o); } };
   const rectF = (x0, z0, x1, z1, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 + x0 * ppm, PX / 2 + z0 * ppm, (x1 - x0) * ppm, (z1 - z0) * ppm); };
   const plazaBlds = [];
   const plazaMap = {
@@ -540,8 +556,13 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       rectF(-6.8,6.3,6.8,15.5,'#ba9e61');
     },place:()=>{const G=MAP_GROUPS;for(const k of ['blds','poles','cars','misc','cl1','cl2','lm','props'])putAll(G[k],[]);G.cl8.forEach(o=>putO(o,o.x0,o.z0,o.ry0));}
   };
-  const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap, amusement: amusementMap, forest: forestMap, desert: desertMap, farm: farmMap };
-  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
+  const snowMap={id:'snow',rb:12,cl:[9],bad:(x,z)=>Math.abs(x)>15.6||Math.abs(z)>15.6,
+    inCl:(x,z)=>[[-8,-7],[8,-9],[-10,6],[10,6]].some(([a,b])=>Math.hypot(x-a,z-b)<2.4),
+    paint:()=>{const H=FS/2;rectF(-H,-H,H,H,'#dcebf2');rectF(-3,-16,3,16,'#b4cddd');rectF(-16,-3,16,3,'#c2d8e5');for(let i=0;i<32;i++){const x=-16+(i*7%32),z=-16+(i*13%32);c2.fillStyle='rgba(255,255,255,.4)';c2.beginPath();c2.arc(PX/2+x*ppm,PX/2+z*ppm,ppm*(0.5+i%3),0,6.283);c2.fill();}rectF(-14,10,14,15,'#c6d8e1');},
+    place:()=>{const G=MAP_GROUPS;for(const k of ['blds','poles','cars','misc','cl1','cl2','lm','props'])putAll(G[k],[]);G.cl9.forEach(o=>putO(o,o.x0,o.z0,o.ry0));}
+  };
+  const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap, amusement: amusementMap, forest: forestMap, desert: desertMap, farm: farmMap, snow: snowMap };
+  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7, MAP_GROUPS.cl8, MAP_GROUPS.cl9)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
   MAP = parkMap; g_switchMap = switchMap;
   // spike bombs: dark red spiky balls with a red floor ring; swallowing one shrinks the hole by 12% (own PRNG, layout unchanged)
   { const rb = rnd(4242); const bg = new THREE.IcosahedronGeometry(1, 0); const rg = new THREE.RingGeometry(1.5, 2.0, 32).rotateX(-Math.PI / 2);
