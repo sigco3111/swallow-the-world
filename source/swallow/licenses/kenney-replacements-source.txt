@@ -1,0 +1,28 @@
+Source record, 2026-11-29
+Kenney Space Kit 2.0 and Survival Kit 2.0, CC0.
+Original archive License.txt files are preserved separately without edits.
+
+Official catalog:
+https://kenney.nl/assets/space-kit
+https://kenney.nl/assets/survival-kit
+
+Archives used, from the Kenney upload on OpenGameArt:
+https://opengameart.org/content/space-kit-remade
+https://opengameart.org/sites/default/files/spacekit_2.0.zip
+https://opengameart.org/content/survival-kit
+https://opengameart.org/sites/default/files/kenney_survival-kit.zip
+
+Space Kit: satelliteDish_detailed, rover, craft_cargoA, desk_computer,
+meteor, structure_detailed, rocket_baseA, rocket_fuelA, rocket_topA.
+Survival Kit: box, workbench, resource-wood, signpost, tent, tent-canvas, barrel.
+Survival Kit GLBs reference the included Textures/colormap.png.
+
+Changes: meshes cloned, centered and uniformly scaled within previous object
+bounds. Rocket assembled vertically from three kit modules. Tent frame and
+canvas combined. No edits to original asset files or their license text.
+Gameplay object counts, collision/growth values, map assignment and movement
+rules remain the game's own data, independent of the replacement mesh.
+
+Rejected candidates are not included: opaque hangar for habitat dome,
+generic barrels for oxygen rack, empty wooden crates for fossil/produce crates
+or cooler. Those game-made meshes are retained pending closer matches.

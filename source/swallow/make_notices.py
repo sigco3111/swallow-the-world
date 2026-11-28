@@ -20,10 +20,13 @@ parts.extend([
  ("KayKit City Builder Bits 1.0 (CC0), Kay Lousberg", open('swallow/licenses/kaykit-city-builder.txt').read()),
  ("Kenney Car Kit 1.4 (CC0)", open('swallow/licenses/kenney-car-kit.txt').read()),
  ("Kenney Coaster Kit 1.0 (CC0)", open('swallow/licenses/kenney-coaster-kit.txt').read()),
+ ("Kenney Space Kit 2.0 (CC0)", open("swallow/licenses/kenney-space-kit.txt").read()),
+ ("Kenney Survival Kit 2.0 (CC0)", open("swallow/licenses/kenney-survival-kit.txt").read()),
+ ("Facility and prop asset source record", open("swallow/licenses/kenney-replacements-source.txt").read()),
  ("Kenney Nature Kit 2.1 (CC0)", open('swallow/licenses/kenney-nature-kit.txt').read()),
  ("Quaternius Farm Buildings Pack (CC0), source record, not an original pack license", open('swallow/licenses/quaternius-farm-source.txt').read() + "\nPublisher license checked at https://quaternius.com/packs/farmbuildings.html on 2026-11-28. The page links CC0 1.0. The repacked archive contains a collector source record, not an original license file."),
  ("Quaternius Cube World Kit (CC0), Dog/Sheep/Chicken source record", open("swallow/licenses/quaternius-cube-world-source.txt").read()),
- ("이 게임에서 만든 그림과 물체", "등장인물 4명의 웹툰풍 초상화와 12개 장소의 장 선택 일러스트는 이 게임을 위해 생성했습니다. 장소 일러스트는 실제 플레이 화면이 아닙니다. 후반 작업 구역의 복셀 물체, 사람의 코드 모형, 바닥 무늬와 마법진은 게임 코드로 만들었습니다. 강아지·양·닭은 Quaternius Cube World Kit의 모델입니다. 외부 게임의 그림이나 복셀 물체를 복사하지 않았습니다."),
+ ("이 게임에서 만든 그림과 물체", "등장인물 4명의 웹툰풍 초상화와 12개 장소의 장 선택 일러스트는 이 게임을 위해 생성했습니다. 장소 일러스트는 실제 플레이 화면이 아닙니다. 아직 외부 에셋으로 바꾸지 않은 후반 작업 구역의 물체, 사람 모형, 바닥 무늬와 마법진은 게임 코드로 만들었습니다. 로켓·안테나·탐사차·화물선·우주 작업대·운석·발사 구조물은 Kenney Space Kit, 나무 상자·작업대·장작·이정표·천막·드럼통은 Kenney Survival Kit의 모델을 사용합니다. 강아지·양·닭은 Quaternius Cube World Kit의 모델입니다. 외부 게임의 그림이나 복셀 물체를 복사하지 않았습니다."),
 ])
 body = ''.join('<h2>%s</h2><pre>%s</pre>' % (html.escape(a), html.escape('\n'.join(line.rstrip() for line in b.splitlines()))) for a, b in parts)
 # Build a separate, complete subset for these Korean notice labels when the source TTF is available.

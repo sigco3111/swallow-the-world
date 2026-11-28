@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FIELD_NOTES } from './field-notes.js';
 import { loadAnimalModels, makeAnimal } from './animal-models.js';
+import { replaceAssetModels } from './asset-replacements.js';
 import { createElements } from '../elements.js';
 import MODEL_BOUNDS from './model-bounds.json';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -383,6 +384,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   }
   // Only loose cargo may slide into the hole. Planted trees, street furniture,
   // structures, stalls, fences and parked vehicles stay anchored until swallowed.
+  const replacementFailures=await replaceAssetModels(objs,gl,el.arena.group);
+  for(const url of replacementFailures)modelFailures.push({name:'replacement',url});
   const LOOSE_OBJECT=/^(box_[AB]|trash_[AB]|spaceCargo|moonRock|harborDrum)$/;
   for(const o of objs){if(o.resident||o.route)continue;o.anchored=!LOOSE_OBJECT.test(o.name||'');if(o.anchored)o.fixed=true;}
   el.updateShadow();
