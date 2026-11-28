@@ -75,7 +75,7 @@ const stats = (s) => {
   $('sub').textContent = s.diam + 'm / 목표 ' + s.goal + 'm' + (cfg && cfg.mod ? ' · ' + cfg.mod.n : '') + (s.mag > 0 ? ' · 자석 ' + s.mag + '초' : '');
   $('combo').textContent = s.msg ? s.msg : s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
-  if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').textContent = s.score + '점 · 구멍 ' + s.diam + 'm · ' + s.eaten + '개 · 남은 ' + s.time + '초'; $('end').style.display = 'flex'; }
+  if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').textContent = s.score + '점 · 구멍 ' + s.diam + 'm · ' + '삼킴 ' + s.eaten + '개 · ' + (s.state === 'win' ? '남은 ' + s.time + '초' : '목표까지 ' + Math.max(0, s.goal - s.diam).toFixed(1) + 'm 부족'); $('end').style.display = 'flex'; }
 };
 try {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('이 브라우저는 WebGL2를 지원하지 않습니다.');
