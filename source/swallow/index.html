@@ -7,32 +7,62 @@
 @font-face{font-family:'Noto Sans KR Swallow';font-weight:700;font-display:swap;src:url('./fonts/noto-sans-kr-swallow-700.woff2') format('woff2')}
 html,body{margin:0;height:100%;background:#1c2029;overflow:hidden;color:#fff;font-family:"Noto Sans KR Swallow","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;touch-action:none}
 #w{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));pointer-events:none;font-weight:700;text-shadow:0 1px 3px #000}
-#row{display:flex;justify-content:space-between;font-size:22px}
-#bar{height:10px;border-radius:5px;background:rgba(0,0,0,.45);margin-top:6px;overflow:hidden}#fill{height:100%;width:0;background:#aee0ff}
-#sub{font-size:13px;margin-top:4px}#combo{font-size:24px;margin-top:6px;color:#ffd24a;min-height:30px}
-#end{position:absolute;inset:0;background:rgba(10,14,22,.74);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
-#end h1{margin:0;font-size:34px}#end button,#start button{min-height:48px;padding:0 32px;border:0;border-radius:12px;background:#fff;color:#111;font:700 17px inherit;font-family:inherit}
-#start{position:absolute;inset:0;background:rgba(10,14,22,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
-#start h1{margin:0;font-size:32px}#start p{margin:0;max-width:360px;line-height:1.5;color:#dde4f0}
-#lic{position:absolute;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));font-size:12px}#lic a{color:#cfd8e8}
-#dash{position:absolute;inset:0;z-index:5;background:#0e1320;display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;overflow:auto;touch-action:pan-y}
+:root{--bg:#0b1020;--p:#151d30;--p2:#1d2842;--ln:#2d3b5c;--a:#5cc8ff;--cta:#ffcf4a;--tx:#eef3fb;--mu:#9fb0cc;--ok:#7be0a8;--bad:#ff8a7a}
+#hud{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));pointer-events:none;font-weight:700}
+#row{display:flex;justify-content:space-between;gap:10px;font-size:22px}
+#row span{background:rgba(8,12,24,.72);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:4px 14px;min-width:64px;text-align:center}
+#bar{height:12px;border-radius:7px;background:rgba(8,12,24,.72);border:1px solid rgba(255,255,255,.14);margin-top:8px;overflow:hidden}#fill{height:100%;width:0;background:var(--a);border-radius:6px}
+#sub{display:inline-block;font-size:13px;margin-top:6px;background:rgba(8,12,24,.72);border-radius:8px;padding:3px 10px}#combo{font-size:24px;margin-top:6px;color:var(--cta);min-height:30px;text-shadow:0 2px 4px #000}
+.btn{min-height:52px;padding:0 28px;border:0;border-radius:14px;background:var(--cta);color:#1c1500;font:700 18px inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #b88a10}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b88a10}
+.btn.s{background:var(--p2);color:var(--tx);box-shadow:0 4px 0 #0a1020;font-size:16px;min-height:46px}.btn.s:active{box-shadow:0 2px 0 #0a1020}
+.btn:disabled{opacity:.6}
+#end{position:absolute;inset:0;background:rgba(6,9,18,.78);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;box-sizing:border-box}
+#end .card{width:100%;max-width:380px;background:var(--p);border:2px solid var(--ln);border-radius:20px;padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-sizing:border-box;max-height:100%;overflow:auto}
+#end h1{margin:0;font-size:30px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.tiles div{background:var(--p2);border-radius:12px;padding:10px 4px}.tiles b{display:block;font-size:22px}.tiles span{font-size:12px;color:var(--mu)}
+.res{font-size:15px;margin-top:8px;color:var(--mu)}.res.win{color:var(--ok)}.res.lose{color:var(--bad)}
+.stars{font-size:38px;letter-spacing:6px;color:var(--cta);line-height:1}.stars i{font-style:normal;color:#3a4766}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--p2);color:var(--mu);border:1px solid var(--ln)}.chip.m{color:var(--tx)}.chip.hi{background:#27426a;color:#fff;border-color:var(--a)}.chip.xp{color:var(--a)}.chip.bad{color:var(--bad);border-color:var(--bad)}
+#es{width:100%}#rec{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+#story{font-size:14px;line-height:1.5;color:var(--tx);text-align:center}
+#end .btns{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:4px}#end .btns .btn{width:100%}
+#start{position:absolute;inset:0;background:rgba(6,9,18,.82);display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 16px 16px;box-sizing:border-box;overflow:auto;touch-action:pan-y}
+#start h1{margin:8px 0 0;font-size:34px;letter-spacing:-.5px}#start .tag{margin:0;font-size:13px;color:var(--mu)}
+#plv{font-size:13px;color:var(--a);background:var(--p);border:1px solid var(--ln);border-radius:999px;padding:4px 14px}
+#start .sec{align-self:stretch;max-width:420px;width:100%;margin:2px auto 0;font-size:12px;color:var(--mu);letter-spacing:.5px}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:420px}
+.md{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;min-height:62px;padding:10px 12px;border:2px solid var(--ln);border-left:6px solid var(--ln);border-radius:12px;background:var(--p);color:var(--tx);font-family:inherit;cursor:pointer}
+.md b{font-size:16px}.md span{font-size:12px;color:var(--mu)}.md.on{border-color:var(--a);background:#1f3a5c}.md.w{grid-column:span 2}
+.md[data-m="5"]{border-left-color:#c89bff}.md[data-m="6"]{border-left-color:#7be0a8}.md[data-m="3"]{border-left-color:#ffb000}.md[data-m="4"]{border-left-color:#ff8a7a}.md[data-m="0"],.md[data-m="1"],.md[data-m="2"]{border-left-color:var(--a)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;max-width:420px;font-size:14px;color:var(--mu)}
+.mp,.tb{padding:8px 14px;border-radius:10px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid var(--ln);background:var(--p);color:var(--tx)}.mp.on,.tb.on{border-color:var(--a);background:#1f3a5c}
+.tb{padding:6px 10px;font-size:13px}
+#stg{width:100%;max-width:420px}#sgl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sg{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;padding:6px 2px;border:2px solid var(--ln);border-radius:12px;background:var(--p);color:var(--tx);font-family:inherit;cursor:pointer}.sg b{font-size:22px}.sg span{font-size:13px;color:var(--mu);line-height:1}.sg em{font-style:normal;color:var(--cta)}.sg i{font-style:normal;color:#3a4766}.sg.on{border-color:var(--a);background:#1f3a5c}.sg.lk{opacity:.4}
+#sgt{margin-top:10px;font-size:14px;line-height:1.5;color:var(--tx);background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;text-align:left}#sgt b{color:var(--cta);font-size:16px}#sgt span{font-size:12px;color:var(--mu)}
+.nrp{margin:4px 0;text-align:center}.nrh{font-size:14px;color:var(--mu);margin-bottom:8px}.pk{margin:3px;padding:8px 12px;border-radius:10px;border:2px solid var(--a);background:#1f3a5c;color:#fff;font:inherit;font-weight:700;cursor:pointer}.pk span{font-weight:400;font-size:12px}
+#dnote{max-width:420px;font-size:13px;color:var(--mu);text-align:left;margin:0}
+#start .act{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px;margin-top:4px;position:sticky;bottom:-16px;padding:10px 0 16px;background:rgba(6,9,18,.94);z-index:2}
+#help{width:100%;max-width:420px;font-size:13px;line-height:1.6;color:var(--mu);margin-top:auto}#help summary{cursor:pointer;color:var(--tx)}#help p{margin:6px 0}
+#lic{align-self:flex-end;font-size:12px}#lic a{color:var(--mu)}
+#dash{position:absolute;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;overflow:auto;touch-action:pan-y}
 #dash h2{margin:0;font-size:26px}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
-.cd{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 6px;text-align:center}.cd b{display:block;font-size:20px;color:#aee0ff}.cd span{font-size:12px;color:#cfd8e8}
-#chart{width:100%;max-width:420px;height:110px;display:flex;align-items:flex-end;gap:4px;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 8px 4px;box-sizing:border-box}
-#chart i{flex:1;min-width:6px;border-radius:4px 4px 0 0;background:#aee0ff}#chart i.l{background:#ff8a7a}
-#recent{width:100%;max-width:420px;font-size:13px;color:#dde4f0;line-height:1.7}
-.sb{min-height:44px;padding:0 24px;border:0;border-radius:12px;background:#fff;color:#111;font:700 16px inherit;font-family:inherit}.sb.g{background:rgba(255,255,255,.16);color:#fff}
-#rec{font-size:15px;color:#ffd24a;min-height:20px}
-#modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:420px}#start .md{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:6px 12px;border:2px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font-family:inherit}#start .md b{font-size:16px}#start .md span{font-size:12px;color:#cfd8e8}#start .md.on{border-color:#aee0ff;background:rgba(174,224,255,.28)}
-#lvl{width:100%;max-width:420px;box-sizing:border-box;text-align:center;border:2px solid #8fe6ff;border-radius:12px;padding:8px;font-size:18px}#lvl span{font-size:12px;color:#cfd8e8}
-#stg{width:100%;max-width:380px}#sgl{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#start .sg{flex:1;min-width:0;padding:4px 2px;white-space:nowrap;display:flex;flex-direction:column;gap:2px;min-height:48px;padding:4px 10px;border:2px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:15px}.sg b{font-size:15px}.sg span{font-size:11px;color:#cfd8e8}.sg.on{border-color:#aee0ff;background:rgba(174,224,255,.28)}.sg.lk{opacity:.45}#sgt{margin-top:8px;font-size:14px;line-height:1.5;color:#dde4f0}#sgt b{color:#ffd24a;font-size:16px}#sgt span{font-size:12px;color:#aab6cc}#story{max-width:340px;font-size:14px;line-height:1.5;color:#dde4f0}
-#start #legend{font-size:13px;max-width:380px;line-height:1.5}
+.cd{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:10px 4px;text-align:center}.cd b{display:block;font-size:20px;color:var(--a)}.cd span{font-size:12px;color:var(--mu)}
+#chart{width:100%;max-width:420px;height:110px;display:flex;align-items:flex-end;gap:4px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:8px 8px 4px;box-sizing:border-box}
+#chart i{flex:1;min-width:6px;border-radius:4px 4px 0 0;background:var(--a)}#chart i.l{background:var(--bad)}
+#recent{width:100%;max-width:420px;font-size:13px;color:var(--tx);line-height:1.7}
+.sb{min-height:44px;padding:0 24px;border:0;border-radius:12px;background:var(--cta);color:#1c1500;font:700 16px inherit;font-family:inherit}.sb.g{background:var(--p2);color:var(--tx)}
+#lvl{width:100%;max-width:420px;box-sizing:border-box;text-align:center;border:2px solid var(--a);background:var(--p);border-radius:12px;padding:8px;font-size:18px}#lvl span{font-size:12px;color:var(--mu)}
 </style></head><body>
 <div id="w"><canvas></canvas></div>
 <div id="hud" hidden><div id="row"><span id="t">90초</span><span id="s">0점</span></div><div id="bar"><div id="fill"></div></div><div id="sub"></div><div id="combo"></div></div>
-<div id="end"><h1 id="et"></h1><div id="es"></div><div id="rec"></div><div id="story"></div><button id="next" type="button" style="display:none">다음 장</button><button id="again" type="button">다시 하기</button><button id="dbtn2" class="sb g" type="button">기록 보기</button></div>
-<div id="start"><h1>삼켜라, 세상 끝까지</h1><p>화면을 끌어 낮은 회오리를 움직입니다. 키보드는 방향키 또는 WASD. 작은 물체부터 삼켜 커지고, 제한 시간 안에 목표 지름을 만드세요.</p><p id="legend"><span style="color:#ffb000">● 금빛 구슬</span> 삼키면 +5초 · <span style="color:#ff5050">▲ 빨간 가시 폭탄</span> 삼키면 구멍이 작아짐(흰 고리가 커지면 곧 폭탄이 떨어짐) · <span style="color:#c89bff">◆ 보라 보석</span> 삼키면 +250점 · 노란 고리가 있는 폭탄은 움직여요 · <span style="color:#34e1ff">하늘색 고리</span> 자석은 6초간 물체를 끌어당겨요</p><div id="modes"><button type="button" class="md on" data-m="0"><b>기본</b><span>90초 · 지름 8m</span></button><button type="button" class="md" data-m="1"><b>속전속결</b><span>60초 · 지름 6m</span></button><button type="button" class="md" data-m="2"><b>마라톤</b><span>150초 · 지름 12m</span></button><button type="button" class="md" data-m="3"><b>오늘의 도전</b><span></span></button><button type="button" class="md" data-m="4"><b>세상 삼키기</b><span>180초 · 지름 16m · 성장 x1.3</span></button><button type="button" class="md" data-m="5"><b>이야기 모드</b><span>12장 · 목표가 다른 이야기</span></button><button type="button" class="md" data-m="6"><b>회차 도전</b><span></span></button></div><div id="stg" style="display:none"><div id="sgl"></div><div id="sgt"></div></div><p id="dnote" style="display:none;font-size:13px;color:#aab6cc">오늘의 도전은 이 기기의 현지 날짜 기준으로 매일 바뀝니다. 아이템 위치만 달라지고 도시는 그대로예요.</p><button id="go" type="button" disabled>불러오는 중...</button><button id="dbtn" class="sb g" type="button">기록 보기</button></div>
+<div id="end"><div class="card"><h1 id="et"></h1><div id="es"></div><div id="rec"></div><div id="story"></div><div class="btns"><button id="next" class="btn" type="button" style="display:none">다음 장</button><button id="again" class="btn" type="button">다시 하기</button><button id="dbtn2" class="btn s" type="button">기록 보기</button></div></div></div>
+<div id="start"><h1>삼켜라, 세상 끝까지</h1><p class="tag">낮은 회오리로 도시를 삼키고 끝까지 커지세요</p><div id="plv"></div>
+<div class="sec">자유 플레이</div><div id="modes"><button type="button" class="md on" data-m="0"><b>기본</b><span>90초 · 지름 8m</span></button><button type="button" class="md" data-m="1"><b>속전속결</b><span>60초 · 지름 6m</span></button><button type="button" class="md" data-m="2"><b>마라톤</b><span>150초 · 지름 12m</span></button><button type="button" class="md" data-m="3"><b>오늘의 도전</b><span></span></button><button type="button" class="md w" data-m="4"><b>세상 삼키기</b><span>180초 · 지름 16m · 성장 x1.3</span></button></div>
+<div class="sec">도전</div><div id="modes2" style="display:grid;grid-template-columns:1fr;gap:8px;width:100%;max-width:420px"><button type="button" class="md" data-m="5"><b>이야기 모드</b><span>12장 · 목표가 다른 이야기</span></button><button type="button" class="md" data-m="6"><b>회차 도전</b><span></span></button></div>
+<div id="stg" style="display:none"><div id="sgl"></div><div id="sgt"></div></div><p id="dnote" style="display:none">오늘의 도전은 이 기기의 현지 날짜 기준으로 매일 바뀝니다. 아이템 위치만 달라지고 도시는 그대로예요.</p>
+<div class="act"><button id="go" class="btn" type="button" disabled>불러오는 중...</button><button id="dbtn" class="btn s" type="button">기록 보기</button></div>
+<details id="help"><summary>도움말</summary><p>화면을 끌어 낮은 회오리를 움직입니다. 키보드는 방향키 또는 WASD. 작은 물체부터 삼켜 커지고, 제한 시간 안에 목표 지름을 만드세요.</p><p id="legend"><span style="color:#ffb000">● 금빛 구슬</span> 삼키면 +5초 · <span style="color:#ff5050">▲ 빨간 가시 폭탄</span> 삼키면 구멍이 작아짐(흰 고리가 커지면 곧 폭탄이 떨어짐) · <span style="color:#c89bff">◆ 보라 보석</span> 삼키면 +250점 · 노란 고리가 있는 폭탄은 움직여요 · <span style="color:#34e1ff">하늘색 고리</span> 자석은 6초간 물체를 끌어당겨요</p></details></div>
 <div id="dash"><h2>내 기록</h2><div id="lvl"></div><div id="cards"></div><div id="chart"></div><div id="recent"></div><button id="dclose" class="sb" type="button">닫기</button><button id="dreset" class="sb g" type="button">기록 지우기</button></div>
 <div id="lic"><a href="./NOTICES.html" target="_blank" rel="noopener">오픈소스 고지</a></div>
 <script type="module" src="./main.js"></script>

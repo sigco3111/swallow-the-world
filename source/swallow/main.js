@@ -82,23 +82,32 @@ function record(s) {
   const bestT = mode === 3 ? (p.dayBest.day === day && p.dayBest.rv === cfg.rv ? p.dayBest.time : null) : p.modeTime[mode];
   if (mode === 5) { run.stage = cfg.stage; }
   addRun(p, run); runs.push(run); const ok = store(runs) & setKey(KEYP, p);
-  let storyBit = '';
-  if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); setKey(STK, sd); storyBit = run.win ? ' · ' + (cfg.stage + 1) + '장 클리어 별 ' + st + '개' + (st > had && had > 0 ? ' (갱신)' : '') : ''; $('story').textContent = run.win ? STORY[k].outro : ''; $('next').style.display = run.win && k < STORY.length - 1 ? 'inline-block' : 'none'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
+  let storyBit = '', starsHtml = '';
+  if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); setKey(STK, sd); storyBit = run.win ? (cfg.stage + 1) + '장 클리어' + (st > had && had > 0 ? ' · 별 갱신' : '') : ''; starsHtml = run.win ? '<div class="stars">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></div>' : ''; $('story').textContent = run.win ? STORY[k].outro : ''; $('next').style.display = run.win && k < STORY.length - 1 ? 'inline-block' : 'none'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
   let nrBit = ''; pkE.style.display = 'none'; $('again').style.display = ''; $('again').textContent = '다시 하기';
-  if (mode === 6) { if (run.win) { NR.best = Math.max(NR.best, NR.round); NR.round++; NR.pend = true; NR.map = MAPLIST[(Math.random() * MAPLIST.length) | 0].id; NR.seed = 1 + ((Math.random() * 996) | 0); nrBit = ' · ' + (NR.round - 1) + '회차 클리어'; if (['s', 't', 'g'].every((k) => NR.b[k] >= NRCAP)) NR.pend = false; pkE.style.display = NR.pend ? 'block' : 'none'; $('again').style.display = NR.pend ? 'none' : ''; $('again').textContent = '다음 회차 시작'; } else { nrBit = ' · ' + NR.round + '회차에서 종료 (최고 ' + NR.best + '회차)'; const keep = NR.best, kb = NR.b; NR = nrNew(); NR.best = keep; NR.b = kb; $('again').textContent = '새 회차 도전'; } nrSave(); nrRefresh(); }
+  if (mode === 6) { if (run.win) { NR.best = Math.max(NR.best, NR.round); NR.round++; NR.pend = true; NR.map = MAPLIST[(Math.random() * MAPLIST.length) | 0].id; NR.seed = 1 + ((Math.random() * 996) | 0); nrBit = (NR.round - 1) + '회차 클리어'; if (['s', 't', 'g'].every((k) => NR.b[k] >= NRCAP)) NR.pend = false; pkE.style.display = NR.pend ? 'block' : 'none'; $('again').style.display = NR.pend ? 'none' : ''; $('again').textContent = '다음 회차 시작'; } else { nrBit = NR.round + '회차에서 종료 · 최고 ' + NR.best + '회차'; const keep = NR.best, kb = NR.b; NR = nrNew(); NR.best = keep; NR.b = kb; $('again').textContent = '새 회차 도전'; } nrSave(); nrRefresh(); }
   const bits = [];
   if (run.score > bestS) bits.push('최고 점수 갱신!');
   if (run.win && (bestT == null || run.used < bestT)) bits.push('최단 시간 기록!');
-  $('rec').textContent = (mode === 3 ? '오늘의 도전' : MODES[mode].n) + storyBit + nrBit + (mode === 6 ? '' : ' ' + p.plays + '회차') + ' · 최고 연속 x' + run.combo + (bits.length ? ' · ' + bits.join(' ') : '') + (lvOf(p.xp) > lvOf(xp0) ? ' · 레벨 업! ' + LV[lvOf(p.xp)][1] : ' · +' + gain(run) + ' 경험치') + (ok ? '' : ' · 이 브라우저에서는 기록이 저장되지 않습니다');
+  $('again').classList.toggle('s', mode === 5 && run.win && $('next').style.display !== 'none');
+  const chips = [['m', mode === 3 ? '오늘의 도전' : MODES[mode].n]];
+  if (storyBit) chips.push(['m', storyBit]);
+  if (nrBit) chips.push(['m', nrBit]);
+  bits.forEach((b) => chips.push(['hi', b]));
+  chips.push(['', '최고 연속 x' + run.combo]);
+  if (mode !== 6) chips.push(['', '누적 ' + p.plays + '판']);
+  chips.push([lvOf(p.xp) > lvOf(xp0) ? 'hi' : 'xp', lvOf(p.xp) > lvOf(xp0) ? '레벨 업 ' + LV[lvOf(p.xp)][1] : '+' + gain(run) + ' 경험치']);
+  if (!ok) chips.push(['bad', '이 브라우저에서는 기록이 저장되지 않습니다']);
+  $('rec').innerHTML = starsHtml + '<div class="chips">' + chips.map(([k, t]) => '<span class="chip ' + k + '">' + t + '</span>').join('') + '</div>';
 }
 
 // per-mode dashboard: tab -1 is the overall view; tabs 0..6 follow MODES. Best score and best time come from the lifetime profile; counts, averages and the chart come from the stored recent runs (up to 200)
 let dashTab = -1;
-const dtabs = document.createElement('div'); dtabs.id = 'dtabs'; dtabs.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:420px';
+const dtabs = document.createElement('div'); dtabs.id = 'dtabs'; dtabs.className = 'row';
 $('lvl').parentNode.insertBefore(dtabs, $('cards'));
 const TABN = ['전체', '기본', '속전속결', '마라톤', '오늘의 도전', '세상 삼키기', '이야기', '회차 도전'];
 const tabMode = (t) => t - 1;
-const renderTabs = () => { dtabs.innerHTML = TABN.map((n, i) => '<button type="button" data-t="' + (i - 1) + '" style="padding:6px 10px;border-radius:9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:2px solid ' + (i - 1 === dashTab ? '#8fd0ff' : '#44506a') + ';background:' + (i - 1 === dashTab ? '#2c4a68' : '#1c2433') + ';color:#fff">' + n + '</button>').join(''); dtabs.querySelectorAll('button').forEach((b) => { b.onclick = () => { dashTab = +b.dataset.t; dash(); }; }); };
+const renderTabs = () => { dtabs.innerHTML = TABN.map((n, i) => '<button type="button" class="tb' + (i - 1 === dashTab ? ' on' : '') + '" data-t="' + (i - 1) + '">' + n + '</button>').join(''); dtabs.querySelectorAll('button').forEach((b) => { b.onclick = () => { dashTab = +b.dataset.t; dash(); }; }); };
 function dashMode(r, p) {
   const md = dashTab, rs = r.filter((x) => (x.mode || 0) === md), n = rs.length, w = rs.filter((x) => x.win).length, sum = (f) => rs.reduce((a, x) => a + f(x), 0);
   const okT = (x) => x.win && (x.uv === 2 || !(x.orbs > 0));
@@ -135,7 +144,7 @@ const stats = (s) => {
   $('sub').textContent = (ob ? OBJ[ob] + ' ' + pr + ' / 목표 ' + cfg.target + ' · ' + s.diam + 'm' : s.diam + 'm / 목표 ' + s.goal + 'm') + (cfg && cfg.mod ? ' · ' + cfg.mod.n : '') + (s.mag > 0 ? ' · 자석 ' + s.mag + '초' : '');
   $('combo').textContent = s.msg ? s.msg : s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
-  if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').textContent = s.score + '점 · 구멍 ' + s.diam + 'm · ' + '삼킴 ' + s.eaten + '개 · ' + (s.state === 'win' ? '남은 ' + s.time + '초' : ob ? '목표까지 ' + OBJ[ob] + ' ' + Math.max(0, cfg.target - pr) + (ob === 'eat' || ob === 'gems' ? '개' : '점') + ' 부족' : '목표까지 ' + Math.max(0, s.goal - s.diam).toFixed(1) + 'm 부족'); $('end').style.display = 'flex'; }
+  if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').innerHTML = '<div class="tiles"><div><b>' + s.score + '</b><span>점수</span></div><div><b>' + s.diam + 'm</b><span>지름</span></div><div><b>' + s.eaten + '</b><span>삼킴</span></div></div><div class="res ' + s.state + '">' + (s.state === 'win' ? '남은 ' + s.time + '초' : ob ? '목표까지 ' + OBJ[ob] + ' ' + Math.max(0, cfg.target - pr) + (ob === 'eat' || ob === 'gems' ? '개' : '점') + ' 부족' : '목표까지 ' + Math.max(0, s.goal - s.diam).toFixed(1) + 'm 부족') + '</div>'; $('end').style.display = 'flex'; }
 };
 try {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('이 브라우저는 WebGL2를 지원하지 않습니다.');
@@ -144,16 +153,16 @@ try {
 } catch (e) { $('go').textContent = '실행할 수 없습니다'; document.querySelector('#start p').textContent = String(e.message || e); }
 const renderStages = () => {
   const sd = storyLoad(); let h = '';
-  STORY.forEach((S, i) => { const open = i === 0 || sd.stars[i - 1] > 0; h += '<button type="button" class="sg' + (i === stage ? ' on' : '') + (open ? '' : ' lk') + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '><b>' + (i + 1) + '장</b><span>' + (open ? (sd.stars[i] ? '별 ' + sd.stars[i] + '개' : '새 장') : '잠김') + '</span></button>'; });
+  STORY.forEach((S, i) => { const open = i === 0 || sd.stars[i - 1] > 0, n = sd.stars[i] || 0; h += '<button type="button" class="sg' + (i === stage ? ' on' : '') + (open ? '' : ' lk') + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '><b>' + (i + 1) + '</b><span>' + (open ? '<em>' + '★'.repeat(n) + '</em><i>' + '★'.repeat(3 - n) + '</i>' : '잠김') + '</span></button>'; });
   $('sgl').innerHTML = h; $('sgt').innerHTML = '<b>' + (stage + 1) + '장 ' + STORY[stage].n + '</b><br>' + STORY[stage].intro + '<br><span>' + STORY[stage].time + '초 · 목표 ' + objText(STORY[stage]) + (STORY[stage].mod ? ' · ' + STORY[stage].mod.n : '') + '</span>';
   document.querySelectorAll('.sg').forEach((b) => { b.onclick = () => { stage = +b.dataset.i; renderStages(); }; });
 };
 const MAPLIST = [{ id: 'park', n: '공원' }, { id: 'plaza', n: '중앙 광장' }];   // free-mode picker; new maps are appended here
 let freeMap = 'park'; try { const s = localStorage.getItem('swallow-map'); if (MAPLIST.some((q) => q.id === s)) freeMap = s; } catch {}
-const mpick = document.createElement('div'); mpick.id = 'mpick'; mpick.style.cssText = 'display:none;gap:8px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap;font-size:14px;color:#cfd8ea';
+const mpick = document.createElement('div'); mpick.id = 'mpick'; mpick.className = 'row'; mpick.style.display = 'none';
 mpick.innerHTML = '<span>맵</span>' + MAPLIST.map((q) => '<button type="button" class="mp" data-id="' + q.id + '">' + q.n + '</button>').join('');
-$('stg').parentNode.insertBefore(mpick, $('stg'));
-const showMap = () => mpick.querySelectorAll('.mp').forEach((b) => { const on = b.dataset.id === freeMap; b.style.cssText = 'padding:8px 14px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;border:2px solid ' + (on ? '#8fd0ff' : '#44506a') + ';background:' + (on ? '#2c4a68' : '#1c2433') + ';color:#fff'; });
+$('modes').after(mpick);
+const showMap = () => mpick.querySelectorAll('.mp').forEach((b) => b.classList.toggle('on', b.dataset.id === freeMap));
 mpick.querySelectorAll('.mp').forEach((b) => { b.onclick = () => { freeMap = b.dataset.id; try { localStorage.setItem('swallow-map', freeMap); } catch {} showMap(); }; });
 
 // 회차 도전 (multi-round): every round is a random map with a random layout; a cleared round lets you carry one bonus into the next, a failed round ends the run
@@ -165,12 +174,12 @@ const nrSave = () => { try { localStorage.setItem(NRK, JSON.stringify(NR)); } ca
 const nrGoal = () => Math.min(12, 8 + Math.floor((NR.round - 1) / 2));
 const nrMod = () => ({ n: NR.round + '회차 · ' + MAPLIST.find((q) => q.id === NR.map).n, startR: 0.9 + 0.12 * NR.b.s, grow: 1 + 0.06 * NR.b.g });
 const nrSub = () => '회차 ' + NR.round + ' · 최고 ' + NR.best + '회차 · 보너스 시작 크기 +' + (NR.b.s * 0.24).toFixed(2) + 'm 시간 +' + NR.b.t * 5 + '초 성장 +' + NR.b.g * 6 + '%';
-const pickBox = (id) => { const d = document.createElement('div'); d.className = 'nrp'; d.id = id; d.style.cssText = 'display:none;margin:10px 0;text-align:center'; d.innerHTML = '<div style="font-size:14px;color:#cfd8ea;margin-bottom:8px">다음 회차로 가져갈 보너스를 고르세요 (종류마다 최대 5번)</div>' + [['s', '시작 크기', '+0.24m'], ['t', '제한 시간', '+5초'], ['g', '성장 속도', '+6%']].map(([k, a, b]) => '<button type="button" data-k="' + k + '" style="margin:3px;padding:8px 12px;border-radius:10px;border:2px solid #8fd0ff;background:#2c4a68;color:#fff;font:inherit;font-weight:700;cursor:pointer">' + a + '<br><span style="font-weight:400;font-size:12px">' + b + '</span></button>').join(''); return d; };
+const pickBox = (id) => { const d = document.createElement('div'); d.className = 'nrp'; d.id = id; d.style.display = 'none'; d.innerHTML = '<div class="nrh">다음 회차로 가져갈 보너스를 고르세요 (종류마다 최대 5번)</div>' + [['s', '시작 크기', '+0.24m'], ['t', '제한 시간', '+5초'], ['g', '성장 속도', '+6%']].map(([k, a, b]) => '<button type="button" class="pk" data-k="' + k + '">' + a + '<br><span>' + b + '</span></button>').join(''); return d; };
 const pkS = pickBox('nrpS'), pkE = pickBox('nrpE');
 $('go').parentNode.insertBefore(pkS, $('go')); $('again').parentNode.insertBefore(pkE, $('again'));
 const nrRefresh = () => { const need = NR.pend; [pkS, pkE].forEach((d) => d.querySelectorAll('button').forEach((b) => { const c = NR.b[b.dataset.k] >= NRCAP; b.style.opacity = c ? 0.4 : 1; b.firstChild.nodeValue = ({ s: '시작 크기', t: '제한 시간', g: '성장 속도' })[b.dataset.k] + ' ' + NR.b[b.dataset.k] + '/' + NRCAP; })); pkS.style.display = need && mode === 6 ? 'block' : 'none'; if (mode === 6) { $('go').style.display = need ? 'none' : ''; const sp = document.querySelector('.md[data-m="6"] span'); if (sp) sp.textContent = nrSub(); } else $('go').style.display = ''; };
 [pkS, pkE].forEach((d) => d.querySelectorAll('button').forEach((b) => { b.onclick = () => { if (NR.b[b.dataset.k] >= NRCAP) return; NR.b[b.dataset.k]++; NR.pend = false; nrSave(); pkE.style.display = 'none'; $('again').style.display = ''; nrRefresh(); }; }));
-const showMode = () => { if (mode === 5) { if (!window.__stageSet) { stage = nextStage(); window.__stageSet = true; } renderStages(); } $('stg').style.display = mode === 5 ? 'block' : 'none'; $('legend').style.display = mode === 5 ? 'none' : 'block'; document.querySelectorAll('.md').forEach((b) => b.classList.toggle('on', +b.dataset.m === mode)); $('dnote').style.display = mode === 3 ? 'block' : 'none'; mpick.style.display = (mode === 3 || mode === 5 || mode === 6) ? 'none' : 'flex'; showMap(); nrRefresh(); };
+const showMode = () => { if (mode === 5) { if (!window.__stageSet) { stage = nextStage(); window.__stageSet = true; } renderStages(); } $('stg').style.display = mode === 5 ? 'block' : 'none'; $('legend').style.display = mode === 5 ? 'none' : 'block'; document.querySelectorAll('.md').forEach((b) => b.classList.toggle('on', +b.dataset.m === mode)); $('dnote').style.display = mode === 3 ? 'block' : 'none'; mpick.style.display = (mode === 3 || mode === 5 || mode === 6) ? 'none' : 'flex'; $('stg').style.display = mode === 5 ? 'block' : 'none'; showMap(); nrRefresh(); { const pp = loadProf(), li = lvOf(pp.xp); $('plv').textContent = LV[li][1] + ' · 레벨 ' + (li + 1); } };
 document.querySelectorAll('.md').forEach((b) => { b.onclick = () => { mode = +b.dataset.m; try { localStorage.setItem('swallow-mode', String(mode)); } catch {} showMode(); }; });
 const cardDaily = () => { const d = daily(), mm = dmod(); MODES[3] = d; document.querySelector('.md[data-m="3"] span').textContent = d.time + '초 · 지름 ' + d.goal + 'm · ' + mm.n; };
 cardDaily();
