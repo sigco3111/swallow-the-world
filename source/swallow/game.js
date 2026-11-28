@@ -736,6 +736,16 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const place = () => {
     const cp = new THREE.Vector3(g.px + Math.sin(g.yaw) * Math.cos(g.pitch) * g.dist, Math.sin(g.pitch) * g.dist, g.pz + Math.cos(g.yaw) * Math.cos(g.pitch) * g.dist);
     camera.position.copy(cp); camera.lookAt(g.px, 0, g.pz);
+    // Fade only scenery that cuts the camera-to-player corridor. Physics and eating stay unchanged.
+    const eyeTarget=new THREE.Vector3(g.px,.12,g.pz),ray=new THREE.Ray(cp.clone(),eyeTarget.clone().sub(cp).normalize()),targetD=cp.distanceTo(eyeTarget),hit=new THREE.Vector3();
+    for(const o of objs){
+      if(!o.ext||o.route)continue;
+      let blocked=false;
+      if(!o.off&&o.st===0&&o.m.visible&&o.h>.7){const box=o.sightBox||(o.sightBox=new THREE.Box3().setFromObject(o.m).expandByScalar(.25));blocked=!!ray.intersectBox(box,hit)&&cp.distanceTo(hit)<targetD-.1;}
+      if(blocked&&!o.occlusionMats){o.occlusionMats=[];o.m.traverse(q=>{if(!q.isMesh)return;const arr=Array.isArray(q.material)?q.material:[q.material];const copy=arr.map(m=>{const c=m.clone();o.occlusionMats.push({m:c,opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite});return c;});q.material=Array.isArray(q.material)?copy:copy[0];});}
+      if(o.occlusionMats&&o.occluded!==blocked){for(const a of o.occlusionMats){a.m.opacity=blocked?.2:a.opacity;a.m.transparent=blocked||a.transparent;a.m.depthWrite=blocked?false:a.depthWrite;a.m.needsUpdate=true;}}
+      o.occluded=blocked;
+    }
   };
   // One clock for physics and timer: a visible frame counts its real elapsed time up to ACTIVE_CAP seconds; hidden/resumed frames and longer gaps (device suspend) count as paused.
   const ACTIVE_CAP = 10;
@@ -785,7 +795,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     el.render(Math.min(raw / 1000, dtCap));
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, elapsed: g.elapsed || 0, orbs: g.orbs || 0, bombs: g.bombs || 0, mag: Math.ceil(g.magnet || 0), msg: (g.orbFlash || 0) > 0 ? g.flashText : '', msgKind: (g.orbFlash || 0) > 0 ? g.flashKind || '' : '', total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
-  g.restart = () => { g.paused=false; for(const [i,o]of objs.entries())if(o.route)o.routeT=i*2.1; for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); el.updateShadow(); };
+  g.restart = () => { g.paused=false; for(const o of objs)if(o.ext)o.sightBox=null; for(const [i,o]of objs.entries())if(o.route)o.routeT=i*2.1; for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); el.updateShadow(); };
   // scenario maps: a re-skin and subset of the same city (floor tint, kept share of props/cars/buildings, which clusters and landmarks exist, pickup counts, falling-bomb pool); call before restart
   // random object layout (multi-round mode): props, poles, cars and misc swap places among themselves (same objects, so the growth material is unchanged); buildings and landmarks stay, since pickup placement depends on them. Call after setMap, before restart.
   g.shuffleObjs = (seed) => { const R = rnd(31337 + seed * 17); for (const k of ['props', 'poles', 'cars', 'misc']) { const L = (MAP_GROUPS[k] || []).filter((o) => !o.mh && !o.off); const P = L.map((o) => [o.x, o.z, o.m.rotation.y]); for (let i = P.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; } L.forEach((o, i) => putO(o, P[i][0], P[i][1], P[i][2])); } };
