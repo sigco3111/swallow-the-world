@@ -1,0 +1,14 @@
+LICENSE-SOURCE.txt (collector record - not the original license file)
+Pack: Farm Buildings Pack (Quaternius)
+Original archive: Farm_Buildings_by_Quaternius.zip
+Original archive SHA-256: 12b3a6ad979895585f6b576e5aa90310afdc4247c3ccf8d1836bcb3a59865e97
+Original archive size: 3569351 bytes
+Source 1: https://quaternius.itch.io/lowpoly-farm-buildings (states CC0)
+Source 2: https://quaternius.com/packs/farmbuildings.html (states CC0)
+License: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+Attribution: not required; optional credit to Quaternius (quaternius.com)
+Collected: 2026-10-29 via itch.io anonymous download.
+Changes: original zip contained no license file; this collector-written record
+was added on repack. Model/preview contents are byte-identical to the original
+archive. 

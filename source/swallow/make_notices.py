@@ -14,5 +14,13 @@ parts = [
   "(2) lib/ultra-elements/src/vfx/FxTarget.js 합성 셰이더의 void-collapse 음영 블록을 꺼 둠(이 렌더에서 화면 전체가 보라색이 되는 문제). "
   "게임 코드(swallow/game.js, swallow/main.js, swallow/index.html)는 이 저장소에서 새로 만들었습니다."),
 ]
-body = ''.join('<h2>%s</h2><pre>%s</pre>' % (html.escape(a), html.escape(b)) for a, b in parts)
-open('dist-swallow/NOTICES.html', 'w').write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오픈소스 고지</title><style>body{font-family:system-ui,"Noto Sans KR","Malgun Gothic",sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.5}pre{white-space:pre-wrap;font-size:12px;background:#f3f3f3;padding:10px;border-radius:8px}</style></head><body><h1>오픈소스 고지</h1>' + body + '</body></html>')
+parts.extend([
+ ("KayKit City Builder Bits 1.0 (CC0), Kay Lousberg", open('swallow/licenses/kaykit-city-builder.txt').read()),
+ ("Kenney Car Kit 1.4 (CC0)", open('swallow/licenses/kenney-car-kit.txt').read()),
+ ("Kenney Coaster Kit 1.0 (CC0)", open('swallow/licenses/kenney-coaster-kit.txt').read()),
+ ("Kenney Nature Kit 2.1 (CC0)", open('swallow/licenses/kenney-nature-kit.txt').read()),
+ ("Quaternius Farm Buildings Pack (CC0), source record, not an original pack license", open('swallow/licenses/quaternius-farm-source.txt').read() + "\nPublisher license checked at https://quaternius.com/packs/farmbuildings.html on 2026-11-28. The page links CC0 1.0. The repacked archive contains a collector source record, not an original license file."),
+ ("이 게임에서 만든 그림과 물체", "등장인물 4명의 웹툰풍 초상화는 이 게임을 위해 생성했습니다. 후반 작업 구역의 복셀 물체, 사람과 동물의 코드 모형, 바닥 무늬와 마법진은 게임 코드로 만들었습니다. 외부 게임의 그림이나 복셀 물체를 복사하지 않았습니다."),
+])
+body = ''.join('<h2>%s</h2><pre>%s</pre>' % (html.escape(a), html.escape('\n'.join(line.rstrip() for line in b.splitlines()))) for a, b in parts)
+open('dist-swallow/NOTICES.html', 'w').write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오픈소스 고지</title><style>body{font-family:system-ui,"Noto Sans KR","Malgun Gothic",sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;background:#f3f3f3;padding:10px;border-radius:8px}</style></head><body><h1>오픈소스 고지</h1>' + body + '</body></html>')
