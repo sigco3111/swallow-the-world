@@ -9,7 +9,7 @@ const daily = (day = today()) => { const s = dseed(day); return { n: '오늘의 
 const DMODS = [{ n: '작게 시작', startR: 0.7, grow: 1.4 }, { n: '질주', speed: 1.3 }, { n: '점수 2배', score: 2 }, { n: '무거운 성장', grow: 0.8, score: 1.5 }, { n: '느긋한 걸음', speed: 0.85, grow: 1.3 }, { n: '폭풍 질주', speed: 1.2, startR: 0.8, score: 1.5 }];
 const RV = 9;   // daily rule version: bump when the daily rules change so same-day records are not compared across rule sets
 const dmod = (day = today()) => DMODS[(dseed(day) >>> 8) % DMODS.length];
-const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily(), { n: '세상 삼키기', time: 180, goal: 16, mod: { n: '성장 x1.3', grow: 1.3 } }, { n: '이야기 모드', time: 0, goal: 0 }, { n: '회차 도전', time: 90, goal: 8 }];
+const MODES = [{ n: '기본', time: 90, goal: 8 }, { n: '속전속결', time: 60, goal: 6 }, { n: '마라톤', time: 150, goal: 12 }, daily(), { n: '세상 삼키기', time: 180, goal: 16, mod: { n: '성장 x1.3', grow: 1.3 } }, { n: '이야기 모드', time: 0, goal: 0 }, { n: '랜덤맵 도전', time: 90, goal: 8 }];
 const LV = [[0, '동네 먼지', '#8fe6ff'], [120, '골목 회오리', '#8fe6ff'], [350, '거리 청소부', '#9dffb8'], [750, '도시 삼키미', '#ffe08a'], [1400, '폭풍의 눈', '#ffa5d8'], [2400, '세상 끝 회오리', '#d3b8ff']];
 
 // Twelve chapters, twelve independent maps. Targets belong to this campaign revision.
@@ -41,7 +41,7 @@ const STORY = [
  {n:'사막의 마지막 주유소',map:'desert',obj:'size',goal:8,time:110,seed:51,mod:G12,intro:'사막 기지입니다. 신호를 따라왔는데 연료 탱크와 간식 통의 구분이 어렵습니다. 작은 물건부터 삼켜 지름 8m에 도달하세요. 모래는 무료입니다. 추천 메뉴라는 뜻은 아닙니다.',outro:'8m 도달. 선인장의 길 안내는 부정확했지만 경청해 주었습니다. 다음은 농장입니다. 경고: 먹을 수 있는 것과 농부의 재산이 많이 겹칩니다.'},
  {n:'농장의 수확 축제',map:'farm',obj:'score',goal:4000,time:120,seed:52,mod:G12,intro:'큰일이야! 별가루를 뿌렸더니 호박이 밤새 자랐어. 수확을 도와 4000점을 모아 줘. 건초는 소에게 남겨 주면 좋겠지만… 소도 입맛을 다시네. 너희 둘, 식비는 각자 내는 거다!',outro:'수확 끝! 창고 장부에는 풍년, 냉장고에는 공백이 남았네. 설산에는 도시락 챙겨 가. 뭐? 방금 도시락도 먹었다고?'},
  {n:'설산 마을의 겨울',map:'snow',obj:'size',goal:8,time:100,seed:53,mod:G13,intro:'우주로 갈 마지막 길은 설산이에요. 눈사람이 길을 막았지만 본인은 경비원이라네요. 작은 장작부터 삼켜 지름 8m가 되세요. 눈사람 코는 반납할까요? 아, 당근은 농장 소유였군요.',outro:'산길 통과! 당근은 농장에 반납했고 눈사람은 순무로 재취업했어요. 우주 기지에서 왕이 기다려요. 드디어 큰일을 끝내겠네요. 아마요.'},
- {n:'세상 끝 우주기지',map:'space',obj:'size',goal:9,time:150,seed:54,mod:G13,intro:'드디어 발사장이다! 모은 별 신호를 우주로 돌려보내려면 지름 9m의 회오리가 필요하단다. 로켓은 먹지 말고… 모모야, 왜 이미 영수증이 나왔지? 좋다. 오늘부터 네가 로켓이다!',outro:'별들이 제자리로 돌아갔다! 왕실 천문대도 정상이다. 잠깐, 저 빈 별자리는 내 왕관 모양인데? 모모: 후속 탐사 경로를 열었습니다. 회차 도전에서 새 맵과 배치, 이월 보너스로 계속하세요!'},
+ {n:'세상 끝 우주기지',map:'space',obj:'size',goal:9,time:150,seed:54,mod:G13,intro:'드디어 발사장이다! 모은 별 신호를 우주로 돌려보내려면 지름 9m의 회오리가 필요하단다. 로켓은 먹지 말고… 모모야, 왜 이미 영수증이 나왔지? 좋다. 오늘부터 네가 로켓이다!',outro:'별들이 제자리로 돌아갔다! 왕실 천문대도 정상이다. 잠깐, 저 빈 별자리는 내 왕관 모양인데? 모모: 후속 탐사 경로를 열었습니다. 랜덤맵 도전에서 새 맵과 배치, 이월 보너스로 계속하세요!'},
 ];
 const STK = 'swallow-story-v1';
 const finiteNonnegative = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
@@ -122,9 +122,9 @@ function record(s) {
   if (mode === 5) { run.stage = cfg.stage; }
   addRun(p, run); runs.push(run); const ok = store(runs) & setKey(KEYP, p);
   let storyBit = '', starsHtml = '';
-  if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); setKey(STK, sd); storyBit = run.win ? (cfg.stage + 1) + '장 클리어' + (st > had && had > 0 ? ' · 별 갱신' : '') : ''; starsHtml = run.win ? '<div class="stars">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></div>' : ''; $('story').textContent = run.win ? STORY[k].outro : RETRY[k]; $('next').style.display=run.win?'inline-block':'none';$('next').textContent=k<STORY.length-1?'다음 장으로':'회차 도전으로 계속'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
+  if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); setKey(STK, sd); storyBit = run.win ? (cfg.stage + 1) + '장 클리어' + (st > had && had > 0 ? ' · 별 갱신' : '') : ''; starsHtml = run.win ? '<div class="stars">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></div>' : ''; $('story').textContent = run.win ? STORY[k].outro : RETRY[k]; $('next').style.display=run.win?'inline-block':'none';$('next').textContent=k<STORY.length-1?'다음 장으로':'랜덤맵 도전으로 계속'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
   let nrBit = ''; pkE.style.display = 'none'; $('again').style.display = ''; $('again').textContent = '다시 하기';
-  if (mode === 6) { if (run.win) { NR.best = Math.max(NR.best, NR.round); NR.round++; NR.pend = true; NR.map = MAPLIST[(Math.random() * MAPLIST.length) | 0].id; NR.seed = 1 + ((Math.random() * 996) | 0); nrBit = (NR.round - 1) + '회차 클리어'; if (['s', 't', 'g'].every((k) => NR.b[k] >= NRCAP)) NR.pend = false; pkE.style.display = NR.pend ? 'block' : 'none'; $('again').style.display = NR.pend ? 'none' : ''; $('again').textContent = '다음 회차 시작'; } else { nrBit = NR.round + '회차에서 종료 · 최고 ' + NR.best + '회차'; const keep = NR.best, kb = NR.b; NR = nrNew(); NR.best = keep; NR.b = kb; $('again').textContent = '새 회차 도전'; } nrSave(); nrRefresh(); }
+  if (mode === 6) { if (run.win) { NR.best = Math.max(NR.best, NR.round); NR.round++; NR.pend = true; NR.map = MAPLIST[(Math.random() * MAPLIST.length) | 0].id; NR.seed = 1 + ((Math.random() * 996) | 0); nrBit = (NR.round - 1) + '회차 클리어'; if (['s', 't', 'g'].every((k) => NR.b[k] >= NRCAP)) NR.pend = false; pkE.style.display = NR.pend ? 'block' : 'none'; $('again').style.display = NR.pend ? 'none' : ''; $('again').textContent = '다음 회차 시작'; } else { nrBit = NR.round + '회차에서 종료 · 최고 ' + NR.best + '회차'; const keep = NR.best, kb = NR.b; NR = nrNew(); NR.best = keep; NR.b = kb; $('again').textContent = '새 랜덤맵 도전'; } nrSave(); nrRefresh(); }
   const bits = [];
   if (run.score > bestS) bits.push('최고 점수 갱신!');
   if (run.win && (bestT == null || run.used < bestT)) bits.push('최단 시간 기록!');
@@ -146,7 +146,7 @@ function record(s) {
 let dashTab = -1;
 const dtabs = document.createElement('div'); dtabs.id = 'dtabs'; dtabs.className = 'row';
 $('lvl').parentNode.insertBefore(dtabs, $('cards'));
-const TABN = ['전체', '기본', '속전속결', '마라톤', '오늘의 도전', '세상 삼키기', '이야기', '회차 도전'];
+const TABN = ['전체', '기본', '속전속결', '마라톤', '오늘의 도전', '세상 삼키기', '이야기', '랜덤맵 도전'];
 const tabMode = (t) => t - 1;
 const renderTabs = () => { dtabs.innerHTML = TABN.map((n, i) => '<button type="button" class="tb' + (i - 1 === dashTab ? ' on' : '') + '" data-t="' + (i - 1) + '">' + n + '</button>').join(''); dtabs.querySelectorAll('button').forEach((b) => { b.onclick = () => { dashTab = +b.dataset.t; dash(); }; }); };
 function dashMode(r, p) {
@@ -268,7 +268,7 @@ $('modes').after(mpick);
 const showMap = () => mpick.querySelectorAll('.mp').forEach((b) => b.classList.toggle('on', b.dataset.id === freeMap));
 mpick.querySelectorAll('.mp').forEach((b) => { b.onclick = () => { freeMap = b.dataset.id; try { localStorage.setItem('swallow-map', freeMap); } catch {} showMap(); }; });
 
-// 회차 도전 (multi-round): every round is a random map with a random layout; a cleared round lets you carry one bonus into the next, a failed round ends the run
+// 랜덤맵 도전 (multi-round): every round is a random map with a random layout; a cleared round lets you carry one bonus into the next, a failed round ends the run
 const NRK = 'swallow-nr-v1'; const NRCAP = 5;   // bonuses persist across failed runs, at most 5 picks per kind
 const nrNew = () => ({ v: 1, round: 1, b: { s: 0, t: 0, g: 0 }, best: 0, pend: false, map: MAPLIST[(Math.random() * MAPLIST.length) | 0].id, seed: 1 + ((Math.random() * 996) | 0) });
 let NR; try { NR = JSON.parse(localStorage.getItem(NRK)); } catch {}
@@ -293,7 +293,7 @@ const cardDaily = () => { const d = daily(), mm = dmod(); MODES[3] = d; document
 cardDaily();
 setInterval(cardDaily, 20000); document.addEventListener('visibilitychange', cardDaily);   // an open tab keeps the card in step with the date; the run itself uses its start snapshot
 showMode();
-const apply = () => { const day = today(); if (mode === 3) cardDaily(); const M = mode === 3 ? daily(day) : mode === 5 ? STORY[stage] : mode === 6 ? { n: '회차 도전', time: 90 + NR.b.t * 5, goal: nrGoal() } : MODES[mode]; cfg = { mode, day, rv: RV, time: M.time, goal: M.goal, mod: mode === 3 ? dmod(day) : mode === 4 ? M.mod : mode === 6 ? nrMod() : mode === 5 ? Object.assign({}, M.mod, { n: stage + 1 + '장 ' + M.n + (M.mod ? ' · ' + M.mod.n : '') }) : null, stage: mode === 5 ? stage : 0 }; g.setMap(mode === 5 ? MP[M.map] : (mode === 3 ? {} : mode === 6 ? { id: NR.map } : { id: freeMap })); if (mode === 6) g.shuffleObjs(NR.seed); g.setMod(cfg.mod || {}); g.relayout(mode === 3 ? (dseed(day) % 997) + 1 : mode === 5 ? M.seed : mode === 6 ? NR.seed : 0); cfg.obj = mode === 5 ? M.obj : 'size'; cfg.target = mode === 5 ? M.goal : M.goal; g.setMode(cfg.time, cfg.obj === 'size' ? cfg.goal : 60); g.objv = cfg.obj === 'size' ? null : { k: cfg.obj, t: cfg.target }; g.setTint(LV[lvOf(loadProf().xp)][2]); talkSeen=new Set();talkUntil=0;talkLog=[]; $('talk').hidden=true; };
+const apply = () => { const day = today(); if (mode === 3) cardDaily(); const M = mode === 3 ? daily(day) : mode === 5 ? STORY[stage] : mode === 6 ? { n: '랜덤맵 도전', time: 90 + NR.b.t * 5, goal: nrGoal() } : MODES[mode]; cfg = { mode, day, rv: RV, time: M.time, goal: M.goal, mod: mode === 3 ? dmod(day) : mode === 4 ? M.mod : mode === 6 ? nrMod() : mode === 5 ? Object.assign({}, M.mod, { n: stage + 1 + '장 ' + M.n + (M.mod ? ' · ' + M.mod.n : '') }) : null, stage: mode === 5 ? stage : 0 }; g.setMap(mode === 5 ? MP[M.map] : (mode === 3 ? {} : mode === 6 ? { id: NR.map } : { id: freeMap })); if (mode === 6) g.shuffleObjs(NR.seed); g.setMod(cfg.mod || {}); g.relayout(mode === 3 ? (dseed(day) % 997) + 1 : mode === 5 ? M.seed : mode === 6 ? NR.seed : 0); cfg.obj = mode === 5 ? M.obj : 'size'; cfg.target = mode === 5 ? M.goal : M.goal; g.setMode(cfg.time, cfg.obj === 'size' ? cfg.goal : 60); g.objv = cfg.obj === 'size' ? null : { k: cfg.obj, t: cfg.target }; g.setTint(LV[lvOf(loadProf().xp)][2]); talkSeen=new Set();talkUntil=0;talkLog=[]; $('talk').hidden=true; };
 const storyGate=()=>{if(mode!==5)return;const C=CAST[SPEAKERS[stage]],S=STORY[stage];g.pause(true);$('talk').hidden=true;$('pausebtn').hidden=true;$('chapterart').src=PORTRAITS[C.img];$('chapterart').alt=C.n;$('chapterscene').src=SCENES[S.map];$('chapterscene').alt=SNM[S.map]+' 장소 일러스트';$('chapternum').textContent=(stage+1)+'장 · '+S.n;$('chapterwho').textContent=C.n;$('chapterline').textContent=S.intro;$('chapterchat').open=false;$('chapterchatbody').replaceChildren(...CHAPTER_CHAT[stage].map(([who,line])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=who+' ';p.append(b,document.createTextNode(line));return p;}));document.querySelector('.chapterwords').scrollTop=0;document.querySelector('#chapterintro section').scrollTop=0;$('chaptergoal').textContent='목표 '+objText(S)+' · '+S.time+'초 · 탐사구역 '+(g.mapLimit*2)+'m × '+(g.mapLimit*2)+'m';$('chapterintro').hidden=false;};
 $('chapterbegin').onclick=()=>{$('chapterintro').hidden=true;g.pause(false);$('pausebtn').hidden=false;};
 $('chapterback').onclick=()=>{$('chapterintro').hidden=true;$('start').style.display='flex';$('hud').hidden=true;showMode();};
