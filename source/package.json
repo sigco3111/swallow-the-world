@@ -7,7 +7,8 @@
     "build": "node build.mjs",
     "dev": "vite --config vite.config.mjs",
     "build:swallow": "vite build --config swallow.config.mjs",
-    "dev:swallow": "vite --config swallow.config.mjs"
+    "dev:swallow": "vite --config swallow.config.mjs",
+    "test:swallow": "node tests/run-regression.mjs"
   },
   "dependencies": {
     "three": "0.186.1"

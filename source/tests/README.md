@@ -1,0 +1,35 @@
+# Game regression checks
+
+Build before testing:
+
+```
+npm ci
+npm run build:swallow
+npm run test:swallow
+```
+
+The runner requires Node 22 or newer and Chrome/Chromium. Set `CHROME` to the browser executable if it is not `google-chrome`. It opens a loopback-only server and a fresh temporary browser profile. It never opens a person's saved browser profile. Each test starts with empty test storage, and the temporary profile is removed on exit. Test records are not real play records.
+
+A full run starts the game seven times. Software rendering may take several minutes. Run a focused check with:
+
+```
+node tests/run-regression.mjs input-focus-pause
+node tests/run-regression.mjs map-finite outer-visibility
+```
+
+One JSON result per test reports `pass`, measured test duration, details and page exceptions. The command exits nonzero if a check fails or the browser cannot run it. The runner does not decide whether a screen looks right. Inspect screenshots separately before shipping visual changes.
+
+## Default checks
+
+- `map-finite`: all 12 maps have finite positions, scales and eating sizes.
+- `outer-district-boundaries`: isolated new fixed scenery checks at starting radius, just below edible size, outside edible distance and inside edible distance; workers move only on their routes; map switching hides other districts. This test explicitly sets radius and player position. It is not a campaign completion test.
+- `outer-visibility`: four positions around 12 large objects in each late map. Material fade and restore checks only, with forced player positions. It does not replace visual inspection.
+- `outer-exploration-state`: forced visits leave score, time and size unchanged, reset on restart, and disappear after a real menu/map switch. It does not test natural navigation.
+- `menu-story-restart`, `menu-free-restart`: reading gate and per-run state after menu restart.
+- `input-focus-pause`: synthetic keyboard/focus events pause and clear input, then allow fresh input after resume. It is not a hardware keyboard or phone touch test.
+
+## Other scripts
+
+The `.js` files are page expressions that can be evaluated in an isolated test browser after the game is ready. Some older campaign diagnostics directly configure internal state or assume a story reading card was already dismissed. They do not all have pass/fail validators in the runner. The runner deliberately rejects an unvalidated test instead of treating arbitrary output as success.
+
+Campaign bots demonstrate simulation reachability with full map knowledge. They cannot establish human difficulty, mobile performance or touch quality. A forced camera or forced time/radius never counts as original-condition completion. Result UI waits must allow software rendering to catch up, without increasing the game's own time limit.

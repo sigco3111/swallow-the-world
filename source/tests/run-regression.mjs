@@ -1,0 +1,51 @@
+// Local isolated browser regression tests. Requires Node >=22 and Chrome/Chromium.
+// These are simulation and UI-handler checks, not real-device play tests.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import http from 'node:http';
+import {spawn} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+const testsDir=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(testsDir,'../dist-swallow');
+const names=process.argv.slice(2).length?process.argv.slice(2):['map-finite','outer-district-boundaries','outer-visibility','outer-exploration-state','menu-story-restart','menu-free-restart','input-focus-pause'];
+const known=new Set((await fs.readdir(testsDir)).filter(n=>n.endsWith('.js')).map(n=>n.slice(0,-3)));
+for(const n of names)if(!known.has(n))throw Error('Unknown test: '+n);
+await fs.access(path.join(root,'index.html'));
+const profile=await fs.mkdtemp(path.join(os.tmpdir(),'swallow-regression-'));
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
+const server=http.createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),p=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!p.startsWith(root+path.sep))throw Error('path');const body=await fs.readFile(p);res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body);}catch{res.writeHead(404);res.end('Not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const port=server.address().port,base='http://127.0.0.1:'+port;
+const chrome=spawn(process.env.CHROME||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl','--remote-debugging-port=0','--user-data-dir='+profile,'--window-size=390,750','about:blank'],{stdio:['ignore','ignore','pipe']});
+let stderr='';chrome.stderr.on('data',b=>stderr=(stderr+b).slice(-8000));
+let ws,id=0;const pending=new Map(),errors=[];
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
+const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
+const check=(name,r)=>{
+ if(name==='map-finite')return r.every(x=>!x.bad.length);
+ if(name==='outer-district-boundaries')return r.parkLeak===0&&r.failures.length===0&&r.out.every(x=>x.bad===0&&x.drift===0&&x.finite&&x.wrong===0&&x.outOfBounds===0&&x.ingested===x.fix&&x.moved===x.workers);
+ if(name==='outer-visibility')return r.hidden===0&&r.out.every(x=>x.bad===0&&x.remaining===0);
+ if(name==='outer-exploration-state')return r.out.every(x=>x.found)&&JSON.stringify(r.before)===JSON.stringify(r.after)&&r.reset&&r.park===0&&r.hidden&&r.count.includes('3/3');
+ if(name==='menu-story-restart')return r.restart.reading&&r.restart.paused&&r.restart.timeDelta===0&&r.restart.elapsed===0&&r.restart.found===0&&r.begun&&r.elapsed>0;
+ if(name==='menu-free-restart')return !r.reading&&!r.paused&&r.elapsed===0&&r.found===0&&r.label.includes('0/3');
+ if(name==='input-focus-pause')return r.stopped.paused&&r.stopped.keys.length===0&&r.stopped.menu&&r.stopped.time===0&&r.stopped.move===0&&r.after===0&&r.moved;
+ throw Error('No pass/fail validator for '+name+'; run this diagnostic manually.');
+};
+let failed=false;
+try{
+ let debugPort;for(let n=0;n<100;n++){try{debugPort=+(await fs.readFile(path.join(profile,'DevToolsActivePort'),'utf8')).split('\n')[0];break;}catch{}if(chrome.exitCode!==null)throw Error('Chrome stopped: '+stderr);await delay(100);}
+ if(!debugPort)throw Error('Chrome did not start: '+stderr);
+ const tabs=await(await fetch('http://127.0.0.1:'+debugPort+'/json')).json();ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(!p)return;clearTimeout(p.t);pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m);}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails);};
+ await send('Runtime.enable');await send('Page.enable');await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();'});await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Emulation.setDeviceMetricsOverride',{width:390,height:750,deviceScaleFactor:1,mobile:true});
+ for(const name of names){
+  // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
+  await send('Page.navigate',{url:base+'/'});let ready=false;for(let n=0;n<100;n++){await delay(500);if(await evaluate('window.__ready===true')){ready=true;break;}}if(!ready)throw Error('Game readiness timeout');
+  errors.length=0;
+  const started=Date.now(),script=await fs.readFile(path.join(testsDir,name+'.js'),'utf8'),raw=await evaluate(script),result=typeof raw==='string'?JSON.parse(raw):raw,pass=check(name,result)&&errors.length===0;
+  console.log(JSON.stringify({test:name,pass,seconds:+((Date.now()-started)/1000).toFixed(2),result,errors}));
+  if(!pass){failed=true;console.error('Failed test, inspect the result above and rerun with a visual browser.');break;}
+ }
+}catch(e){failed=true;console.error(e.stack||e);}finally{try{if(ws?.readyState===1)ws.send(JSON.stringify({id:++id,method:'Browser.close'}));}catch{}ws?.close();if(chrome.exitCode===null){chrome.kill('SIGKILL');await new Promise(r=>{chrome.once('exit',r);setTimeout(r,3000);});}for(const p of pending.values())clearTimeout(p.t);server.closeAllConnections();await new Promise(r=>server.close(r));await fs.rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
+process.exitCode=failed?1:0;
