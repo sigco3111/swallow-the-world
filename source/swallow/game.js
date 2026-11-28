@@ -679,10 +679,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       let targets=[],label='',pose='look';
       if(id==='park'){targets=fixtures.filter(q=>q.name==='bench');label='벤치 옆 스트레칭';pose='stretch';}
       if(id==='plaza'){label='광장 구경';pose=i%2?'wave':'look';}
-      if(id==='lot'){targets=fixtures.filter(q=>q.cat==='car');label='차량 확인';pose='check';}
-      if(id==='town'){targets=fixtures.filter(q=>q.cat==='bld');label='가게 앞 기다리기';pose='look';}
+      if(id==='lot'){targets=fixtures.filter(q=>/^car_/.test(q.name||''));label='차량 확인';pose='check';}
+      if(id==='town'){targets=fixtures.filter(q=>/^building_/.test(q.name||''));label='가게 앞 기다리기';pose='look';}
       if(id==='harbor'){targets=fixtures.filter(q=>q.name==='harborDrum');label='화물 확인';pose='work';}
-      const q=targets[i%Math.max(1,targets.length)];let x,z,face=0;
+      const q=targets[i%Math.max(1,targets.length)];if(!q&&id!=='plaza')continue;let x,z,face=0;
       if(q){
         const box=new THREE.Box3().setFromObject(q.m),center=box.getCenter(new THREE.Vector3());
         const candidates=[[center.x,box.max.z+.55,Math.PI],[box.min.x-.55,center.z,Math.PI/2],[box.max.x+.55,center.z,-Math.PI/2],[center.x,box.min.z-.55,0]];
