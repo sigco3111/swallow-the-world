@@ -147,9 +147,10 @@ body.busy .md,body.busy .mp,body.busy .hero,body.busy .sg,body.busy #dbtn,body.b
 #ldbar{height:14px;border:2.5px solid var(--ink);border-radius:9px;background:#fff;box-shadow:3px 3px 0 var(--ink);overflow:hidden}
 #ldfill{height:100%;width:0%;background:#7fbf5a;transition:width .25s}
 .sg{overflow:hidden;padding-top:0!important}.mapthumb{display:block;width:calc(100% + 20px);height:65px;object-fit:cover;margin:0 -10px 6px;border-bottom:2px solid var(--ink)}
+#talk{position:absolute;left:12px;right:12px;bottom:18px;display:flex;gap:9px;align-items:center;padding:9px;background:#fff9e8;border:2.5px solid var(--ink);border-radius:17px;box-shadow:3px 4px 0 var(--ink);z-index:4;pointer-events:none;max-width:480px;margin:auto}#talk[hidden]{display:none}#talk img{width:62px;height:62px;border:2px solid var(--ink);border-radius:13px}#talk b{font-size:12px}#talk p{margin:3px 0 0;font-size:13px;line-height:1.4}#end .card{overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable}
 </style></head><body class="busy">
 <div id="w"><canvas></canvas></div>
-<div id="hud" hidden><div id="row"><span id="t">90초</span><span id="s">0점</span></div><div id="bar"><div id="fill"></div></div><div id="sub"></div><div id="flash"></div><div id="combo"></div></div>
+<div id="talk" hidden><img alt=""><div><b></b><p></p></div></div><div id="hud" hidden><div id="row"><span id="t">90초</span><span id="s">0점</span></div><div id="bar"><div id="fill"></div></div><div id="sub"></div><div id="flash"></div><div id="combo"></div></div>
 <div id="end"><div class="card"><h1 id="et"></h1><div id="es"></div><div id="rec"></div><div id="story"></div><div class="btns"><button id="next" class="btn" type="button" style="display:none">다음 장</button><button id="again" class="btn" type="button">다시 하기</button><button id="dbtn2" class="btn s" type="button">기록 보기</button></div></div></div>
 <div id="start"><h1>삼켜라, 세상 끝까지</h1><p class="tag">낮은 회오리로 도시를 삼키고 끝까지 커지세요</p><div id="plv"></div>
 <button id="hero" class="hero" type="button"><b>▶ 이어서 삼키기</b><span id="herosub"></span></button>
