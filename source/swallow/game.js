@@ -672,8 +672,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   };
   // First-five-map residents share a small walk grid, while each actor retains its own activity clock.
   let lifeGrid=null;
-  const buildLifeGrid=(fixtures)=>{
-    const step=.7,lo=-18,n=53,boxes=fixtures.filter(o=>!o.route&&o.s>.4&&!['orb','gem','bomb','mag'].includes(o.cat)).map(o=>new THREE.Box3().setFromObject(o.m).expandByScalar(.32));
+  const buildLifeGrid=(fixtures,lo=-18,n=53)=>{
+    const step=.7,boxes=fixtures.filter(o=>!o.route&&o.s>.4&&!['orb','gem','bomb','mag'].includes(o.cat)).map(o=>new THREE.Box3().setFromObject(o.m).expandByScalar(.32));
     const open=new Uint8Array(n*n);for(let z=0;z<n;z++)for(let x=0;x<n;x++){const p=new THREE.Vector3(lo+x*step,.5,lo+z*step);open[z*n+x]=boxes.every(b=>p.x<b.min.x||p.x>b.max.x||p.z<b.min.z||p.z>b.max.z)?1:0;}
     const cell=(x,z,avoid=[],minOrigin=0)=>{const cx=Math.max(0,Math.min(n-1,Math.round((x-lo)/step))),cz=Math.max(0,Math.min(n-1,Math.round((z-lo)/step)));let best=cz*n+cx,dist=Infinity;for(let r=0;r<8;r++){for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const a=cx+dx,b=cz+dz;if(a<0||b<0||a>=n||b>=n||!open[b*n+a]||Math.hypot(lo+a*step,lo+b*step)<minOrigin||avoid.some(p=>Math.hypot(lo+a*step-p[0],lo+b*step-p[1])<.85))continue;const d=dx*dx+dz*dz;if(d<dist){dist=d;best=b*n+a;}}if(dist<Infinity)return best;}return best;};
     const point=k=>[lo+(k%n)*step,lo+Math.floor(k/n)*step];
@@ -718,6 +718,20 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const configureLife=(id)=>{const route=liveRoutes[id]||liveRoutes.park;for(const [i,o] of MAP_GROUPS.actors.entries()){const human=o.kind==='person',allow=human||(id==='farm'&&o.kind!=='dog')||(['park','forest','snow'].includes(id)&&o.kind==='dog');o.mh=!allow;o.route=allow?(human?route:id==='farm'?[[3,6],[12,6],[12,13],[3,13]]:[[-9,-5],[-4,-5],[-4,7],[-9,7]]):null;o.routeT=i*2.1;if(human){const lane=i%3-1;o.route=route.map(([x,z])=>[x+lane*0.45,z+lane*0.3]);}const p=o.route?o.route[i%o.route.length]:route[0];o.x=p[0];o.z=p[1];o.m.position.set(o.x,0,o.z);}
     for(const [i,o]of MAP_GROUPS.cars.entries()){o.route=null;if(o.mh)continue;if(id==='park')o.route=[[-12,-12],[12,-12],[12,12],[-12,12]];else if(id==='town')o.route=[[-13,-13],[13,-13],[13,13],[-13,13]];else if(id==='desert')o.route=[[-14,0.8],[14,0.8],[14,-0.8],[-14,-0.8]];if(o.route){o.routeT=i*3.7;o.walkSpeed=1.4+(i%4)*0.25;}}
   };
+  // Outer workers use their own map-sized grid. Their old four-point loops crossed
+  // the voxel facilities that were scattered around the same destinations.
+  const configureDistrictWorkers=()=>{
+    for(const o of MAP_GROUPS.extensions)if(o.route){o.useLifeGrid=false;o.walkGrid=null;}
+    if(!OUTER_IDS.includes(MAP.id))return;
+    const fixtures=objs.filter(o=>!o.off&&!o.route&&o.fixed);
+    for(const o of fixtures){o.m.position.set(o.x,o.y||0,o.z);if(o.shape)o.m.scale.set(o.sx,o.sy,o.sx);else o.m.scale.setScalar(o.sc);}
+    const lim=g.mapLimit,grid=buildLifeGrid(fixtures,-lim,Math.floor(2*lim/.7)+1);
+    for(const o of MAP_GROUPS.extensions.filter(o=>!o.off&&o.route)){
+      o.districtRoute||=o.route.map(p=>[...p]);const points=o.districtRoute.map(p=>grid.point(grid.cell(...p))),start=points[0];o.route=[start,...points.slice(1).filter(p=>{const path=grid.route(start,p);return path&&path.length>1;})];if(o.route.length===1){for(const [dx,dz]of [[2.8,0],[-2.8,0],[0,2.8],[0,-2.8]]){const p=grid.point(grid.cell(start[0]+dx,start[1]+dz)),path=grid.route(start,p);if(path&&path.length>1){o.route.push(p);break;}}}
+      o.useLifeGrid=true;o.walkGrid=grid;o.lifeStartNode=o.route.length>1?1:0;o.lifeNode=o.lifeStartNode;o.lifePath=null;o.lifeCooldown=0;o.lifeWait=0;o.lifeDetour=null;o.activity=null;o.activityPhase='walk';
+      [o.x,o.z]=o.route[0];o.m.position.set(o.x,o.y||0,o.z);
+    }
+  };
   const animateActivity=(o,dt)=>{
     const a=o.activity;o.activityClock+=dt;const t=o.activityClock;
     o.m.rotation.y=a.face;
@@ -740,7 +754,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
         if(o.activityClock>=a.dwell){o.activityPhase='walk';o.activityClock=0;o.lifePath=null;o.lifeNode=(o.lifeNode+1)%P.length;if(o.parcel)o.parcel.visible=false;}
         return;
       }
-      if(!o.lifePath)o.lifePath=lifeGrid.route([o.m.position.x,o.m.position.z],P[o.lifeNode??0],o.lifeDetour||[]);o.lifeDetour=null;if(!o.lifePath){o.lifeNode=(o.lifeNode+1)%P.length;o.lifeCooldown=1;return;}const target=o.lifePath[0],dx=target[0]-o.m.position.x,dz=target[1]-o.m.position.z,d=Math.hypot(dx,dz),step=o.walkSpeed*dt;
+      if(!o.lifePath)o.lifePath=(o.walkGrid||lifeGrid).route([o.m.position.x,o.m.position.z],P[o.lifeNode??0],o.lifeDetour||[]);o.lifeDetour=null;if(!o.lifePath){o.lifeNode=(o.lifeNode+1)%P.length;o.lifeCooldown=1;return;}const target=o.lifePath[0],dx=target[0]-o.m.position.x,dz=target[1]-o.m.position.z,d=Math.hypot(dx,dz),step=o.walkSpeed*dt;
       if(d<=Math.max(.03,step)&&!MAP_GROUPS.actors.some(q=>q!==o&&!q.off&&q.st===0&&Math.hypot(target[0]-q.m.position.x,target[1]-q.m.position.z)<.65)){o.m.position.x=target[0];o.m.position.z=target[1];o.lifePath.shift();if(o.lifePath.length)return;o.lifePath=null;if(a&&(o.lifeNode??0)===o.activityNode&&(!a.anchor||a.anchor.st===0&&!a.anchor.off)){o.activityPhase='act';o.activityClock=0;animateActivity(o,0);}else o.lifeNode=((o.lifeNode??0)+1)%P.length;}
       else{const nx=o.m.position.x+dx/(d||1)*step,nz=o.m.position.z+dz/(d||1)*step;if(MAP_GROUPS.actors.some(q=>q!==o&&!q.off&&q.st===0&&Math.hypot(nx-q.m.position.x,nz-q.m.position.z)<.65)){o.lifeWait+=dt;if(o.lifeWait>.8){o.lifeDetour=MAP_GROUPS.actors.filter(q=>q!==o&&!q.off&&q.st===0&&Math.hypot(q.m.position.x-o.m.position.x,q.m.position.z-o.m.position.z)<4).map(q=>[q.m.position.x,q.m.position.z]);o.lifePath=null;o.lifeWait=0;}return;}o.lifeWait=0;o.m.position.x+=dx/(d||1)*Math.min(step,d);o.m.position.z+=dz/(d||1)*Math.min(step,d);o.m.rotation.y=Math.atan2(dx,dz);o.routeT+=step;if(o.legs)for(const limb of o.legs)limb.rotation.z=0;if(o.legs)for(let j=0;j<o.legs.length;j++)o.legs[j].rotation.x=Math.sin(o.routeT*6+o.phase+j%2*Math.PI)*.35;}
       return;
@@ -902,7 +916,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   g.restart = () => { g.paused=false; for(const d of g.exploration||[])d.found=false; for(const o of objs)if(o.ext)o.sightBox=null; for(const [i,o]of objs.entries())if(o.route){o.routeT=i*2.1;o.activityPhase='walk';o.activityClock=0;o.lifePath=null;o.lifeWait=0;o.lifeCooldown=0;o.lifeDetour=null;o.lifeNode=o.lifeStartNode??0;if(o.parcel)o.parcel.visible=false;if(o.legs)for(const limb of o.legs){limb.rotation.x=0;limb.rotation.z=0;}} for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); el.updateShadow(); };
   // scenario maps: a re-skin and subset of the same city (floor tint, kept share of props/cars/buildings, which clusters and landmarks exist, pickup counts, falling-bomb pool); call before restart
   // random object layout (multi-round mode): props, poles, cars and misc swap places among themselves (same objects, so the growth material is unchanged); buildings and landmarks stay, since pickup placement depends on them. Call after setMap, before restart.
-  g.shuffleObjs = (seed) => { const R = rnd(31337 + seed * 17); for (const k of ['props', 'poles', 'cars', 'misc']) { const L = (MAP_GROUPS[k] || []).filter((o) => !o.mh && !o.off); const P = L.map((o) => [o.x, o.z, o.m.rotation.y]); for (let i = P.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; } L.forEach((o, i) => putO(o, P[i][0], P[i][1], P[i][2])); } tidyProps();configureLife(MAP.id);configureActivities(MAP.id); };
+  g.shuffleObjs = (seed) => { const R = rnd(31337 + seed * 17); for (const k of ['props', 'poles', 'cars', 'misc']) { const L = (MAP_GROUPS[k] || []).filter((o) => !o.mh && !o.off); const P = L.map((o) => [o.x, o.z, o.m.rotation.y]); for (let i = P.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; } L.forEach((o, i) => putO(o, P[i][0], P[i][1], P[i][2])); } tidyProps();configureLife(MAP.id);configureActivities(MAP.id);configureDistrictWorkers(); };
   g.setMap = (m = {}) => {
     g_switchMap(m.id || 'park'); tidyProps(); configureLife(m.id||'park'); g.exploration=districtPlan(m.id||'park').map(d=>({...d,found:false}));
     const ei=['forest','desert','farm','snow','space'].indexOf(MAP.id);g.mapLimit=ei<0?20:24+ei*3;
@@ -930,7 +944,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       else if (kp[o.cat] != null) off = ((Math.imul(i + 1, 2654435761) >>> 0) % 1000) / 1000 >= kp[o.cat];
       o.off = off || !!o.mh;
     });
-    configureActivities(m.id||'park');
+    configureActivities(m.id||'park');configureDistrictWorkers();
   };
   g.setTint = (hex) => { if (SG) SG.color.set(hex); };
   // daily layout: orbs and bombs move with a seed (0 = the fixed default layout); props, cars and buildings stay fixed

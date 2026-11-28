@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='district-workers')return r.length===5&&r.every(x=>x.workers===3&&x.collisions===0&&x.moved===3&&x.minGap>=.65&&x.maxStep<.021&&x.pause&&x.reset&&x.preserved);
  if(name==='round-flow')return r.handoff&&r.auto&&r.kept&&r.restarted&&r.story&&r.out.length===15&&r.out.every(x=>x.advanced&&x.wait&&x.picked&&x.cap)&&Object.values(r.capped.b).every(n=>n===5);
  if(name==='result-repeat')return r.first&&r.bottom>0&&r.stable&&r.reading&&r.reset&&r.title&&r.next&&r.count===2&&r.buttons.every(x=>x.visible&&x.height>=44);
  if(name==='dashboard-close')return r.closed&&r.bottomClosed&&r.records&&r.positions.every(x=>x.visible&&x.height>=44);
