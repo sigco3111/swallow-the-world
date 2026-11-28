@@ -48,7 +48,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // objects: KayKit City Builder Bits (CC0) models placed by zone; falls back to plain shapes if they cannot load
   const r = rnd(7), objs = [];
   const KK = './models/kaykit/';
-  const NAMES = ['ck:tractorShovel','ck:truck','ck:garbageTruck','am:park-entrance','am:station','am:ride-entrance','am:ride-exit','am:stall-food','am:stall-drinks','am:stall-information','am:queue-straight','am:queue-corner','am:bench','am:trash','am:coaster-train','am:coaster-steel-straight','am:coaster-steel-corner-large','am:tree','am:tree-large','am:flowers','am:grass','fo:tree_pineDefaultA','fo:tree_fat','fo:tent_detailedOpen','fo:tent_detailedClosed','fo:tent_smallClosed','fo:campfire_stones','fo:log','fo:log_stack','fo:log_stackLarge','fo:stump_old','fo:stump_round','fo:mushroom_redGroup','fo:mushroom_tan','fo:plant_bush','fo:plant_bushLarge','fo:stone_tallB','fo:statue_columnDamaged','fo:fence_gate','fo:fence_simple','fo:flower_purpleA','firehydrant', 'bench', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B', 'streetlight', 'trafficlight_A', 'trafficlight_B', 'trafficlight_C', 'dumpster', 'watertower', 'car_hatchback', 'car_police', 'car_sedan', 'car_stationwagon', 'car_taxi', 'building_A', 'building_B', 'building_C', 'building_D', 'building_E', 'building_F', 'building_G', 'building_H'];
+  const NAMES = ['ck:tractorShovel','ck:truck','ck:garbageTruck','am:park-entrance','am:station','am:ride-entrance','am:ride-exit','am:stall-food','am:stall-drinks','am:stall-information','am:queue-straight','am:queue-corner','am:bench','am:trash','am:coaster-train','am:coaster-steel-straight','am:coaster-steel-corner-large','am:tree','am:tree-large','am:flowers','am:grass','fo:tree_pineDefaultA','fo:tree_fat','fo:tent_detailedOpen','fo:tent_detailedClosed','fo:tent_smallClosed','fo:campfire_stones','fo:log','fo:log_stack','fo:log_stackLarge','fo:stump_old','fo:stump_round','fo:mushroom_redGroup','fo:mushroom_tan','fo:plant_bush','fo:plant_bushLarge','fo:stone_tallB','fo:statue_columnDamaged','fo:fence_gate','fo:fence_simple','fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE','firehydrant', 'bench', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B', 'streetlight', 'trafficlight_A', 'trafficlight_B', 'trafficlight_C', 'dumpster', 'watertower', 'car_hatchback', 'car_police', 'car_sedan', 'car_stationwagon', 'car_taxi', 'building_A', 'building_B', 'building_C', 'building_D', 'building_E', 'building_F', 'building_G', 'building_H'];
   const lib = {};
   let modelsOk = true;
   try {
@@ -184,13 +184,13 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       foAdd('fo:mushroom_redGroup', -1.6, 8.2, 0, 0, 0.3, 0.3); foAdd('fo:mushroom_tan', 1.8, 8.4, 0, 0, 0.28, 0.28); foAdd('fo:mushroom_redGroup', -3.2, -2.2, 0, 0, 0.3, 0.3); foAdd('fo:mushroom_tan', 3.4, -3.2, 0, 0, 0.28, 0.28); foAdd('fo:mushroom_redGroup', 6.4, -6.8, 0, 0, 0.3, 0.3); foAdd('fo:mushroom_tan', -6.8, -6.4, 0, 0, 0.28, 0.28);
       foAdd('fo:stump_old', -5.4, 1.2, 0, 0); foAdd('fo:stump_round', 5.6, 0.8, 0, 0);
       foAdd('fo:plant_bush', -2.2, 12.2, 0, 0); foAdd('fo:plant_bush', 2.4, 12.4, 0, 0); foAdd('fo:plant_bushLarge', -7.4, -1.8, 0, 0); foAdd('fo:plant_bushLarge', 7.6, -2.4, 0, 0);
-      foAdd('fo:flower_purpleA', -1.4, 11.2, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA', 1.6, 11.4, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA', -9.4, 2.2, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA', 9.2, 3.2, 0, 0, 0.35, 0.3);
+      foAdd('fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE', -1.4, 11.2, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE', 1.6, 11.4, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE', -9.4, 2.2, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE', 9.2, 3.2, 0, 0, 0.35, 0.3);
       // second scatter ring: a live bot run stalled at 2.9m with the mid-ring cleared, so ground cover continues across the whole wood
       foAdd('fo:mushroom_redGroup', -4.5, -5.5, 0, 0, 0.3, 0.3); foAdd('fo:mushroom_tan', 5, -5.8, 0, 0, 0.28, 0.28); foAdd('fo:mushroom_redGroup', -7.5, 3.8, 0, 0, 0.3, 0.3); foAdd('fo:mushroom_tan', 7.8, 4.6, 0, 0, 0.28, 0.28); foAdd('fo:mushroom_redGroup', -3.2, 12.8, 0, 0, 0.3, 0.3); foAdd('fo:mushroom_tan', 4.4, 13, 0, 0, 0.28, 0.28); foAdd('fo:mushroom_redGroup', -13, -6, 0, 0, 0.3, 0.3); foAdd('fo:mushroom_tan', 13, -6.4, 0, 0, 0.28, 0.28); foAdd('fo:mushroom_redGroup', -6, -10.6, 0, 0, 0.3, 0.3); foAdd('fo:mushroom_tan', 6.6, -10.2, 0, 0, 0.28, 0.28);
       foAdd('fo:plant_bush', -5.8, 7.8, 0, 0); foAdd('fo:plant_bush', 5.8, 8.2, 0, 0); foAdd('fo:plant_bushLarge', -9.8, -7.8, 0, 0); foAdd('fo:plant_bushLarge', 10.2, -8, 0, 0); foAdd('fo:plant_bush', -11, 9.4, 0, 0); foAdd('fo:plant_bush', 11, 10, 0, 0); foAdd('fo:plant_bushLarge', -1.6, -11.8, 0, 0); foAdd('fo:plant_bush', 2.2, -12.4, 0, 0);
       foAdd('fo:stump_old', -8.4, -3.2, 0, 0); foAdd('fo:stump_round', 8.8, -3.6, 0, 0); foAdd('fo:stump_old', -3.8, -8.4, 0, 0); foAdd('fo:stump_round', 4.2, -8.8, 0, 0); foAdd('fo:stump_old', 9.8, 7.6, 0, 0); foAdd('fo:stump_round', -9.6, 7.2, 0, 0);
       foAdd('fo:log', -6.2, 9.8, 0.7, 0); foAdd('fo:log', 6.8, 10.2, 2.3, 0); foAdd('fo:log', -12.2, -9.6, 1.2, 0); foAdd('fo:log', 12.4, -10, 2.8, 0);
-      foAdd('fo:flower_purpleA', -6.6, -6.2, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA', 7, -6.6, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA', -12.6, 4.2, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA', 12.8, 5, 0, 0, 0.35, 0.3);
+      foAdd('fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE', -6.6, -6.2, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE', 7, -6.6, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE', -12.6, 4.2, 0, 0, 0.35, 0.3); foAdd('fo:flower_purpleA','fo:cactus_short','fo:cactus_tall','fo:tree_palmDetailedTall','fo:tree_palm','fo:rock_largeA','fo:rock_largeB','fo:rock_largeC','fo:rock_smallD','fo:rock_smallE', 12.8, 5, 0, 0, 0.35, 0.3);
       foAdd('fo:tree_pineDefaultA', -5, -4.6, 2.1, 1, 0.85, 1.7); foAdd('fo:tree_pineDefaultA', 5.4, -4.2, 0.9, 1, 0.85, 1.7); foAdd('fo:tree_pineDefaultA', -13.8, -10.8, 1.1, 1, 0.85, 1.7); foAdd('fo:tree_pineDefaultA', 13.8, -11.2, 2.7, 1, 0.85, 1.7); foAdd('fo:tree_pineDefaultA', 3.2, 9.2, 1.9, 1, 0.85, 1.7);
       // ladder bridge band: only 8 objects sat between the smalls and the pines, so a smalls-first run walled near 3m
       foAdd('fo:tent_smallClosed', -4.2, -3.4, 0.6, 0, 0.58, 0.62); foAdd('fo:tent_smallClosed', 4.6, -3, 2.2, 0, 0.58, 0.62); foAdd('fo:tent_smallClosed', -7.2, 1.8, 1.4, 0, 0.58, 0.62); foAdd('fo:tent_smallClosed', 7.4, 2.2, 2.8, 0, 0.58, 0.62); foAdd('fo:tent_smallClosed', -3.4, 10.8, 0.2, 0, 0.58, 0.62); foAdd('fo:tent_smallClosed', 5.2, 12.2, 1.8, 0, 0.58, 0.62);
@@ -198,6 +198,50 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       foAdd('fo:log_stackLarge', -8.8, -10.4, 1.1, 1, 0.72, 0.55); foAdd('fo:log_stackLarge', 9.2, -10.6, 2.1, 1, 0.72, 0.55); foAdd('fo:log_stackLarge', -13.2, 8.4, 0.7, 1, 0.72, 0.55); foAdd('fo:log_stackLarge', 13.4, 8.8, 1.5, 1, 0.72, 0.55);
       foAdd('fo:stump_old', -6.8, 5.8, 0, 0, 0.55, 0.5); foAdd('fo:stump_round', 7.2, 6.2, 0, 0, 0.55, 0.5);
       foAdd('fo:tree_pineDefaultA', -8.2, 11.8, 0.3, 1, 0.85, 1.7); foAdd('fo:tree_pineDefaultA', 9.4, 12.2, 2.2, 1, 0.85, 1.7); foAdd('fo:tree_pineDefaultA', -14.2, -4.2, 1.3, 1, 0.85, 1.7); foAdd('fo:tree_pineDefaultA', 14.2, -4.6, 0.5, 1, 0.85, 1.7); }
+    // desert gas-station set (Nature Kit cacti/rocks/palms CC0 + procedural canopy/pumps/kiosk/sign): cl=7
+    { const deAdd = (name, x, z, rot, tier, sv, vhv) => { add(name.slice(3), x, z, rot, tier, 0.95, 1.1); const o = objs[objs.length - 1]; o.cl = 7; if (sv) { o.s = sv; o.vh = vhv; } };
+      const steel2 = new THREE.MeshStandardMaterial({ color: 0xdad3c4, roughness: 0.7 }), red = new THREE.MeshStandardMaterial({ color: 0xc93b2e, roughness: 0.6 }), dark = new THREE.MeshStandardMaterial({ color: 0x4a4640, roughness: 0.8 });
+      // canopy over the pump island (west lot), kept under the 8m goal reach
+      { const cp = new THREE.Group();
+        const roofG = new THREE.BoxGeometry(6.4, 0.28, 4.2), colG2 = new THREE.BoxGeometry(0.24, 2.6, 0.24);
+        const roof = new THREE.Mesh(roofG, red); roof.position.y = 2.6; cp.add(roof);
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.16, 4.4), steel2); trim.position.y = 2.44; cp.add(trim);
+        for (const [cx, cz] of [[-2.9, -1.8], [2.9, -1.8], [-2.9, 1.8], [2.9, 1.8]]) { const c = new THREE.Mesh(colG2, steel2); c.position.set(cx, 1.3, cz); cp.add(c); }
+        cp.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+        cp.position.set(-7, 0, -3); el.arena.group.add(cp);
+        objs.push({ name: 'canopy', cat: 'bld', m: cp, s: 1.7, h: 2.8, vh: 1.2, sc: 1, fixed: true, st: 0, t: 0, x: -7, z: -3, tier: 2, cl: 7 }); }
+      // three pumps under the canopy
+      for (let i = 0; i < 3; i++) { const pm = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.34), red); body.position.y = 0.45; pm.add(body);
+        const face = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.3, 0.36), steel2); face.position.y = 0.62; pm.add(face);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.46), dark); base.position.y = 0.06; pm.add(base);
+        pm.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+        const px = -8.6 + i * 1.6; pm.position.set(px, 0, -3); el.arena.group.add(pm);
+        objs.push({ name: 'pump', cat: 'prop', m: pm, s: 0.58, h: 0.9, vh: 0.8, sc: 1, fixed: true, st: 0, t: 0, x: px, z: -3, tier: 0, cl: 7 }); }
+      // kiosk behind the pumps
+      { const kb = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.0, 2.4), steel2); body.position.y = 1.0; kb.add(body);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.2, 2.7), red); roof.position.y = 2.1; kb.add(roof);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 0.06), new THREE.MeshStandardMaterial({ color: 0x9fd4e8, roughness: 0.3 })); win.position.set(0, 1.2, 1.21); kb.add(win);
+        kb.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+        kb.position.set(-11, 0, -8.5); el.arena.group.add(kb);
+        objs.push({ name: 'kiosk', cat: 'bld', m: kb, s: 1.3, h: 2.2, vh: 1.9, sc: 1, fixed: true, st: 0, t: 0, x: -11, z: -8.5, tier: 2, cl: 7 }); }
+      // tall roadside price sign
+      { const sg = new THREE.Group();
+        const pole = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.4, 0.18), dark); pole.position.y = 1.7; sg.add(pole);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, 0.14), red); panel.position.y = 3.6; sg.add(panel);
+        const inset = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.4, 0.16), steel2); inset.position.y = 3.75; sg.add(inset);
+        sg.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+        sg.position.set(1.5, 0, 8.5); el.arena.group.add(sg);
+        objs.push({ name: 'gassign', cat: 'prop', m: sg, s: 0.75, h: 4.2, vh: 1.6, sc: 1, fixed: true, st: 0, t: 0, x: 1.5, z: 8.5, tier: 1, cl: 7 }); }
+      // nature: cacti, rocks, palms (ladder bands filled end to end)
+      deAdd('fo:cactus_short', -1.5, -8.5, 0, 0); deAdd('fo:cactus_short', 3.5, -6.5, 1, 0); deAdd('fo:cactus_short', 8.5, -9.5, 2, 0); deAdd('fo:cactus_short', 12.5, -2.5, 0.5, 0); deAdd('fo:cactus_short', 6.5, 3.5, 1.5, 0); deAdd('fo:cactus_short', -2.5, 2.5, 2.5, 0);
+      deAdd('fo:rock_smallD', -4.5, 6.5, 0, 0); deAdd('fo:rock_smallE', 5.5, 8.5, 1, 0); deAdd('fo:rock_smallD', 10.5, 6.5, 2, 0); deAdd('fo:rock_smallE', -13.5, 3.5, 0.7, 0); deAdd('fo:rock_smallD', 13.5, -12.5, 1.9, 0);
+      deAdd('fo:cactus_tall', -3.5, -12.5, 0, 0, 0.55, 0.75); deAdd('fo:cactus_tall', 1.5, -13.5, 1, 0, 0.55, 0.75); deAdd('fo:cactus_tall', 7.5, -13, 2, 0, 0.55, 0.75); deAdd('fo:cactus_tall', 13.5, 1.5, 0.3, 0, 0.55, 0.75); deAdd('fo:cactus_tall', -13.5, 12.5, 1.2, 0, 0.55, 0.75); deAdd('fo:cactus_tall', 11.5, 12.5, 2.4, 0, 0.55, 0.75);
+      deAdd('fo:rock_largeA', -6.5, 12.5, 0, 1, 0.65, 0.4); deAdd('fo:rock_largeB', 4.5, 13.5, 1, 1, 0.65, 0.4); deAdd('fo:rock_largeC', -12.5, -13.5, 2, 1, 0.65, 0.4); deAdd('fo:rock_largeA', 14, 8.5, 0.8, 1, 0.65, 0.4);
+      deAdd('fo:tree_palm', -1.5, -5.5, 0, 1, 0.8, 1.5); deAdd('fo:tree_palm', 1.8, -4.2, 1.2, 1, 0.8, 1.5); deAdd('fo:tree_palm', -12.8, -3.5, 2.1, 1, 0.8, 1.5); deAdd('fo:tree_palm', -4.8, 9.8, 0.6, 1, 0.8, 1.5); deAdd('fo:tree_palm', 8.8, 10.8, 1.7, 1, 0.8, 1.5);
+      deAdd('fo:tree_palmDetailedTall', -14.2, -6.5, 0, 2, 1.05, 1.6); deAdd('fo:tree_palmDetailedTall', 5.5, -11.8, 1, 2, 1.05, 1.6); deAdd('fo:tree_palmDetailedTall', 13.8, 13.8, 2, 2, 1.05, 1.6);
+      deAdd('fo:rock_largeB', -9.5, 6.5, 0.4, 2, 1.15, 0.7); deAdd('fo:rock_largeC', 12.8, -7.8, 1.4, 2, 1.15, 0.7); }
   } else {
     const geos = [new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new THREE.CylinderGeometry(0.5, 0.5, 1, 14).translate(0, 0.5, 0), new THREE.ConeGeometry(0.5, 1, 14).translate(0, 0.5, 0), new THREE.SphereGeometry(0.5, 14, 10).translate(0, 0.5, 0)];
     const mats = COLS.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
@@ -228,10 +272,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     } }
   // ---- maps: the object pool is shared; a map repaints the floor and re-places the pool, hiding what it does not use
   const MAP_GROUPS = (() => {
-    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], lm: [] };
+    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], lm: [] };
     for (const o of objs) {
       o.x0 = o.x; o.z0 = o.z; o.ry0 = o.m.rotation.y;
-      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o);
+      if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o);
       else if (/^streetlight|^trafficlight/.test(o.name)) G.poles.push(o);
       else if (o.cat === 'car') G.cars.push(o);
       else if (o.name === 'dumpster' || o.name === 'watertower') G.misc.push(o);
@@ -242,7 +286,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   })();
   const putO = (o, x, z, ry) => { o.x = x; o.z = z; o.m.position.set(x, o.y || 0, z); if (ry != null) o.m.rotation.y = ry; o.mh = false; };
   const hideO = (o) => { o.mh = true; };
-  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6)) hideO(o); } };
+  const parkMap = { id: 'park', rb: 9.5, bad: (x, z, c) => (c >= ZONE.walk1 - 0.1 && c <= ZONE.road + 0.1), inCl: inClPark, paint: paintPark, place: () => { for (const o of objs) if (o.x0 != null && !(o.cl >= 3)) putO(o, o.x0, o.z0, o.ry0); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7)) hideO(o); } };
   const rectF = (x0, z0, x1, z1, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 + x0 * ppm, PX / 2 + z0 * ppm, (x1 - x0) * ppm, (z1 - z0) * ppm); };
   const plazaBlds = [];
   const plazaMap = {
@@ -437,8 +481,29 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       scatter(G.props.slice(6), R, 14.5, (x, z) => Math.hypot(x, z + 7) > 3.2 && Math.hypot(x, z - 5.4) > 4.8 && Math.hypot(Math.abs(x) - 10, z + 1.5) > 2 && Math.hypot(x, z) > 2.6 && Math.hypot(x, z - 14.6) > 2);
     },
   };
-  const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap, amusement: amusementMap, forest: forestMap };
-  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
+  // 9) desert gas station: sand and dunes, an asphalt pad with canopy/pumps/kiosk west, a cross road, cactus-and-rock open desert
+  const desertMap = {
+    id: 'desert', rb: 12, cl: [7], bad: (x, z) => Math.abs(x) > 15.6 || Math.abs(z) > 15.6,
+    inCl: (x, z) => (x > -10.6 && x < -3.4 && z > -5.4 && z < -0.6) || Math.hypot(x + 11, z + 8.5) < 2.4 || Math.hypot(x - 1.5, z - 8.5) < 1.2 || Math.hypot(x + 9.5, z - 6.5) < 1.6 || Math.hypot(x - 12.8, z + 7.8) < 1.6,
+    paint: () => {
+      const H = FS / 2; rectF(-H, -H, H, H, '#dfb271');
+      for (let i = 0; i < 40; i++) { const a = (i * 47 % 100) / 100 * 6.283, rr = 3 + (i * 61 % 100) / 100 * 13; c2.fillStyle = i % 2 ? 'rgba(196,152,92,.3)' : 'rgba(240,205,140,.28)'; c2.beginPath(); c2.arc(PX / 2 + Math.cos(a) * rr * ppm, PX / 2 + Math.sin(a) * rr * ppm, (1 + (i % 3) * 0.6) * ppm, 0, 6.2832); c2.fill(); }
+      rectF(-H, -1.8, H, 1.8, '#6f6a63'); rectF(-1.8, -H, 1.8, -5.2, '#6f6a63'); rectF(-1.8, -0.6, 1.8, H, '#6f6a63');
+      c2.strokeStyle = 'rgba(255,235,170,.7)'; c2.lineWidth = 0.12 * ppm; c2.setLineDash([0.9 * ppm, 0.8 * ppm]); c2.beginPath(); c2.moveTo(0, PX / 2); c2.lineTo(PX, PX / 2); c2.moveTo(PX / 2, 0); c2.lineTo(PX / 2, PX / 2 - 5.2 * ppm); c2.moveTo(PX / 2, PX / 2 - 0.6 * ppm); c2.lineTo(PX / 2, PX); c2.stroke(); c2.setLineDash([]);
+      rectF(-13.4, -8.4, -0.6, 2.6, '#8d8880');
+      c2.strokeStyle = 'rgba(255,255,255,.5)'; c2.lineWidth = 0.09 * ppm; c2.strokeRect(PX / 2 - 13.4 * ppm, PX / 2 - 8.4 * ppm, 12.8 * ppm, 11 * ppm);
+    },
+    place: () => {
+      const G = MAP_GROUPS, R = rnd(909);
+      putAll(G.blds, []); putAll(G.poles, []); putAll(G.misc, []); putAll(G.cl1, []); putAll(G.cl2, []); G.lm.forEach(hideO);
+      G.cl7.forEach((o) => putO(o, o.x, o.z, o.m.rotation.y));
+      G.cars.forEach((o, i) => { const lane = i % 4, p = lane < 2 ? [-13 + (i >> 1) * 2.5, lane ? 1.0 : -1.0, lane ? Math.PI : 0] : [lane === 2 ? -1.0 : 1.0, -13 + (i >> 1) * 2.5, lane === 2 ? Math.PI / 2 : -Math.PI / 2]; if (R() < 0.55 && Math.abs(p[0]) < 15 && Math.abs(p[1]) < 15) putO(o, p[0], p[1], p[2]); else hideO(o); });
+      putAll(G.props.slice(0, 6), [[-5.4, -6.8, 0.4], [-2.8, -7.6, 2.2], [3.4, 4.4, 1.1], [-3.8, 4.8, 2.9], [5.4, -2.4, 0.2], [-6.8, 1.8, 1.7]]);
+      scatter(G.props.slice(6), R, 14.5, (x, z) => !(x > -14 && x < 0 && z > -9 && z < 3) && Math.abs(z) > 2.6 && Math.abs(x) > 2.6 && Math.hypot(x, z) > 2.6);
+    },
+  };
+  const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap, construction: constructionMap, amusement: amusementMap, forest: forestMap, desert: desertMap };
+  const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); for (const o of MAP_GROUPS.cl3.concat(MAP_GROUPS.cl4, MAP_GROUPS.cl5, MAP_GROUPS.cl6, MAP_GROUPS.cl7)) hideO(o); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
   MAP = parkMap; g_switchMap = switchMap;
   // spike bombs: dark red spiky balls with a red floor ring; swallowing one shrinks the hole by 12% (own PRNG, layout unchanged)
   { const rb = rnd(4242); const bg = new THREE.IcosahedronGeometry(1, 0); const rg = new THREE.RingGeometry(1.5, 2.0, 32).rotateX(-Math.PI / 2);
