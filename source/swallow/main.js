@@ -162,14 +162,14 @@ const stats = (s) => {
   $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   $('combo').className = s.combo > 1 ? 'on' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
-  if(mode===5&&s.state==='play'&&!g.paused){const k=s.elapsed<5?0:s.elapsed<18?1:s.elapsed<35?2:3;if(k!==talkStep){talkStep=k;if(k===0)talk(cfg.stage,'작은 것부터 천천히. 오늘의 목표는 '+objText(STORY[cfg.stage])+'!');else if(k<3)talk(cfg.stage,BANTER[cfg.stage][k-1]);else $('talk').hidden=true;}}
+  if(cfg&&mode===5&&s.state==='play'&&!g.paused){const k=s.elapsed<5?0:s.elapsed<18?1:s.elapsed<35?2:3;if(k!==talkStep){talkStep=k;if(k===0)talk(cfg.stage,'작은 것부터 천천히. 오늘의 목표는 '+objText(STORY[cfg.stage])+'!');else if(k<3)talk(cfg.stage,BANTER[cfg.stage][k-1]);else $('talk').hidden=true;}}
   if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').innerHTML = '<div class="tiles"><div><b>' + s.score + '</b><span>점수</span></div><div><b>' + s.diam + 'm</b><span>지름</span></div><div><b>' + s.eaten + '</b><span>삼킴</span></div></div><div class="res ' + s.state + '">' + (s.state === 'win' ? '남은 ' + s.time + '초' : ob ? '목표까지 ' + OBJ[ob] + ' ' + Math.max(0, cfg.target - pr) + (ob === 'eat' || ob === 'gems' ? '개' : '점') + ' 부족' : '목표까지 ' + Math.max(0, s.goal - s.diam).toFixed(1) + 'm 부족') + '</div>'; $('end').style.display = 'flex'; $('talk').hidden=true; $('pausebtn').hidden=true; }
 };
 const ldSet = (f, msg) => { const b = $('ldfill'); if (b) b.style.width = Math.round(f * 100) + '%'; const m = $('ldmsg'); if (m && msg) m.textContent = msg; };
 try {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('이 브라우저는 WebGL2를 지원하지 않습니다.');
   g = await startGame(document.querySelector('canvas'), { onStats: stats, onProgress: (f) => ldSet(f, f < 0.8 ? '모델 불러오는 중… ' + Math.round(f / 0.8 * 100) + '%' : '효과 준비 중…') });
-  g.restart(); $('go').disabled = false; $('go').textContent = '시작';
+  g.restart(); g.pause(true); $('go').disabled = false; $('go').textContent = '시작';
   document.body.classList.remove('busy'); const ld = $('ld'); if (ld) ld.style.display = 'none';
   if(g.modelFailures.length){const p=document.createElement('p');p.id='assetwarning';p.textContent='그림 모델 '+g.modelFailures.length+'개를 불러오지 못해 해당 물체만 임시 모양으로 표시합니다. 크기와 게임 진행은 유지됩니다. 연결을 확인한 뒤 새로고침하면 다시 불러옵니다.';$('go').parentNode.before(p);}
   window.__ready = true;
