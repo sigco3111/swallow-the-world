@@ -159,11 +159,14 @@ const stats = (s) => {
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
   if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').innerHTML = '<div class="tiles"><div><b>' + s.score + '</b><span>점수</span></div><div><b>' + s.diam + 'm</b><span>지름</span></div><div><b>' + s.eaten + '</b><span>삼킴</span></div></div><div class="res ' + s.state + '">' + (s.state === 'win' ? '남은 ' + s.time + '초' : ob ? '목표까지 ' + OBJ[ob] + ' ' + Math.max(0, cfg.target - pr) + (ob === 'eat' || ob === 'gems' ? '개' : '점') + ' 부족' : '목표까지 ' + Math.max(0, s.goal - s.diam).toFixed(1) + 'm 부족') + '</div>'; $('end').style.display = 'flex'; }
 };
+const ldSet = (f, msg) => { const b = $('ldfill'); if (b) b.style.width = Math.round(f * 100) + '%'; const m = $('ldmsg'); if (m && msg) m.textContent = msg; };
 try {
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('이 브라우저는 WebGL2를 지원하지 않습니다.');
-  g = await startGame(document.querySelector('canvas'), { onStats: stats });
+  g = await startGame(document.querySelector('canvas'), { onStats: stats, onProgress: (f) => ldSet(f, f < 0.8 ? '모델 불러오는 중… ' + Math.round(f / 0.8 * 100) + '%' : '효과 준비 중…') });
   g.restart(); $('go').disabled = false; $('go').textContent = '시작';
-} catch (e) { $('go').textContent = '실행할 수 없습니다'; document.querySelector('#start p').textContent = String(e.message || e); }
+  document.body.classList.remove('busy'); const ld = $('ld'); if (ld) ld.style.display = 'none';
+  window.__ready = true;
+} catch (e) { $('go').textContent = '실행할 수 없습니다'; ldSet(1, '불러오기에 실패했어요. 새로고침 해 주세요.'); document.querySelector('#start p').textContent = String(e.message || e); window.__err = String(e && e.message || e); }
 const SNM = { park: '공원', alley: '중앙 광장', lot: '주차장', yard: '항구 창고', town: '시가지', park2: '공원', con: '공사 현장' };   // chapter card labels; independent maps replace these names in unit 2
 const renderStages = () => {
   const sd = storyLoad(); let h = ''; if (stage > 0 && !(sd.stars[stage - 1] > 0)) stage = nextStage();   // never leave a locked chapter selected

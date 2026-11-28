@@ -53,8 +53,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   let modelsOk = true;
   try {
     const gl = new GLTFLoader();
+    let ldDone = 0; const ldTotal = NAMES.length;
     await Promise.all(NAMES.map(async (n) => {
       const raw = n; n = n.startsWith('ck:') ? n.slice(3) : n; const root = (await gl.loadAsync(raw.startsWith('ck:') ? './models/carkit/' + n + '.glb' : KK + n + '.gltf')).scene;
+      ldDone++; onProgress?.(0.05 + 0.75 * ldDone / ldTotal);
       const bb = new THREE.Box3().setFromObject(root), sz = bb.getSize(new THREE.Vector3()), ce = bb.getCenter(new THREE.Vector3());
       const wrap = new THREE.Group(); root.position.set(-ce.x, -bb.min.y, -ce.z); wrap.add(root);
       root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) o.material.roughness = 1; } });
@@ -400,6 +402,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     const c = el.casts.cast(el.spellsEntry ?? el.entryOf('Cyclone').spell, follow, { form: 'Cyclone', from: cast0 });
     c.follow = follow; c.durations.linger = 1e9; g.cyc = c;
   };
+  onProgress?.(0.9);
   await el.warmSpell(el.entryOf('Cyclone').spell);
   onProgress?.(1);
   if (!(opts.nocyc)) spawn();
