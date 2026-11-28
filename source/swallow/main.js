@@ -244,10 +244,10 @@ addEventListener('keyup', (e) => { g && g.keys.delete(e.key.length === 1 ? e.key
 const cv = document.querySelector('canvas');
 cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); org = [e.clientX, e.clientY]; });
 cv.addEventListener('pointermove', (e) => { if (!org || !g) return; const dx = e.clientX - org[0], dy = e.clientY - org[1], m = Math.hypot(dx, dy), k = Math.min(1, m / 50); g.inX = m ? dx / m * k : 0; g.inY = m ? dy / m * k : 0; });
-const menu=(open)=>{if(!g||g.state!=='play')return;g.pause(open);$('pausemenu').hidden=!open;};
+const menu=(open)=>{if(!g||g.state!=='play')return;g.pause(open);if(open)org=null;$('pausemenu').hidden=!open;};
 $('exploretoggle').onclick=()=>{const open=$('explorelist').hidden;$('explorelist').hidden=!open;$('exploretoggle').setAttribute('aria-expanded',String(open));renderExplore();};
 $('pausebtn').onclick=()=>menu(true);$('resume').onclick=()=>menu(false);
-$('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 시작할까요? 저장된 기록은 유지돼요.'))return;apply();saved=false;maxCombo=0;g.restart();$('pausemenu').hidden=true;};
+$('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 시작할까요? 저장된 기록은 유지돼요.'))return;apply();saved=false;maxCombo=0;g.restart();renderExplore();$('pausemenu').hidden=true;storyGate();};
 $('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.'))return;g.pause(true);$('pausemenu').hidden=true;$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;$('talk').hidden=true;showMode();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g&&g.state==='play'&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(!g.paused);});
 const up = () => { org = null; if (g) { g.inX = 0; g.inY = 0; } };
