@@ -1,0 +1,24 @@
+Source record, 2026-11-29
+
+Four people: Quaternius Cube World Kit, August 2023.
+Official page: https://quaternius.com/packs/cubeworldkit.html
+CC0 link in official page: https://creativecommons.org/publicdomain/zero/1.0/
+Catalog download used:
+https://github.com/sigco3111/assets-3d-lowpoly/raw/main/cube-world-kit/cube-world-kit.zip
+The archive has no separate original LICENSE file. Publisher page is the
+license evidence; this note is a source record, not an original license.
+Files: Characters/glTF/Character_Male_1.gltf, Character_Male_2.gltf,
+Character_Female_1.gltf, Character_Female_2.gltf.
+Converted to self-contained GLB without geometry edits. Runtime clones rigs,
+scales to 1.1 game units, uses native Idle/Walk/Wave/Idle_Hold clips,
+and aims arm bones toward game-made handheld tools for activity poses.
+
+Solar panel: KayKit Space Base Bits 1.0, Kay Lousberg, CC0.
+https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0
+https://kaylousberg.itch.io/space-base-bits
+Catalog download used:
+https://github.com/sigco3111/assets-3d-lowpoly/releases/download/v2.0/kaykit-space-base-bits-1.0.zip
+Original Assets/LICENSE.txt preserved separately as kaykit-space-base.txt.
+Files: Assets/gltf/solarpanel.gltf, solarpanel.bin, spacebits_texture.png.
+Converted to self-contained GLB without geometry edits. Uniformly scaled
+inside the previous game object bounds at runtime.

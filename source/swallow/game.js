@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FIELD_NOTES } from './field-notes.js';
 import { loadAnimalModels, makeAnimal } from './animal-models.js';
 import { replaceAssetModels } from './asset-replacements.js';
+import { replacePeople } from './people-models.js';
 import { createElements } from '../elements.js';
 import MODEL_BOUNDS from './model-bounds.json';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -384,6 +385,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   }
   // Only loose cargo may slide into the hole. Planted trees, street furniture,
   // structures, stalls, fences and parked vehicles stay anchored until swallowed.
+  if(!await replacePeople(objs,gl,el.arena.group))modelFailures.push({name:'people',url:'./models/people/'});
   const replacementFailures=await replaceAssetModels(objs,gl,el.arena.group);
   for(const url of replacementFailures)modelFailures.push({name:'replacement',url});
   const LOOSE_OBJECT=/^(box_[AB]|trash_[AB]|spaceCargo|moonRock|harborDrum)$/;
@@ -718,7 +720,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
         make('check',[[.31,.39,.055,0,.77,.31,dark],[.25,.29,.015,0,.76,.345,paper],[.12,.05,.03,0,.96,.35,red],[.16,.02,.02,0,.79,.36,blue],[.16,.02,.02,0,.72,.36,blue]]);
         make('look',[[.13,.13,.25,-.09,.94,.24,dark],[.13,.13,.25,.09,.94,.24,dark],[.1,.07,.1,0,.94,.22,dark],[.1,.1,.025,-.09,.94,.38,blue],[.1,.1,.025,.09,.94,.38,blue]]);
         make('wave',[[.035,.4,.035,-.26,.95,.14,dark],[.32,.24,.05,-.26,1.25,.14,red],[.2,.035,.015,-.26,1.25,.175,paper]]);
-      }for(const t of Object.values(o.handTools))t.visible=false;
+      }if(o.peopleAnimation){o.handTools.check.scale.setScalar(.75);o.handTools.check.position.set(0,-.02,.12);}for(const t of Object.values(o.handTools))t.visible=false;
       o.useLifeGrid=true;o.lifeStartNode=i%o.route.length;const initial=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied,2.8));o.x=initial[0];o.z=initial[1];o.m.position.set(o.x,0,o.z);occupied.push([o.x,o.z]);o.lifeNode=o.lifeStartNode;
       if(!enabled){
         const start=[o.x,o.z],local=[];
@@ -942,7 +944,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
         if (o.st === 0) { o.life -= real; if (o.life <= 0) { o.st = 2; o.m.visible = false; continue; } }
       }
       if (o.st === 2) continue;
-      const ax=o.m.position.x,az=o.m.position.z;advanceLife(o,dt);if(o.animalAnimation)o.animalAnimation.update(dt,Math.hypot(o.m.position.x-ax,o.m.position.z-az)>.00001);
+      const ax=o.m.position.x,az=o.m.position.z;advanceLife(o,dt);if(o.animalAnimation)o.animalAnimation.update(dt,Math.hypot(o.m.position.x-ax,o.m.position.z-az)>.00001);if(o.peopleAnimation)o.peopleAnimation.update(dt,Math.hypot(o.m.position.x-ax,o.m.position.z-az)>.00001,o.activityPhase==='act'?o.activity?.pose:null);
       if (o.pat && o.st === 0) { const d = Math.sin(performance.now() / 1000 * o.pat.w + o.pat.ph) * o.pat.a; const nx=Math.max(-14,Math.min(14,o.x+d*o.pat.vx)),nz=Math.max(-14,Math.min(14,o.z+d*o.pat.vz));const steps=Math.max(1,Math.ceil(Math.hypot(nx-o.m.position.x,nz-o.m.position.z)/.2));let clear=true;for(let k=1;k<=steps;k++){const x=o.m.position.x+(nx-o.m.position.x)*k/steps,z=o.m.position.z+(nz-o.m.position.z)*k/steps;if(MAP.bad(x,z,Math.max(Math.abs(x),Math.abs(z)))||(g.pickupBounds||[]).some(b=>x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z)){clear=false;break;}}if(clear){o.m.position.x=nx;o.m.position.z=nz;} }
       const dx = g.px - o.m.position.x, dz = g.pz - o.m.position.z, d = Math.hypot(dx, dz);
       if (o.fixed) { if (o.s <= g.R * 0.45 && d < g.R * 0.5) { o.st = 1; o.t = 0; } continue; }
@@ -960,7 +962,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     el.render(Math.min(raw / 1000, dtCap));
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, elapsed: g.elapsed || 0, orbs: g.orbs || 0, bombs: g.bombs || 0, mag: Math.ceil(g.magnet || 0), msg: (g.orbFlash || 0) > 0 ? g.flashText : '', msgKind: (g.orbFlash || 0) > 0 ? g.flashKind || '' : '', total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
-  g.restart = () => { g.paused=false;for(const o of objs)o.animalAnimation?.reset(); for(const d of g.exploration||[])d.found=false; for(const o of objs)if(o.ext)o.sightBox=null; for(const [i,o]of objs.entries())if(o.route){o.routeT=i*2.1;o.activityPhase='walk';o.activityClock=0;o.lifePath=null;o.lifeWait=0;o.lifeCooldown=0;o.lifeDetour=null;o.lifeNode=o.lifeStartNode??0;if(o.parcel)o.parcel.visible=false;if(o.handTools)for(const t of Object.values(o.handTools))t.visible=false;if(o.legs)for(const limb of o.legs){limb.rotation.x=0;limb.rotation.z=0;if(limb.userData.rest)limb.position.copy(limb.userData.rest);}} for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); el.updateShadow(); };
+  g.restart = () => { g.paused=false;for(const o of objs){o.animalAnimation?.reset();o.peopleAnimation?.reset();} for(const d of g.exploration||[])d.found=false; for(const o of objs)if(o.ext)o.sightBox=null; for(const [i,o]of objs.entries())if(o.route){o.routeT=i*2.1;o.activityPhase='walk';o.activityClock=0;o.lifePath=null;o.lifeWait=0;o.lifeCooldown=0;o.lifeDetour=null;o.lifeNode=o.lifeStartNode??0;if(o.parcel)o.parcel.visible=false;if(o.handTools)for(const t of Object.values(o.handTools))t.visible=false;if(o.legs)for(const limb of o.legs){limb.rotation.x=0;limb.rotation.z=0;if(limb.userData.rest)limb.position.copy(limb.userData.rest);}} for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); el.updateShadow(); };
   // scenario maps: a re-skin and subset of the same city (floor tint, kept share of props/cars/buildings, which clusters and landmarks exist, pickup counts, falling-bomb pool); call before restart
   // random object layout (multi-round mode): props, poles, cars and misc swap places among themselves (same objects, so the growth material is unchanged); buildings and landmarks stay, since pickup placement depends on them. Call after setMap, before restart.
   g.shuffleObjs = (seed) => { const R = rnd(31337 + seed * 17); for (const k of ['props', 'poles', 'cars', 'misc']) { const L = (MAP_GROUPS[k] || []).filter((o) => !o.mh && !o.off); const P = L.map((o) => [o.x, o.z, o.m.rotation.y]); for (let i = P.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; } L.forEach((o, i) => putO(o, P[i][0], P[i][1], P[i][2])); } tidyProps();configureLife(MAP.id);configureActivities(MAP.id);configureDistrictWorkers(); };
