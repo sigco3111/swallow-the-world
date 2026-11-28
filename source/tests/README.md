@@ -74,6 +74,8 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 
 `node tests/run-regression.mjs district-spacing` checks independent outer fixtures on the last five maps, not parts inside one voxel mesh. It checks footprint overlap, full-footprint map bounds, unchanged size/eating values and stable layout after a map roundtrip. Placement uses conservative rectangular bounds, so open frames can have more space than their visible mesh needs.
 
+`WIDTH=320 HEIGHT=568 node tests/run-regression.mjs hud-long-goal` uses chapter 10's long score goal with a forced score of 2200. It checks that the 44px menu, time, score and wrapped objective do not overlap or leave the viewport. Repeat at 667x375. This layout/handler check uses an isolated unlocked story and does not prove real-device touch.
+
 `node tests/run-regression.mjs story-reactive` forces each chapter's progress, bomb count and time through the actual stats callback in isolated unlocked storage. It checks start, chapter-specific halfway response, one-time reactions, first-bomb hint, low-time objective hint and hiding after five simulated seconds. World objects are hidden to avoid accidental goals during the handler test. It does not measure natural dialogue pacing or campaign completion.
 
 `node tests/run-regression.mjs late-activities` runs chapters 6-12 for 180 simulated seconds with the hole held away. It reports assigned/entered/returned activity counts and checks fixture bounds, actor spacing, pause/restart and skipped future activity after the fixture is removed. Safe assignment is conditional, not a promise that all residents perform a task. Activity poses are reused gestures with map-specific targets, not full job simulations. Inspect pixels separately.

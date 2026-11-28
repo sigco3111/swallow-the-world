@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='hud-long-goal')return r.separate&&r.within&&r.menuHeight>=44;
  if(name==='story-reactive')return r.out.length===12&&r.out.every(x=>x.begin&&x.correct&&x.repeat&&x.bomb&&x.late&&x.hides);
  if(name==='late-activities')return r.out.length===7&&r.out.every(x=>x.targets&&x.activities>0&&x.acted>0&&x.resumed>0&&x.collisions===0&&x.minGap>=.649&&x.pause&&x.reset&&x.anchor&&x.count);
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
@@ -72,7 +73,7 @@ try{
  for(const name of names){
   if(fixtureId){await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixtureId});fixtureId=null;}
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
-  if(['story-reactive','overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
+  if(['hud-long-goal','story-reactive','overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
   if(name==='daily-midnight')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`const RealDate=Date;window.__virtualDate=new RealDate(2026,10,29,23,59,50).getTime();window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:[window.__virtualDate]));}static now(){return window.__virtualDate;}};const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};localStorage.setItem('swallow-mode','3');`})).result.identifier;
   if(name==='round-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:2,b:{s:1,t:0,g:0},best:1,pend:true,map:'town',seed:37}));`})).result.identifier;
   if(name==='records-reset')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,map:'town',round:3,best:2,seed:37,pend:false,b:{s:2,t:1,g:0}}));`})).result.identifier;
