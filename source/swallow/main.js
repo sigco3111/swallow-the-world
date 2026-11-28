@@ -43,7 +43,8 @@ const STORY = [
  {n:'세상 끝 우주기지',map:'space',obj:'size',goal:9,time:150,seed:54,mod:G13,intro:'드디어 발사장이다! 모은 별 신호를 우주로 돌려보내려면 지름 9m의 회오리가 필요하단다. 로켓은 먹지 말고… 모모야, 왜 이미 영수증이 나왔지? 좋다. 오늘부터 네가 로켓이다!',outro:'별들이 제자리로 돌아갔다! 왕실 천문대도 정상이다. 잠깐, 저 빈 별자리는 내 왕관 모양인데? 모모: 후속 탐사 경로를 열었습니다. 회차 도전에서 새 맵과 배치, 이월 보너스로 계속하세요!'},
 ];
 const STK = 'swallow-story-v1';
-const storyLoad = () => { let s = null; try { s = JSON.parse(localStorage.getItem(STK)); } catch {} if (!s || !Array.isArray(s.stars)) s = { v: 1, stars: STORY.map(() => 0), best: STORY.map(() => 0) }; while (s.stars.length < STORY.length) { s.stars.push(0); s.best.push(0); } return s; };
+const finiteNonnegative = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const storyLoad = () => { let s = null; try { s = JSON.parse(localStorage.getItem(STK)); } catch {} const values = (a, stars) => Array.from({length:STORY.length}, (_, i) => finiteNonnegative(a?.[i]) ? (stars ? Math.min(3, Math.floor(a[i])) : a[i]) : 0); return {v:1, stars:values(Array.isArray(s?.stars) ? s.stars : [], true), best:values(Array.isArray(s?.best) ? s.best : [], false)}; };
 const storyStars = (win, left, time) => (!win ? 0 : left >= time * 0.55 ? 3 : left >= time * 0.3 ? 2 : 1);
 const objText = (S) => S.obj === 'size' ? '지름 ' + S.goal + 'm' : S.obj === 'eat' ? '삼키기 ' + S.goal + '개' : S.obj === 'score' ? S.goal + '점' : '보석 ' + S.goal + '개';
 const nextStage = () => { const s = storyLoad(); let i = 0; while (i < STORY.length - 1 && s.stars[i] > 0) i++; return i; };
@@ -65,16 +66,32 @@ function addRun(p, x) {
   if (md === 3) { if (p.dayBest.day !== x.day || p.dayBest.rv !== (x.rv || 1)) p.dayBest = { day: x.day, rv: x.rv || 1, score: 0, time: null }; p.dayBest.score = Math.max(p.dayBest.score, x.score); p.dayBest.time = minT(p.dayBest.time, t); }
   return p;
 }
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const load = () => { try { const rows = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(rows) ? rows.filter(x => x && typeof x === 'object' && ['score','diam','eaten','used'].every(k => finiteNonnegative(x[k])) && (x.mode == null || Number.isInteger(x.mode) && x.mode >= 0 && x.mode < MODES.length)).map(x => ({...x,win:x.win===true,combo:finiteNonnegative(x.combo)?x.combo:0,...Object.fromEntries(['prop','car','bld','orbs','bombs','gems','mags'].map(k=>[k,finiteNonnegative(x[k])?x[k]:0]))})) : []; } catch { return []; } };
 let storeOk = true;
 const setKey = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); const ok = localStorage.getItem(k) !== null; storeOk = storeOk && ok; return ok; } catch { storeOk = false; return false; } };
 const store = (a) => setKey(KEY, a.slice(-200));
 // lifetime profile: totals, bests and experience live here, separate from the recent-run list (which keeps the last 200 for the chart)
 let prof = null;
-function loadProf() { const p = loadProf0(); while (p.modeBest.length < 7) p.modeBest.push(0); while (p.modeTime.length < 7) p.modeTime.push(null); return p; }
+function normalizeProf(p) {
+  const fallback = load().reduce(addRun, blank()), out = {...p};
+  out.dataPartial = p.dataPartial || !Object.entries(blank()).every(([k,v]) => ['v','modeBest','modeTime','dayBest','bestTime'].includes(k) || finiteNonnegative(p[k])) || !Array.isArray(p.modeBest) || !Array.isArray(p.modeTime) || !p.dayBest;
+  for (const [k, value] of Object.entries(blank())) {
+    if (['v','modeBest','modeTime','dayBest','bestTime'].includes(k)) continue;
+    if (!finiteNonnegative(out[k])) out[k] = fallback[k] ?? value;
+  }
+  for (const k of ['orbs','bombs','gems','mags']) if (!finiteNonnegative(out[k])) out[k] = fallback[k] || 0;
+  const time = (v, alt) => v === null || finiteNonnegative(v) ? v : alt;
+  out.bestTime = time(out.bestTime, fallback.bestTime);
+  out.modeBest = Array.from({length:MODES.length}, (_,i) => finiteNonnegative(p.modeBest?.[i]) ? p.modeBest[i] : fallback.modeBest[i]);
+  out.modeTime = Array.from({length:MODES.length}, (_,i) => time(p.modeTime?.[i], fallback.modeTime[i]));
+  const day = p.dayBest && typeof p.dayBest === 'object' ? p.dayBest : fallback.dayBest;
+  out.dayBest = {day:finiteNonnegative(day.day)?day.day:0,rv:finiteNonnegative(day.rv)?day.rv:0,score:finiteNonnegative(day.score)?day.score:0,time:time(day.time,null)};
+  return out;
+}
+function loadProf() { return loadProf0(); }
 function loadProf0() {
   if (prof) return prof;
-  try { const raw = localStorage.getItem(KEYP); if (raw) { prof = JSON.parse(raw); if (prof && prof.v === 2) return prof; if (prof && prof.v === 1) { const rr = load(); if (prof.plays <= rr.length) { prof = rr.reduce(addRun, blank()); } else {   // more plays than stored runs: the old time totals cannot be checked, so drop them and rebuild the time stats from the stored runs that have a valid time
+  try { const raw = localStorage.getItem(KEYP); if (raw) { prof = JSON.parse(raw); if (prof && (prof.v === 1 || prof.v === 2)) prof = normalizeProf(prof); if (prof && prof.v === 2) return prof; if (prof && prof.v === 1) { const rr = load(); if (prof.plays <= rr.length) { prof = rr.reduce(addRun, blank()); } else {   // more plays than stored runs: the old time totals cannot be checked, so drop them and rebuild the time stats from the stored runs that have a valid time
       const t = rr.reduce(addRun, blank()); prof.v = 2; prof.timePartial = true; prof.used = t.used; prof.bestTime = t.bestTime; prof.modeTime = t.modeTime; prof.dayBest.time = t.dayBest.day === prof.dayBest.day && t.dayBest.rv === prof.dayBest.rv ? t.dayBest.time : null; } setKey(KEYP, prof); return prof; } } } catch {}
   prof = load().reduce(addRun, blank()); if (prof.plays) setKey(KEYP, prof);   // first load after this update: rebuild from existing records
   return prof;
@@ -150,6 +167,7 @@ function dash() {
   if (p.timePartial) $('recent').innerHTML += '<br>* 시간 기록은 이전 버전의 오류로 일부를 복원할 수 없어, 저장된 최근 기록 기준입니다. 점수와 경험치는 그대로입니다.';
   if (!storeOk) $('recent').innerHTML += '<br>이 브라우저에서는 기록이 저장되지 않습니다. 지난 기록은 남지 않습니다.';
   renderTabs(); if (dashTab >= 0) dashMode(r, p);
+  if (p.dataPartial) $('recent').innerHTML += '<br>* 저장된 통계 일부가 없어 확인 가능한 최근 기록으로 보완했습니다. 누적 점수와 경험치는 보존하며, 일부 수치는 전체 기록과 다를 수 있습니다.';
   $('dash').style.display = 'flex';
 }
 const renderExplore=()=>{
