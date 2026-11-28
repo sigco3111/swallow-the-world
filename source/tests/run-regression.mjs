@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='hud-touch')return r.menuHeight>=44&&r.toggleHeight>=44&&r.separate&&r.reachable&&r.collapsed&&r.paused&&r.resumed&&r.records;
  if(name==='late-residents')return r.length===7&&r.every(x=>x.collisions===0&&x.moved===x.workers&&x.minGap>=.649&&x.pause&&x.reset&&x.maxStep<.04&&x.minTravel>1);
  if(name==='district-spacing')return r.length===5&&r.every(x=>x.overlaps===0&&x.preserved&&x.bounds&&x.repeat);
  if(name==='district-workers')return r.length===5&&r.every(x=>x.workers===3&&x.collisions===0&&x.moved===3&&x.minGap>=.65&&x.maxStep<.021&&x.pause&&x.reset&&x.preserved);
