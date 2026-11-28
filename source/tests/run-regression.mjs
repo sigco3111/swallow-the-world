@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='dashboard-close')return r.closed&&r.bottomClosed&&r.records&&r.positions.every(x=>x.visible&&x.height>=44);
  if(name==='story-layout')return r.length===12&&r.every(x=>x.paused&&x.wide&&x.reachable&&x.art);
  if(name==='rain-clearance')return r.blocked&&r.recovered&&r.out.length===12&&r.out.every(x=>x.bad===0&&x.spawned>0&&x.pool===3&&x.count);
  if(name==='pickup-clearance')return r.length===36&&r.every(x=>x.bad===0&&x.deterministic&&x.finite&&x.preserved&&x.n===(['farm','snow','space'].includes(x.id)?14:24));
