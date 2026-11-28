@@ -12,7 +12,7 @@ const known=new Set((await fs.readdir(testsDir)).filter(n=>n.endsWith('.js')).ma
 for(const n of names)if(!known.has(n))throw Error('Unknown test: '+n);
 await fs.access(path.join(root,'index.html'));
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'swallow-regression-'));
-const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
+const mime={'.svg':'image/svg+xml','.html':'text/html','.js':'text/javascript','.json':'application/json','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 const server=http.createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),p=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!p.startsWith(root+path.sep))throw Error('path');const body=await fs.readFile(p);res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream','Cache-Control':'no-store'});res.end(body);}catch{res.writeHead(404);res.end('Not found');}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const port=server.address().port,base='http://127.0.0.1:'+port;
@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='scene-thumbs')return r.out.length===12&&r.out.every(x=>x.loaded&&x.format&&x.selected&&x.title);
  if(name==='activity-tools')return r.switchClear&&r.out.length===3&&r.out.every(x=>x.found&&x.visible&&x.pause&&x.abort&&x.reset&&x.count);
  if(name==='field-notes')return r.park&&r.out.length===5&&r.out.every(x=>x.initial&&x.found&&x.notes&&x.frozen&&x.wide&&x.reachable&&x.reset);
  if(name==='story-chat')return r.out.length===12&&r.out.every(x=>x.closed&&x.opened&&x.lines&&x.paused&&x.wide&&x.reachable&&x.began&&x.reset);
