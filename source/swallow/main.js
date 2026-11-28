@@ -218,7 +218,7 @@ if (!NR || NR.v !== 1 || !MAPLIST.some((q) => q.id === NR.map)) NR = nrNew();
 const nrSave = () => { try { localStorage.setItem(NRK, JSON.stringify(NR)); } catch {} };
 const nrGoal = () => Math.min(12, 8 + Math.floor((NR.round - 1) / 2));
 const nrMod = () => ({ n: NR.round + '회차 · ' + MAPLIST.find((q) => q.id === NR.map).n, startR: 0.9 + 0.12 * NR.b.s, grow: 1 + 0.06 * NR.b.g });
-const nrSub = () => '회차 ' + NR.round + ' · 최고 ' + NR.best + '회차<br><u>크기 +' + (NR.b.s * 0.24).toFixed(1) + 'm</u><u>시간 +' + NR.b.t * 5 + '초</u><u>성장 +' + NR.b.g * 6 + '%</u>';
+const nrSub = () => '회차 ' + NR.round + ' · 최고 ' + NR.best + '회차<br><u>크기 +' + (NR.b.s * 0.24).toFixed(2) + 'm</u><u>시간 +' + NR.b.t * 5 + '초</u><u>성장 +' + NR.b.g * 6 + '%</u>';
 const pickBox = (id) => { const d = document.createElement('div'); d.className = 'nrp'; d.id = id; d.style.display = 'none'; d.innerHTML = '<div class="nrh">다음 회차로 가져갈 보너스를 고르세요 (종류마다 최대 5번)</div><div class="pkw">' + [['s', '시작 크기', '+0.24m'], ['t', '제한 시간', '+5초'], ['g', '성장 속도', '+6%']].map(([k, a, b]) => '<button type="button" class="pk" data-k="' + k + '">' + a + '<br><span>' + b + '</span></button>').join('') + '</div>'; return d; };
 const pkS = pickBox('nrpS'), pkE = pickBox('nrpE');
 $('go').parentNode.parentNode.insertBefore(pkS, $('go').parentNode); $('again').parentNode.insertBefore(pkE, $('again'));

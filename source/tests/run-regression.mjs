@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='round-pending')return r.visible&&r.gated&&r.exact&&r.ready&&r.started&&r.before.pend&&!r.after.pend&&r.after.b.t===1&&r.after.b.s===1&&r.after.round===2;
  if(name==='hud-touch')return r.menuHeight>=44&&r.toggleHeight>=44&&r.separate&&r.reachable&&r.collapsed&&r.paused&&r.resumed&&r.records;
  if(name==='late-residents')return r.length===7&&r.every(x=>x.collisions===0&&x.moved===x.workers&&x.minGap>=.649&&x.pause&&x.reset&&x.maxStep<.04&&x.minTravel>1);
  if(name==='district-spacing')return r.length===5&&r.every(x=>x.overlaps===0&&x.preserved&&x.bounds&&x.repeat);
@@ -52,9 +53,12 @@ try{
  const tabs=await(await fetch('http://127.0.0.1:'+debugPort+'/json')).json();ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(!p)return;clearTimeout(p.t);pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m);}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails);};
  await send('Runtime.enable');await send('Page.enable');await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();'});await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Emulation.setDeviceMetricsOverride',{width:+(process.env.WIDTH||390),height:+(process.env.HEIGHT||750),deviceScaleFactor:1,mobile:true});
+ let fixtureId;
  for(const name of names){
+  if(fixtureId){await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixtureId});fixtureId=null;}
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
-  if(['result-repeat','round-flow'].includes(name))await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'});
+  if(['result-repeat','round-flow'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
+  if(name==='round-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:2,b:{s:1,t:0,g:0},best:1,pend:true,map:'town',seed:37}));`})).result.identifier;
   await send('Page.navigate',{url:base+'/'});let ready=false;for(let n=0;n<100;n++){await delay(500);if(await evaluate('window.__ready===true')){ready=true;break;}}if(!ready)throw Error('Game readiness timeout');
   errors.length=0;
   const started=Date.now(),script=await fs.readFile(path.join(testsDir,name+'.js'),'utf8'),raw=await evaluate(script),result=typeof raw==='string'?JSON.parse(raw):raw,pass=check(name,result)&&errors.length===0;

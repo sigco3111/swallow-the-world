@@ -65,3 +65,5 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 `node tests/run-regression.mjs late-residents` advances central residents/animals on chapters 6-12 for 180 simulated seconds, keeping the hole at the origin. It checks fixture bounds expanded by 0.32m, spacing of at least 0.65m, movement without jumps, and pause/restart. Residents use local walks and yield routes, not the first-five-map activity poses. Movement totals do not mean every resident walks continuously.
 
 `WIDTH=320 HEIGHT=568 node tests/run-regression.mjs hud-touch` checks the menu and exploration toggle minimum 44px height, no overlap with the expanded list, list bounds, pause/resume and unchanged run records. Repeat at 667x375 for short landscape. It is a layout and handler test, not a physical touch test.
+
+`WIDTH=320 HEIGHT=568 node tests/run-regression.mjs round-pending` loads an isolated stored pending bonus on a fresh page. It checks visible 44px options, the start gate, exact +0.24m summary, choosing +5 seconds, saved continuation and the next round's starting radius/time. It does not create the preceding win through natural play.
