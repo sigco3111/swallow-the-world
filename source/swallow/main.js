@@ -265,8 +265,8 @@ $('dreset').onclick = () => { if (confirm('플레이 기록·통계·레벨과 �
 addEventListener('keydown', (e) => { if (!g || g.paused || g.state!=='play' || !['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key.length===1?e.key.toLowerCase():e.key)) return; g.keys.add(e.key.length === 1 ? e.key.toLowerCase() : e.key); if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', (e) => { g && g.keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
 const cv = document.querySelector('canvas');
-cv.addEventListener('pointerdown', (e) => { if(!g||g.paused||g.state!=='play')return;cv.setPointerCapture(e.pointerId); org = [e.clientX, e.clientY]; });
-cv.addEventListener('pointermove', (e) => { if (!org || !g) return; const dx = e.clientX - org[0], dy = e.clientY - org[1], m = Math.hypot(dx, dy), k = Math.min(1, m / 50); g.inX = m ? dx / m * k : 0; g.inY = m ? dy / m * k : 0; });
+cv.addEventListener('pointerdown', (e) => { if(!g||g.paused||g.state!=='play'||org)return;cv.setPointerCapture(e.pointerId); org = [e.clientX, e.clientY, e.pointerId]; });
+cv.addEventListener('pointermove', (e) => { if (!org || !g || e.pointerId!==org[2] || g.paused || g.state!=='play') return; const dx = e.clientX - org[0], dy = e.clientY - org[1], m = Math.hypot(dx, dy), k = Math.min(1, m / 50); g.inX = m ? dx / m * k : 0; g.inY = m ? dy / m * k : 0; });
 const menu=(open)=>{if(!g||g.state!=='play')return;g.pause(open);if(open)org=null;$('pausemenu').hidden=!open;};
 $('exploretoggle').onclick=()=>{const open=$('explorelist').hidden;$('explorelist').hidden=!open;$('exploretoggle').setAttribute('aria-expanded',String(open));renderExplore();};
 $('pausebtn').onclick=()=>menu(true);$('resume').onclick=()=>menu(false);
@@ -274,7 +274,8 @@ $('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 �
 $('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.'))return;g.pause(true);$('pausemenu').hidden=true;$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;$('talk').hidden=true;showMode();};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&g&&g.state==='play'&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(!g.paused);});
 const up = () => { org = null; if (g) { g.inX = 0; g.inY = 0; } };
-cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture',up);
+const pointerEnd=e=>{if(org&&e.pointerId===org[2])up();};
+cv.addEventListener('pointerup', pointerEnd); cv.addEventListener('pointercancel', pointerEnd); cv.addEventListener('lostpointercapture',pointerEnd);
 const pauseForFocusLoss=()=>{up();g?.keys.clear();if(g&&g.state==='play'&&!g.paused&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(true);};
 addEventListener('blur',pauseForFocusLoss);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForFocusLoss();});

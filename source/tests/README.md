@@ -84,6 +84,8 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 
 `node tests/run-regression.mjs storage-denied` throws a test-only quota error on storage writes after a run begins. It forces a goal-sized radius through the real stats handler, checks visible non-saving warnings, dashboard access and replay, and confirms no run was silently saved. It does not change a person's browser storage policy.
 
+`node tests/run-regression.mjs pointer-owner` injects two synthetic pointer IDs with a capture stub. Only the first active pointer may move or end its drag; unrelated up/cancel/lost-capture events must not clear it, and a new pointer may start after release. This handler test does not certify a real touchscreen's multitouch or capture behavior.
+
 `WIDTH=667 HEIGHT=375 node tests/run-regression.mjs pointer-menu` checks synthetic drag vectors, pointerup/cancel/lost-capture input clearing, pause/resume without stale drag, fresh drag after resume, and reachable pause-menu buttons of at least 44px. Repeat at 320x568. The test stubs setPointerCapture so artificial events reach the handlers; it does not prove physical pointer capture, multitouch or real-phone touch feel.
 
 `node tests/run-regression.mjs visibility-pause` overrides `document.hidden` only in a fresh test page and dispatches visibility events without blur. Synthetic keyboard/drag values and direct physics steps check input clearing, zero timer/movement while paused, explicit resume and no extra menu over a story reading card. It is not a real phone backgrounding or browser-throttling test.
