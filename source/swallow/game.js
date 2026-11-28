@@ -6,6 +6,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const rnd = (seed) => { let a = seed; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const COLS = [0xe85c52, 0x58a0e8, 0xf2c848, 0x78cc70, 0xc884de, 0xfa9650];
 const LIM = 20;
+// Asymmetric work districts: a near access, a bent service trail and three distinct destinations.
+const OUTER_IDS=['forest','desert','farm','snow','space'];
+const districtPlan=(id)=>{const i=OUTER_IDS.indexOf(id);if(i<0)return[];const b=24+i*3;return[
+  {x:-b+6,z:-b+6,entry:[-13,-14],bend:[-b+8,-16],label:['벌목 작업장','화석 발굴장','온실 재배장','구조대 본부','착륙 화물장'][i],kinds:[5,0,0,3,2,1]},
+  {x:b-6,z:-b+8,entry:[13,-9],bend:[b-9,-13],label:['양봉 쉼터','급수 관측소','우유 집하장','스키 쉼터','탐사 정비소'][i],kinds:[4,1,1,2,3,0]},
+  {x:b-9,z:b-6,entry:[9,14],bend:[b-12,b-12],label:['목재 집하장','탐사 야영지','곡물 출하장','제설 차고','발사 준비장'][i],kinds:[5,4,3,2,0,2]}
+];};
 
 let g_spin = null;
 export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pixelRatio, ...opts } = {}) {
@@ -24,7 +31,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   const inCl = (x, z) => MAP.inCl(x, z);
   const base = new THREE.Mesh(new THREE.PlaneGeometry(160, 160).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x7db35e, roughness: 1 }));
   base.position.y = -0.02; base.receiveShadow = true; el.arena.group.add(base);
-  const FS = 48, PX = 1536, ppm = PX / FS;
+  const FS = 80, PX = 2048, ppm = PX / FS;
   const cv = document.createElement('canvas'); cv.width = cv.height = PX; const c2 = cv.getContext('2d');
   const sq = (r, col) => { c2.fillStyle = col; c2.fillRect(PX / 2 - r * ppm, PX / 2 - r * ppm, 2 * r * ppm, 2 * r * ppm); };
   const paintPark = () => {
@@ -301,6 +308,30 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       for(let i=0;i<40;i++){const c=new THREE.Group(),sz=[0.25,0.33,0.4,0.5,0.62,0.75,0.9,1.05][i%8];box(c,sz*1.8,sz*1.5,sz*1.5,0,sz*0.75,0,i%2?white:orange);box(c,sz*1.85,sz*0.16,sz*1.55,0,sz*0.8,0,dark);put(c,'spaceCargo',-6+(i%8)*2.5,4+Math.floor(i/8)*2.4,sz,sz*1.5,0);}
       for(let i=0;i<14;i++){const c=new THREE.Group(),sz=0.3+i%5*0.2;const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(sz,0),dark);rock.position.y=sz*0.65;c.add(rock);put(c,'moonRock',-14+(i%7)*4.5,-14+Math.floor(i/7)*28,sz,sz,0);}
     }
+    // Original voxel dioramas, one vertex-colored mesh per object. Outer districts grow in chapters 8-12.
+    {const palettes={forest:[0x946341,0x56734a,0xe1bc74,0x355743],desert:[0xc68d57,0xc5b7a0,0x4b8393,0xe35f3d],farm:[0xbe633f,0xe4bb60,0x5e8e55,0xede0bd],snow:[0x60879e,0xe6f2f7,0xb96e49,0x304e6b],space:[0xd0dde3,0x477d98,0xe3a347,0x424c64]};
+      const voxel=(parts,colors)=>{const pos=[],nor=[],col=[];for(const [x,y,z,w,h,d,ci]of parts){const b=new THREE.BoxGeometry(w,h,d).toNonIndexed(),p=b.getAttribute('position'),n=b.getAttribute('normal'),c=new THREE.Color(colors[ci%colors.length]);for(let j=0;j<p.count;j++){pos.push(p.getX(j)+x,p.getY(j)+y,p.getZ(j)+z);nor.push(n.getX(j),n.getY(j),n.getZ(j));col.push(c.r,c.g,c.b);}b.dispose();}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));return geo;};
+      const templates={
+        forest:[['logCart',[[0,.5,0,1.8,.25,1.2,0],[-.7,.25,0,.25,.5,1.5,3],[.7,.25,0,.25,.5,1.5,3],[0,.9,0,1.9,.55,.7,0],[0,1.3,0,1.5,.35,.55,2]]],['beeHive',[[0,.3,0,1,.5,1,0],[0,.85,0,1.2,.6,1.2,2],[0,1.3,0,1.3,.2,1.3,0],[0,.65,.62,.3,.18,.05,3]]],['mushroomBasket',[[0,.35,0,1.1,.6,.85,0],[-.3,.8,0,.25,.5,.25,2],[.3,.85,0,.25,.6,.25,2],[-.3,1.1,0,.6,.15,.6,1],[.3,1.2,0,.65,.15,.6,1]]],['sawBench',[[0,.8,0,2,.25,1,0],[-.7,.35,0,.2,.7,.8,3],[.7,.35,0,.2,.7,.8,3],[0,1,0,1.5,.1,.3,2]]],['rangerSign',[[0,1,0,.2,2,.2,0],[0,1.7,0,1.7,.6,.16,1],[0,1.7,.1,.7,.1,.05,2]]],['lumberStack',[[0,.3,0,2.5,.5,1.5,0],[0,.8,0,2,.5,1.2,2],[0,1.3,0,1.5,.5,1,0]]]],
+        desert:[['waterCistern',[[0,.2,0,1.8,.3,1.5,1],[0,1,0,1.5,1.4,1.2,2],[0,1.8,0,1.7,.2,1.4,1],[.8,.6,0,.3,.2,.25,3]]],['surveyRig',[[0,.2,0,1.5,.3,1.5,1],[0,1.3,0,.25,2.3,.25,2],[0,2,0,1.4,.3,.5,3],[.45,1.6,0,.2,.7,.2,1]]],['fossilCrate',[[0,.3,0,1.5,.6,1.1,0],[0,.7,0,1.1,.2,.3,1],[-.45,.8,0,.3,.4,.7,1],[.45,.8,0,.3,.4,.7,1]]],['fieldTent',[[0,.5,0,2,.9,1.8,0],[0,1.1,0,1.5,.35,1.8,3],[0,1.4,0,.9,.25,1.8,3],[0,.5,.91,.7,.8,.05,2]]],['fuelRack',[[0,.15,0,1.7,.25,1.1,1],[-.45,.7,0,.6,.9,.7,3],[.45,.7,0,.6,.9,.7,3],[0,1.3,0,1.8,.2,1,2]]],['solarPump',[[0,.4,0,1,.8,1,2],[0,1.3,0,.2,1,.2,1],[0,1.9,0,2,.15,1.5,2],[.8,.6,0,.8,.2,.2,3]]]],
+        farm:[['produceCrate',[[0,.3,0,1.3,.6,1,1],[-.35,.8,0,.45,.4,.6,0],[.3,.8,0,.45,.4,.6,2]]],['scarecrow',[[0,1.1,0,.18,2.2,.18,1],[0,1.5,0,1.9,.25,.35,0],[0,1.4,0,.7,.8,.4,0],[0,2.1,0,.5,.5,.5,3],[0,2.4,0,.9,.15,.8,1]]],['milkChurn',[[0,.6,0,.8,1.2,.8,3],[0,1.3,0,.6,.2,.6,1],[-.5,.9,0,.2,.4,.3,1],[.5,.9,0,.2,.4,.3,1]]],['farmWagon',[[0,.7,0,2.4,.5,1.5,0],[-.8,.3,0,.35,.6,1.7,2],[.8,.3,0,.35,.6,1.7,2],[0,1.1,0,2.2,.3,1.4,1],[1.6,.6,0,1,.15,.2,0]]],['greenhouse',[[0,1,0,3,2,2.4,2],[0,2.2,0,2.2,.4,2.4,3],[0,2.55,0,1.3,.3,2.4,3],[-1,1,.02,.12,2.2,2.5,1],[1,1,.02,.12,2.2,2.5,1]]],['grainHopper',[[0,1.6,0,2,1.8,1.7,1],[-.7,.4,0,.2,.8,1.2,0],[.7,.4,0,.2,.8,1.2,0],[0,2.65,0,2.3,.25,2,0]]]],
+        snow:[['skiRack',[[0,.2,0,2,.3,1,2],[-.6,1.2,0,.18,2,.2,0],[0,1.2,0,.18,2,.2,3],[.6,1.2,0,.18,2,.2,0],[0,.8,0,2,.2,.3,2]]],['cocoaStand',[[0,.6,0,1.8,1.2,1.2,2],[-.7,1.6,0,.15,2,.15,3],[.7,1.6,0,.15,2,.15,3],[0,2.5,0,2.2,.2,1.5,1],[0,1.3,0,1.9,.15,1.3,0]]],['rescueSled',[[0,.3,0,1.1,.3,2.2,0],[-.6,.1,0,.15,.2,2.4,3],[.6,.1,0,.15,.2,2.4,3],[0,.6,0,.8,.3,1.6,2]]],['iceChest',[[0,.5,0,1.5,1,1.2,0],[0,1.1,0,1.6,.2,1.3,1],[0,.7,.65,.4,.2,.15,3]]],['snowPlow',[[0,.8,0,2,1,1.4,2],[0,1.5,-.3,1.1,.8,1.1,0],[-.8,.3,0,.4,.6,1.9,3],[.8,.3,0,.4,.6,1.9,3],[0,.3,1.3,3,.7,.3,0]]],['rescueCabin',[[0,1.2,0,3,2.4,2.4,2],[0,2.6,0,3.5,.4,2.8,1],[0,2.95,0,2.4,.3,2.8,1],[0,1.3,1.21,.8,1.8,.1,3],[-.9,1.6,1.25,.5,.5,.1,0]]]],
+        space:[['oxygenRack',[[0,.2,0,1.8,.3,1.1,3],[-.5,1,0,.5,1.4,.7,1],[.2,1,0,.5,1.4,.7,0],[.8,.8,0,.3,1,.6,2]]],['sampleTray',[[0,.3,0,1.6,.5,1,0],[-.4,.7,0,.5,.4,.5,2],[.3,.8,0,.5,.6,.5,1]]],['repairRover',[[0,.5,0,2,.5,1.5,0],[-.9,.3,0,.35,.6,1.7,3],[.9,.3,0,.35,.6,1.7,3],[0,1.1,0,1,.7,1,1],[0,1.9,0,.15,1,.15,2]]],['radarConsole',[[0,.6,0,1.3,1.2,1,3],[0,1.4,-.2,1.5,.8,.2,1],[0,1.4,-.05,1.1,.5,.05,2]]],['cargoLander',[[0,1.3,0,2.4,1.5,2,0],[-1.1,.3,0,.4,.6,2.5,3],[1.1,.3,0,.4,.6,2.5,3],[0,2.2,0,1.4,.3,1.4,2],[0,1.3,1.01,.8,.6,.1,1]]],['launchGantry',[[0,.2,0,4,.3,3,3],[-1.4,2.4,0,.4,4.4,.4,2],[1.4,2.4,0,.4,4.4,.4,2],[0,4.5,0,3.2,.4,.6,2],[0,3.2,0,3,.25,.6,0]]]]
+      };
+      for(const [idx,id]of OUTER_IDS.entries()){
+        const add=(name,parts,x,z,scale,extra={})=>{const geo=voxel(parts,palettes[id]),mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));mesh.scale.setScalar(scale);geo.computeBoundingBox();const sz=geo.boundingBox.getSize(new THREE.Vector3());mesh.position.set(x,0,z);mesh.castShadow=true;mesh.receiveShadow=true;el.arena.group.add(mesh);objs.push({name,cat:scale>1?'bld':'prop',m:mesh,s:Math.max(sz.x,sz.z)*scale/2,h:sz.y*scale,vh:sz.y*scale,sc:scale,x,z,tier:scale>1?2:1,cl:13,ext:id,fixed:true,st:0,t:0,...extra});};
+        for(const [j,d]of districtPlan(id).entries()){
+          const count=10+idx*2,roles={forest:[[5,0,3],[1,2,4],[0,5,4]],desert:[[2,1,3],[0,5,1],[3,4,2]],farm:[[4,0,1],[2,3,0],[5,3,0]],snow:[[5,2,3],[1,0,3],[4,2,3]],space:[[4,0,1],[2,3,0],[5,1,3]]},types=roles[id][j];
+          for(let n=0;n<count;n++){const k=types[n%3],[name,parts]=templates[id][k],a=n*2.399+j*.8,r=1.6+Math.sqrt(n)*1.05,scale=[.65,.9,.75,1.15,.55,1][(n+j)%6];add(name,parts,d.x+Math.cos(a)*r,d.z+Math.sin(a)*r*.7,scale);objs.at(-1).m.rotation.y=[0,Math.PI/2,Math.PI,-Math.PI/2][(n+j)%4];}
+          // Small supply boxes form a growth trail from the unchanged center to each work site.
+          const path=[d.entry,d.bend,[d.x,d.z]];
+          for(let seg=0;seg<2;seg++){const A=path[seg],B=path[seg+1],len=Math.hypot(B[0]-A[0],B[1]-A[1]),cnt=Math.max(3,Math.ceil(len/2.2));for(let n=0;n<cnt;n++){const t=(n+.5)/cnt,sg=n%2?1:-1,x=A[0]+(B[0]-A[0])*t+sg*.75,z=A[1]+(B[1]-A[1])*t-sg*.6;add('supplyBox',[[0,.3,0,1,.6,.8,(n+j)%4],[0,.65,0,.8,.1,.6,1]],x,z,.4+(n%3)*.12);}}
+          // A worker walks a short loop inside the destination, not a drifting building.
+          add('districtWorker',[[0,.7,0,.38,.55,.25,2],[0,1.13,0,.3,.3,.3,1],[-.13,.22,0,.14,.45,.18,3],[.13,.22,0,.14,.45,.18,3],[-.29,.7,0,.17,.45,.18,0],[.29,.7,0,.17,.45,.18,0]],d.x-2,d.z,.8,{fixed:false,route:[[d.x-2,d.z],[d.x+2,d.z],[d.x+2,d.z+2],[d.x-2,d.z+2]],routeT:j*2,walkSpeed:.6});
+        }
+      }
+    }
+
     // parking-only food ladder: cones, tire stacks and ticket machines
     {const orange=new THREE.MeshStandardMaterial({color:0xf48b30,roughness:1}),black=new THREE.MeshStandardMaterial({color:0x333b44,roughness:1}),white=new THREE.MeshStandardMaterial({color:0xe7e8dc,roughness:1});
       for(let i=0;i<30;i++){const sz=[0.42,0.52,0.62,0.72,0.85][i%5],m=new THREE.Group();
@@ -335,7 +366,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // Only loose cargo may slide into the hole. Planted trees, street furniture,
   // structures, stalls, fences and parked vehicles stay anchored until swallowed.
   const LOOSE_OBJECT=/^(box_[AB]|trash_[AB]|spaceCargo|moonRock|harborDrum)$/;
-  for(const o of objs){if(o.resident)continue;o.anchored=!LOOSE_OBJECT.test(o.name||'');if(o.anchored)o.fixed=true;}
+  for(const o of objs){if(o.resident||o.route)continue;o.anchored=!LOOSE_OBJECT.test(o.name||'');if(o.anchored)o.fixed=true;}
   el.updateShadow();
   // hole marker
   const hole = new THREE.Group();
@@ -352,10 +383,10 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     } }
   // ---- maps: the object pool is shared; a map repaints the floor and re-places the pool, hiding what it does not use
   const MAP_GROUPS = (() => {
-    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], cl8: [], cl9: [], cl10: [], cl11: [], cl12: [], actors: [], lm: [] };
+    const G = { props: [], poles: [], cars: [], misc: [], blds: [], cl1: [], cl2: [], cl3: [], cl4: [], cl5: [], cl6: [], cl7: [], cl8: [], cl9: [], cl10: [], cl11: [], cl12: [], extensions: [], actors: [], lm: [] };
     for (const o of objs) {
       o.x0 = o.x; o.z0 = o.z; o.ry0 = o.m.rotation.y;
-      if (o.resident) G.actors.push(o); else if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o); else if (o.cl === 8) G.cl8.push(o); else if (o.cl === 9) G.cl9.push(o); else if (o.cl === 10) G.cl10.push(o); else if (o.cl === 11) G.cl11.push(o); else if (o.cl === 12) G.cl12.push(o);
+      if(o.ext)G.extensions.push(o);else if (o.resident) G.actors.push(o); else if (o.lm) G.lm.push(o); else if (o.cl === 1) G.cl1.push(o); else if (o.cl === 2) G.cl2.push(o); else if (o.cl === 3) G.cl3.push(o); else if (o.cl === 4) G.cl4.push(o); else if (o.cl === 5) G.cl5.push(o); else if (o.cl === 6) G.cl6.push(o); else if (o.cl === 7) G.cl7.push(o); else if (o.cl === 8) G.cl8.push(o); else if (o.cl === 9) G.cl9.push(o); else if (o.cl === 10) G.cl10.push(o); else if (o.cl === 11) G.cl11.push(o); else if (o.cl === 12) G.cl12.push(o);
       else if (/^streetlight|^trafficlight/.test(o.name)) G.poles.push(o);
       else if (o.cat === 'car') G.cars.push(o);
       else if (o.name === 'dumpster' || o.name === 'watertower') G.misc.push(o);
@@ -723,7 +754,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     let tvx = 0, tvz = 0;
     if (m > 0.02) { const fx = -Math.sin(g.yaw), fz = -Math.cos(g.yaw), rx = Math.cos(g.yaw), rz = -Math.sin(g.yaw); const sp = (5 + g.R * 1.6) * (g.speedMul || 1); const wx = rx * sx + fx * -sy, wz = rz * sx + fz * -sy; const wl = Math.hypot(wx, wz) || 1; tvx = wx / wl * sp * Math.min(1, m); tvz = wz / wl * sp * Math.min(1, m); }
     const kv = Math.min(1, dt * 9); g.vx += (tvx - g.vx) * kv; g.vz += (tvz - g.vz) * kv; g.px += g.vx * dt; g.pz += g.vz * dt;
-    g.px = Math.max(-LIM, Math.min(LIM, g.px)); g.pz = Math.max(-LIM, Math.min(LIM, g.pz));
+    g.px = Math.max(-(g.mapLimit||LIM), Math.min(g.mapLimit||LIM, g.px)); g.pz = Math.max(-(g.mapLimit||LIM), Math.min(g.mapLimit||LIM, g.pz));
     grid.position.set(Math.round(g.px / 2) * 2, 0.01, Math.round(g.pz / 2) * 2);
     follow.set(g.px, 0, g.pz);
     g_spin && g_spin(dt, g.R); hole.position.set(g.px, 0, g.pz); g.pop = Math.max(0, g.pop - dt * 4); g.orbFlash = Math.max(0, (g.orbFlash || 0) - dt); if (!frozen) g.magnet = Math.max(0, (g.magnet || 0) - real); if (!frozen && (g.elapsed || 0) > 8) { g.rainT = (g.rainT || 0) + real; if (g.rainT > 20) { const o = objs.find((q) => q.rain && q.st === 2 && !q.off); if (o) { g.rainT = 0; g.rainN = (g.rainN || 0) + 1; const a = Math.random() * 6.283, dd = 4 + Math.random() * 3; o.x = Math.max(-MAP.rb, Math.min(MAP.rb, g.px + Math.cos(a) * dd)); o.z = Math.max(-MAP.rb, Math.min(MAP.rb, g.pz + Math.sin(a) * dd)); o.m.position.set(o.x, o.y, o.z); o.m.scale.setScalar(o.sc * 0.55); o.m.visible = true; o.st = 3; o.life = 2; } } } hole.scale.setScalar(g.R * (1 + 0.14 * g.pop));
@@ -754,19 +785,33 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     el.render(Math.min(raw / 1000, dtCap));
     if (acc > 500) { acc = 0; const a = ft.reduce((p, c) => p + c, 0) / ft.length; onStats?.({ fps: Math.round(1000 / a), worst: Math.round(1000 / Math.max(...ft)), ms: Math.round(a * 10) / 10, diam: Math.round(g.R * 20) / 10, state: g.state, time: Math.ceil(g.time), goal: g.goal * 2, score: g.score, combo: g.comboT > 0 ? g.combo : 0, eaten: g.eaten, elapsed: g.elapsed || 0, orbs: g.orbs || 0, bombs: g.bombs || 0, mag: Math.ceil(g.magnet || 0), msg: (g.orbFlash || 0) > 0 ? g.flashText : '', msgKind: (g.orbFlash || 0) > 0 ? g.flashKind || '' : '', total: objs.length, left: objs.filter((o) => o.st === 0).length }); }
   };
-  g.restart = () => { g.paused=false; for(const [i,o]of objs.entries())if(o.route)o.routeT=i*2.1; for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); };
+  g.restart = () => { g.paused=false; for(const [i,o]of objs.entries())if(o.route)o.routeT=i*2.1; for (const o of objs) { o.st = o.off ? 2 : 0; o.t = 0; o.m.visible = !o.off; o.m.position.set(o.x, o.y || 0, o.z); if (o.shape) o.m.scale.set(o.sx, o.sy, o.sx); else o.m.scale.setScalar(o.sc); } for (const o of objs) if (o.rain) { o.st = 2; o.m.visible = false; o.life = 0; } hidden = true; Object.assign(g, { rainT: 0, rainN: 0, vx: 0, vz: 0, pop: 0, px: 0, pz: 0, R: g.startR || 0.9, eaten: 0, elapsed: 0, orbs: 0, bombs: 0, gems: 0, mags: 0, magnet: 0, orbFlash: 0, byCat: { prop: 0, car: 0, bld: 0 }, maxCombo: 0, state: 'play', time: g.cfgTime || opts.time || 90, score: 0, combo: 0, comboT: 0 }); el.setParam(wind, 'size', sizeFor(g.R)); el.updateShadow(); };
   // scenario maps: a re-skin and subset of the same city (floor tint, kept share of props/cars/buildings, which clusters and landmarks exist, pickup counts, falling-bomb pool); call before restart
   // random object layout (multi-round mode): props, poles, cars and misc swap places among themselves (same objects, so the growth material is unchanged); buildings and landmarks stay, since pickup placement depends on them. Call after setMap, before restart.
   g.shuffleObjs = (seed) => { const R = rnd(31337 + seed * 17); for (const k of ['props', 'poles', 'cars', 'misc']) { const L = (MAP_GROUPS[k] || []).filter((o) => !o.mh && !o.off); const P = L.map((o) => [o.x, o.z, o.m.rotation.y]); for (let i = P.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; } L.forEach((o, i) => putO(o, P[i][0], P[i][1], P[i][2])); } };
   g.setMap = (m = {}) => {
     g_switchMap(m.id || 'park'); configureLife(m.id||'park');
+    const ei=['forest','desert','farm','snow','space'].indexOf(MAP.id);g.mapLimit=ei<0?20:24+ei*3;
+    for(const o of MAP_GROUPS.extensions){o.mh=o.ext!==MAP.id;if(!o.mh)putO(o,o.x0,o.z0,o.ry0);}
+    if(ei>=0){const lim=g.mapLimit,roads=['#8b7c57','#bc9365','#c2a779','#b5d1df','#7b8c9a'],pads=['#6a8050','#c9a575','#91a95d','#c3dce9','#647887'];
+      for(const [j,d]of districtPlan(MAP.id).entries()){
+        c2.strokeStyle=roads[ei];c2.lineWidth=2.5*ppm;c2.lineJoin='round';c2.beginPath();for(const [k,[x,z]]of [d.entry,d.bend,[d.x,d.z]].entries()){k?c2.lineTo(PX/2+x*ppm,PX/2+z*ppm):c2.moveTo(PX/2+x*ppm,PX/2+z*ppm);}c2.stroke();
+        c2.fillStyle=pads[ei];c2.beginPath();c2.ellipse(PX/2+d.x*ppm,PX/2+d.z*ppm,7*ppm,5.7*ppm,j*.2,0,Math.PI*2);c2.fill();
+        if(MAP.id==='desert'){c2.strokeStyle='#94704e';c2.lineWidth=.14*ppm;for(let k=0;k<4;k++){c2.strokeRect(PX/2+(d.x-4+k*1.6)*ppm,PX/2+(d.z-3)*ppm,1.2*ppm,3.5*ppm);}}
+        if(MAP.id==='space'){c2.strokeStyle='#d6b36a';c2.lineWidth=.16*ppm;c2.strokeRect(PX/2+(d.x-5.8)*ppm,PX/2+(d.z-4.8)*ppm,11.6*ppm,9.6*ppm);for(let k=0;k<5;k++)rectF(d.x-5+k*2.2,d.z+3.8,d.x-4+k*2.2,d.z+4,'#d6b36a');}
+        c2.fillStyle=MAP.id==='snow'?'#365772':'#f2e4bd';c2.font='bold '+Math.round(.65*ppm)+'px "Noto Sans KR Swallow", sans-serif';c2.textAlign='center';c2.fillText(d.label,PX/2+d.x*ppm,PX/2+(d.z-4.5)*ppm);
+      }
+      c2.strokeStyle='#d8c69a';c2.lineWidth=.12*ppm;c2.strokeRect(PX/2-lim*ppm,PX/2-lim*ppm,2*lim*ppm,2*lim*ppm);ftex.needsUpdate=true;
+    }
+    el.updateShadow();
+
     floor.material.color.set(m.tint || 0xffffff);
     const kp = m.keep || {}, cnt = {}, lim = { orb: m.orbs, bomb: m.bombs, gem: m.gems, mag: m.mags }, cl = m.cl || MAP.cl || [1, 2];
     objs.forEach((o, i) => {
       let off = false;
       if (o.rain) { cnt.rain = (cnt.rain || 0) + 1; off = m.rain != null && cnt.rain > m.rain; }
       else if (lim[o.cat] != null) { cnt[o.cat] = (cnt[o.cat] || 0) + 1; off = cnt[o.cat] > lim[o.cat]; }
-      else if (o.cl) off = !cl.includes(o.cl);
+      else if(o.ext)off=o.ext!==MAP.id;else if (o.cl) off = !cl.includes(o.cl);
       else if (o.lm) off = m.lm === false;
       else if (kp[o.cat] != null) off = ((Math.imul(i + 1, 2654435761) >>> 0) % 1000) / 1000 >= kp[o.cat];
       o.off = off || !!o.mh;
