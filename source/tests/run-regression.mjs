@@ -24,6 +24,7 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=set
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
  if(name==='resident-activities')return r.space&&r.back>0&&r.out.every(x=>x.targets&&x.startGap>=2.8&&x.collisions===0&&x.minGap>=.649&&x.acted>0&&x.resumed>0&&x.pause&&x.reset&&x.anchor&&x.count);
+ if(name==='rain-clearance')return r.blocked&&r.recovered&&r.out.length===12&&r.out.every(x=>x.bad===0&&x.spawned>0&&x.pool===3&&x.count);
  if(name==='pickup-clearance')return r.length===36&&r.every(x=>x.bad===0&&x.deterministic&&x.finite&&x.preserved&&x.n===(['farm','snow','space'].includes(x.id)?14:24));
  if(name==='prop-clearance')return r.back===96&&r.out.every(x=>x.props===96&&x.overlaps===0&&x.preserved&&x.visible&&x.finite);
  if(name==='bush-classification')return r.every(x=>x.bad===0);
