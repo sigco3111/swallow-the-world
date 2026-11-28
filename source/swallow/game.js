@@ -199,7 +199,92 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       G.props.forEach((o) => { for (let t = 0; t < 60; t++) { const x = (R() - 0.5) * 2 * 16.5, z = (R() - 0.5) * 2 * 16.5; const mn = Math.min(Math.abs(x), Math.abs(z)), mx = Math.max(Math.abs(x), Math.abs(z)); if (mn < 2.9 && mx > 7.7) continue; if (Math.hypot(x, z) < 2.6) continue; if (plazaBlds.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 3.0)) continue; putO(o, x, z, R() * 6.28); return; } hideO(o); });
     },
   };
-  const MAPS = { park: parkMap, plaza: plazaMap };
+
+  // ---- three more maps. Each repaints the floor and re-places the whole pool with its own geometry; the pools keep their total, so growth material stays the same
+  const putAll = (arr, pts) => arr.forEach((o, i) => { const p = pts[i]; if (p) putO(o, p[0], p[1], p[2] || 0); else hideO(o); });
+  const scatter = (arr, R, lim, ok) => arr.forEach((o) => { for (let t = 0; t < 80; t++) { const x = (R() - 0.5) * 2 * lim, z = (R() - 0.5) * 2 * lim; if (Math.hypot(x, z) < 2.6 || !ok(x, z)) continue; putO(o, x, z, R() * 6.28); return; } hideO(o); });
+  // 1) parking-lot complex: asphalt with bay rows, a store block on the north edge
+  const lotB = [], lotCar = [];
+  const lotMap = {
+    id: 'lot', rb: 12, bad: (x, z) => z < -14 || Math.abs(x) > 15.2 || z > 14.6,
+    inCl: (x, z) => lotB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.6) || lotCar.some(([cx, cz]) => Math.abs(x - cx) < 0.9 && Math.abs(z - cz) < 1.5),
+    paint: () => {
+      const H = FS / 2; rectF(-H, -H, H, H, '#7db35e'); rectF(-17.6, -17.6, 17.6, 17.6, '#5a5e66'); rectF(-17.6, -17.6, 17.6, -14, '#d9d3c5');
+      c2.strokeStyle = 'rgba(255,255,255,.8)'; c2.lineWidth = 0.1 * ppm;
+      for (const zc of [-12.6, -5.4, 5.4, 12.6]) for (let x = -15.2; x <= 15.2; x += 2) { if (Math.abs(x) < 3.2) continue; c2.beginPath(); c2.moveTo(PX / 2 + x * ppm, PX / 2 + (zc - 1.5) * ppm); c2.lineTo(PX / 2 + x * ppm, PX / 2 + (zc + 1.5) * ppm); c2.stroke(); }
+      c2.strokeStyle = '#f2d04a'; c2.lineWidth = 0.12 * ppm; c2.setLineDash([1 * ppm, 0.8 * ppm]); c2.beginPath(); c2.moveTo(0, PX / 2); c2.lineTo(PX, PX / 2); c2.moveTo(PX / 2, PX * 0.12); c2.lineTo(PX / 2, PX); c2.stroke(); c2.setLineDash([]);
+      c2.fillStyle = '#e6dfce'; c2.beginPath(); c2.arc(PX / 2, PX / 2, 2.2 * ppm, 0, 6.2832); c2.fill(); c2.strokeStyle = '#a9a18c'; c2.lineWidth = 0.12 * ppm; c2.stroke();
+    },
+    place: () => {
+      const G = MAP_GROUPS, R = rnd(211); lotB.length = 0; lotCar.length = 0;
+      const lb = [...Array.from({ length: 7 }, (_, i) => [-12.6 + i * 4.2, -16.2, 0]), ...Array.from({ length: 7 }, (_, i) => [-12.6 + i * 4.2, 16.4, Math.PI]), ...[-1, 1].flatMap((sg) => [-4.6, 0, 4.6].map((z) => [sg * 16.8, z, sg * 1.57]))];
+      putAll(G.blds, lb); G.blds.forEach((o) => { if (!o.mh) lotB.push([o.x, o.z]); });
+      G.lm.forEach(hideO);
+      const pts = []; for (const zc of [-12.6, -5.4, 5.4, 12.6]) for (const sg of [-1, 1]) for (let k = 0; k < 6; k++) pts.push([sg * (4 + k * 2), zc, zc < 0 ? 0 : Math.PI]);
+      G.cars.forEach((o, i) => { const p = pts[i]; if (p && R() < 0.95) { putO(o, p[0], p[1], p[2]); lotCar.push([p[0], p[1]]); } else hideO(o); });
+      putAll(G.cl1, G.cl1.map((_, i) => [-14 + (i % 3) * 1.9, -1.2 + Math.floor(i / 3) * 2.4, 1.57])); putAll(G.cl2, G.cl2.map((_, i) => [14 - (i % 3) * 1.9, -1.2 + Math.floor(i / 3) * 2.4, 1.57]));
+      for (const o of G.cl1.concat(G.cl2)) if (!o.mh) lotB.push([o.x, o.z]);
+      putAll(G.poles, [-12, -4, 4, 12].flatMap((x) => [[x, -9, 0], [x, 9, 0]]));
+      G.misc.forEach((o, i) => putO(o, -6 + i * 4, -14.6, 0));
+      scatter(G.props, R, 15.5, (x, z) => z > -13.6 && !lotCar.some(([cx, cz]) => Math.abs(x - cx) < 1 && Math.abs(z - cz) < 1.7) && !lotB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2));
+    },
+  };
+  // 2) harbor warehouse: water along the south edge with a pier, warehouse rows, container stacks
+  const harB = [];
+  const harborMap = {
+    id: 'harbor', rb: 11, bad: (x, z) => z > 8.4 || (z < -12.6 && Math.abs(x) > 3) || Math.abs(x) > 16.4,
+    inCl: (x, z) => harB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.7),
+    paint: () => {
+      const H = FS / 2; rectF(-H, -H, H, H, '#3f7fb0'); rectF(-17.6, -17.6, 17.6, 9.2, '#b9b6ac');
+      rectF(-17.6, 9.2, 17.6, 9.7, '#8c8a82'); rectF(-1.6, 9.2, 1.6, 17.6, '#9a7b52');
+      c2.strokeStyle = 'rgba(255,255,255,.5)'; c2.lineWidth = 0.08 * ppm; for (let z = 10.2; z < 17.4; z += 1.2) { c2.beginPath(); c2.moveTo(PX / 2 - 1.6 * ppm, PX / 2 + z * ppm); c2.lineTo(PX / 2 + 1.6 * ppm, PX / 2 + z * ppm); c2.stroke(); }
+      c2.strokeStyle = '#f2d04a'; c2.lineWidth = 0.14 * ppm; c2.setLineDash([1.2 * ppm, 0.9 * ppm]); c2.beginPath(); c2.moveTo(PX * 0.05, PX / 2 + 2.2 * ppm); c2.lineTo(PX * 0.95, PX / 2 + 2.2 * ppm); c2.stroke(); c2.setLineDash([]);
+      rectF(-17.6, -14.6, 17.6, -11.6, '#9b9890'); c2.fillStyle = 'rgba(255,255,255,.35)'; for (let x = -16; x < 16; x += 3.2) c2.fillRect(PX / 2 + x * ppm, PX / 2 - 13.3 * ppm, 1.6 * ppm, 0.12 * ppm);
+    },
+    place: () => {
+      const G = MAP_GROUPS, R = rnd(307); harB.length = 0;
+      const wp = []; for (let i = 0; i < 6; i++) { wp.push([-13 + i * 5.2, -16.2, 0]); } for (let i = 0; i < 6; i++) wp.push([-14 + i * 5.6, -8.2, 0]); for (const sg of [-1, 1]) for (let k = 0; k < 4; k++) wp.push([sg * 16.8, -3 + k * 4, sg * 1.57]);
+      putAll(G.blds, wp); G.blds.forEach((o) => { if (!o.mh) harB.push([o.x, o.z]); }); G.lm.forEach(hideO);
+      putAll(G.cl1, G.cl1.map((_, i) => [-15 + (i % 3) * 2.0, 0.5 + Math.floor(i / 3) * 2.2, 0])); putAll(G.cl2, G.cl2.map((_, i) => [8 + (i % 3) * 2.0, 3 + Math.floor(i / 3) * 2.2, 0]));
+      for (const o of G.cl1.concat(G.cl2)) if (!o.mh) harB.push([o.x, o.z]);
+      putAll(G.cars, G.cars.map((_, i) => i < 36 ? [-14.3 + (i % 12) * 2.6, [-3.6, 5.6, -12.9][Math.floor(i / 12)], Math.floor(i / 12) === 1 ? -1.57 : 1.57] : null));
+      putAll(G.poles, [-12, -6, 0, 6, 12].flatMap((x) => [[x, 8.7, 0], [x, -11, 0]]));
+      G.misc.forEach((o, i) => putO(o, -10 + i * 5, -10.4, 0));
+      scatter(G.props, R, 15.8, (x, z) => z < 8 && z > -11 && !harB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.6));
+    },
+  };
+  // 3) downtown: a 3x3 block grid, the middle cell is an open square, buildings fill the other cells, cars on the streets
+  const townB = [];
+  const blockOf = (v) => { const a = Math.abs(v); return a < 4.4 ? 0 : a > 6.8 && a < 11.4 ? 1 : a > 13.8 ? 2 : -1; };   // -1 street
+  const townMap = {
+    id: 'town', rb: 13, bad: (x, z) => { const bx = blockOf(x), bz = blockOf(z); return bx !== -1 && bz !== -1 && !(bx === 0 && bz === 0) || Math.abs(x) > 17 || Math.abs(z) > 17; },
+    inCl: (x, z) => townB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.7),
+    paint: () => {
+      const H = FS / 2; rectF(-H, -H, H, H, '#6f757d');
+      const cells = [[-17.6, -13.8], [-11.4, -6.8], [-4.4, 4.4], [6.8, 11.4], [13.8, 17.6]];
+      for (const [x0, x1] of cells) for (const [z0, z1] of cells) rectF(x0, z0, x1, z1, (x0 === -4.4 && z0 === -4.4) ? '#c9c3b2' : '#a8a79f');
+      rectF(-4.4, -4.4, 4.4, 4.4, '#c9c3b2'); c2.fillStyle = '#7fae60'; c2.beginPath(); c2.arc(PX / 2, PX / 2, 2.6 * ppm, 0, 6.2832); c2.fill();
+      c2.strokeStyle = '#f2d04a'; c2.lineWidth = 0.12 * ppm; c2.setLineDash([1 * ppm, 0.8 * ppm]);
+      for (const v of [-12.6, -5.6, 5.6, 12.6]) { c2.beginPath(); c2.moveTo(PX / 2 + v * ppm, 0); c2.lineTo(PX / 2 + v * ppm, PX); c2.moveTo(0, PX / 2 + v * ppm); c2.lineTo(PX, PX / 2 + v * ppm); c2.stroke(); }
+      c2.setLineDash([]);
+    },
+    place: () => {
+      const G = MAP_GROUPS, R = rnd(419); townB.length = 0;
+      const cx = [-9.1, 9.1, -15.7, 15.7], pts = [];
+      for (const x of [-9.1, 0, 9.1, -15.7, 15.7]) for (const z of [-9.1, 0, 9.1, -15.7, 15.7]) { if (x === 0 && z === 0) continue; if ((Math.abs(x) > 12 && Math.abs(z) > 12) || (Math.abs(x) < 1 || Math.abs(z) < 1) && (Math.abs(x) > 12 || Math.abs(z) > 12)) continue; pts.push([x, z]); }
+      const bp = []; for (const [x, z] of pts) { bp.push([x - 1.6, z - 1.6, 0], [x + 1.6, z - 1.6, 0], [x - 1.6, z + 1.6, Math.PI], [x + 1.6, z + 1.6, Math.PI]); }
+      putAll(G.blds, bp.filter((p) => !(Math.abs(p[0]) < 4.4 && Math.abs(p[1]) < 4.4))); G.blds.forEach((o) => { if (!o.mh) townB.push([o.x, o.z]); });
+      G.lm.forEach((o, i) => { putO(o, [3, -3, 3, -3][i], [3, 3, -3, -3][i], i); townB.push([o.x, o.z]); });
+      const cp = []; for (const v of [-12.6, -5.6, 5.6, 12.6]) for (let k = 0; k < 8; k++) { const a = -14 + k * 4; cp.push([a, v + 0.8, 1.57], [v + 0.8, a, 0]); }
+      G.cars.forEach((o, i) => { const p = cp[i]; if (p && R() < 0.85) putO(o, p[0], p[1], p[2]); else hideO(o); });
+      putAll(G.cl1, G.cl1.map((_, i) => [-3 + (i % 3) * 1.2, 5.6 + Math.floor(i / 3) * 0, 0].slice(0, 3))); putAll(G.cl2, G.cl2.map((_, i) => [3 - (i % 3) * 1.2, -5.6, 0]));
+      for (const o of G.cl1.concat(G.cl2)) if (!o.mh) townB.push([o.x, o.z]);
+      putAll(G.poles, [-4.8, 4.8].flatMap((a) => [-12, -6, 6, 12].flatMap((b) => [[a, b, 0], [b, a, 0]])));
+      G.misc.forEach((o, i) => putO(o, -2 + i * 2, 0, 0));
+      scatter(G.props, R, 16, (x, z) => (blockOf(x) === -1 || blockOf(z) === -1) && !townB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.2));
+    },
+  };
+  const MAPS = { park: parkMap, plaza: plazaMap, lot: lotMap, harbor: harborMap, town: townMap };
   const switchMap = (id) => { const nm = MAPS[id] || parkMap; if (nm === MAP && MAP.__on) { MAP.place(); return; } MAP = nm; MAP.__on = true; for (const k in MAPS) if (MAPS[k] !== MAP) MAPS[k].__on = false; c2.setLineDash([]); MAP.paint(); ftex.needsUpdate = true; MAP.place(); };
   MAP = parkMap; g_switchMap = switchMap;
   // spike bombs: dark red spiky balls with a red floor ring; swallowing one shrinks the hole by 12% (own PRNG, layout unchanged)

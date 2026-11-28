@@ -16,9 +16,10 @@ const OBJ = { size: '지름', eat: '삼키기', score: '점수', gems: '보석' 
 const MP = {   // interim map variants (floor tint, kept share, clusters, landmarks, pickup counts); separate-geometry maps replace these one by one
   park: { tint: 0xbff0b8, keep: { prop: 1, car: 0.5 }, orbs: 8, bombs: 0, gems: 3, mags: 1, rain: 0, cl: [], lm: false },
   alley: { id: 'plaza', keep: { prop: 1, car: 1 }, orbs: 9, bombs: 2, gems: 5, mags: 2, rain: 0, cl: [1], lm: false },
-  lot: { tint: 0xb8d0ff, keep: { prop: 0.6, car: 1 }, orbs: 10, bombs: 4, gems: 4, mags: 2, rain: 1, cl: [1], lm: false },
-  yard: { tint: 0xffbea0, orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [2], lm: false },
-  town: { tint: 0xdcc8ff, orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
+  lot: { id: 'lot', orbs: 10, bombs: 4, gems: 4, mags: 2, rain: 1, cl: [1, 2], lm: false },
+  yard: { id: 'harbor', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: false },
+  town: { id: 'town', orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
+  park2: { id: 'park', keep: { prop: 1, car: 1 }, orbs: 10, bombs: 6, gems: 5, mags: 3, rain: 3, cl: [1, 2], lm: true },
 };
 const G12 = { n: '성장 x1.2', grow: 1.2 }, G13 = { n: '성장 x1.3', grow: 1.3 };
 const STORY = [
@@ -32,7 +33,7 @@ const STORY = [
   { n: '공사장 비상', map: 'yard', obj: 'size', goal: 10, time: 110, seed: 42, mod: G12, intro: '공사장에서 폭탄이 쏟아져요. 물탱크와 쓰레기통을 삼켜 힘을 모으세요. 성장이 조금 빨라요.', outro: '공사장도 말끔해졌어요. 이제 도심으로 가요.' },
   { n: '도심 입성', map: 'town', obj: 'size', goal: 11, time: 120, seed: 51, mod: G12, intro: '도심에 들어왔어요. 큰 건물이 보이면 먼저 작은 것으로 힘을 키우세요.', outro: '도심이 눈앞에 있어요.' },
   { n: '도심 대소동', map: 'town', obj: 'score', goal: 6000, time: 120, seed: 52, mod: G12, intro: '도심을 휩쓸어 6000점을 만드세요. 보석과 큰 건물이 큰 점수를 줘요.', outro: '도심이 들썩였어요. 마지막 준비를 해요.' },
-  { n: '돌아온 공원', map: 'town', obj: 'size', goal: 11, time: 100, seed: 53, mod: G13, intro: '처음의 공원으로 돌아왔어요. 이제 시간이 짧아요. 처음보다 훨씬 빨리 커야 해요.', outro: '공원이 작아 보여요. 이제 세상 끝으로.' },
+  { n: '돌아온 공원', map: 'park2', obj: 'size', goal: 11, time: 100, seed: 53, mod: G13, intro: '처음의 공원으로 돌아왔어요. 이제 시간이 짧아요. 처음보다 훨씬 빨리 커야 해요.', outro: '공원이 작아 보여요. 이제 세상 끝으로.' },
   { n: '세상 끝 회오리', map: 'town', obj: 'size', goal: 15, time: 150, seed: 54, mod: G13, intro: '마지막 장이에요. 공원 한가운데 큰 건물까지 모두 삼켜서 세상 끝에 닿으세요.', outro: '회오리는 세상 끝까지 닿았어요. 이야기는 여기서 끝나요.' },
 ];
 const STK = 'swallow-story-v1';
@@ -157,7 +158,7 @@ const renderStages = () => {
   $('sgl').innerHTML = h; $('sgt').innerHTML = '<b>' + (stage + 1) + '장 ' + STORY[stage].n + '</b><br>' + STORY[stage].intro + '<br><span>' + STORY[stage].time + '초 · 목표 ' + objText(STORY[stage]) + (STORY[stage].mod ? ' · ' + STORY[stage].mod.n : '') + '</span>';
   document.querySelectorAll('.sg').forEach((b) => { b.onclick = () => { stage = +b.dataset.i; renderStages(); }; });
 };
-const MAPLIST = [{ id: 'park', n: '공원' }, { id: 'plaza', n: '중앙 광장' }];   // free-mode picker; new maps are appended here
+const MAPLIST = [{ id: 'park', n: '공원' }, { id: 'plaza', n: '중앙 광장' }, { id: 'lot', n: '주차장 단지' }, { id: 'harbor', n: '항구 창고' }, { id: 'town', n: '시가지' }];   // free-mode picker; new maps are appended here
 let freeMap = 'park'; try { const s = localStorage.getItem('swallow-map'); if (MAPLIST.some((q) => q.id === s)) freeMap = s; } catch {}
 const mpick = document.createElement('div'); mpick.id = 'mpick'; mpick.className = 'row'; mpick.style.display = 'none';
 mpick.innerHTML = '<span>맵</span>' + MAPLIST.map((q) => '<button type="button" class="mp" data-id="' + q.id + '">' + q.n + '</button>').join('');
