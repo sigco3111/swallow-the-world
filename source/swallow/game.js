@@ -882,7 +882,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       }
       if (o.st === 2) continue;
       advanceLife(o,dt);
-      if (o.pat && o.st === 0) { const d = Math.sin(performance.now() / 1000 * o.pat.w + o.pat.ph) * o.pat.a; o.m.position.x = Math.max(-10.2, Math.min(10.2, o.x + d * o.pat.vx)); o.m.position.z = Math.max(-10.2, Math.min(10.2, o.z + d * o.pat.vz)); }
+      if (o.pat && o.st === 0) { const d = Math.sin(performance.now() / 1000 * o.pat.w + o.pat.ph) * o.pat.a; const nx=Math.max(-14,Math.min(14,o.x+d*o.pat.vx)),nz=Math.max(-14,Math.min(14,o.z+d*o.pat.vz));const steps=Math.max(1,Math.ceil(Math.hypot(nx-o.m.position.x,nz-o.m.position.z)/.2));let clear=true;for(let k=1;k<=steps;k++){const x=o.m.position.x+(nx-o.m.position.x)*k/steps,z=o.m.position.z+(nz-o.m.position.z)*k/steps;if(MAP.bad(x,z,Math.max(Math.abs(x),Math.abs(z)))||(g.pickupBounds||[]).some(b=>x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z)){clear=false;break;}}if(clear){o.m.position.x=nx;o.m.position.z=nz;} }
       const dx = g.px - o.m.position.x, dz = g.pz - o.m.position.z, d = Math.hypot(dx, dz);
       if (o.fixed) { if (o.s <= g.R * 0.45 && d < g.R * 0.5) { o.st = 1; o.t = 0; } continue; }
       if (o.s <= g.R * 0.45) { const mg = g.magnet > 0 && o.cat !== 'bomb'; const reach = g.R * (mg ? 5 : 1.9); if (d < reach) { const p = 1 - d / reach, f = (mg ? 18 : 9) * p * p * dt; o.m.position.x += dx / (d || 1) * f - dz / (d || 1) * f * 0.5; o.m.position.z += dz / (d || 1) * f + dx / (d || 1) * f * 0.5; } if (d < g.R * 0.5) { o.st = 1; o.t = 0; } }
@@ -940,6 +940,22 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     const rg2 = rnd(9191 + seed * 53); const gl = objs.filter((q) => q.cat === 'gem'); gl.forEach((q) => { q.x = 99; q.z = 99; }); for (const o of gl) { let x, z, c, ok; do { x = (rg2() - 0.5) * 2 * 14; z = (rg2() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !(MAP.bad(x, z, c) || Math.hypot(x, z) < 4 || inCl(x, z)) && orbs.every((q) => Math.hypot(q.x - x, q.z - z) > 2) && bombs.every((q) => Math.hypot(q.x - x, q.z - z) > 2.5) && gl.every((q) => q === o || Math.hypot(q.x - x, q.z - z) > 5); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); } };
   const _rl = g.relayout; g.relayout = (seed = 0) => { _rl(seed); const rm = rnd(3131 + seed * 71); const others = objs.filter((q) => q.cat === 'orb' || (q.cat === 'bomb' && !q.rain) || q.cat === 'gem'); const ml = objs.filter((q) => q.cat === 'mag'); ml.forEach((q) => { q.x = 99; q.z = 99; });
     for (const o of ml) { let x, z, c, ok; do { x = (rm() - 0.5) * 2 * 14; z = (rm() - 0.5) * 2 * 14; c = Math.max(Math.abs(x), Math.abs(z)); ok = !(MAP.bad(x, z, c) || Math.hypot(x, z) < 4 || inCl(x, z)) && others.every((q) => Math.hypot(q.x - x, q.z - z) > 2.5) && ml.every((q) => q === o || Math.hypot(q.x - x, q.z - z) > 6); } while (!ok); o.x = x; o.z = z; o.m.position.set(x, o.y, z); } };
+  // Old pickup exclusions used landmark centres, not the loaded meshes. Keep
+  // seeded positions when safe, otherwise find a nearby visible approach space.
+  const _pickupLayout=g.relayout;
+  g.relayout=(seed=0)=>{
+    _pickupLayout(seed);
+    const boxes=objs.filter(o=>!o.off&&!o.mh&&!o.resident&&!o.route&&o.fixed&&o.s>.5&&o.h>.65&&!['orb','gem','bomb','mag'].includes(o.cat)).map(o=>{const scale=o.m.scale.clone(),position=o.m.position.clone();o.m.scale.setScalar(o.sc);o.m.position.set(o.x,o.y||0,o.z);const b=new THREE.Box3().setFromObject(o.m).expandByScalar(.65);o.m.scale.copy(scale);o.m.position.copy(position);return b;});
+    g.pickupBounds=boxes;
+    const used=[];
+    for(const cat of ['orb','bomb','gem','mag'])for(const o of objs.filter(o=>o.cat===cat&&!o.rain&&!o.off)){
+      const gap=q=>cat==='mag'?2.5:cat==='gem'?(q.cat==='gem'?5:q.cat==='bomb'?2.5:2):cat==='bomb'?2.2:1.15;
+      const safe=(x,z)=>Math.abs(x)<=14&&Math.abs(z)<=14&&Math.hypot(x,z)>=(cat==='orb'?3.2:cat==='bomb'?4.5:4)&&!MAP.bad(x,z,Math.max(Math.abs(x),Math.abs(z)))&&!boxes.some(b=>x>b.min.x&&x<b.max.x&&z>b.min.z&&z<b.max.z)&&used.every(q=>Math.hypot(q.x-x,q.z-z)>gap(q));
+      let x=o.x,z=o.z,found=safe(x,z);
+      for(let ring=1;!found&&ring<=112;ring++){const radius=ring*.25,n=Math.max(16,Math.ceil(radius*16));for(let k=0;k<n;k++){const a=k/n*Math.PI*2+seed*.07,cx=o.x+Math.cos(a)*radius,cz=o.z+Math.sin(a)*radius;if(safe(cx,cz)){x=cx;z=cz;found=true;break;}}}
+      if(found){o.x=x;o.z=z;o.m.position.set(x,o.y||0,z);}used.push(o);
+    }
+  };
   g.relayout(0);
   g.setMod = (m) => { g.startR = m.startR || 0.9; g.growMul = m.grow || 1; g.speedMul = m.speed || 1; g.scoreMul = m.score || 1; };
   g.setMode = (time, goalDiam) => { g.cfgTime = time; g.timeLimit = time; g.goal = goalDiam / 2; };
