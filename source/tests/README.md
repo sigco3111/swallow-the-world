@@ -37,3 +37,5 @@ Campaign bots demonstrate simulation reachability with full map knowledge. They 
 ## Resident activity diagnostic
 
 `node tests/run-regression.mjs resident-activities` runs the first five maps for 180 simulated seconds, with the player away from residents and test time/goal set to 1000. It checks expanded fixture bounds, resident spacing, activity entry and return to walking, pause/restart, removed anchors and map roundtrips. Activity counts are reported, not assumed to include every resident. Residents without a safe activity destination keep walking. This is not ordinary play or a mobile performance test.
+
+`node tests/run-regression.mjs bush-classification` checks that every visible bush across all 12 maps remains a fixed prop with no vehicle route during a five-second isolated run. The player is held away. Earlier stored statistics are not rewritten.

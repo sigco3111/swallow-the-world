@@ -75,7 +75,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     const m = L.wrap.clone(true); m.scale.setScalar(sc); m.position.set(x, 0, z); m.rotation.y = rotY;
     const s = L.fx * sc / 2, h = L.fy * sc, vh = Math.min(Math.max(h, s * 0.8), s * 2.6);
     if (tier === 0) m.traverse((q) => { if (q.isMesh) q.castShadow = false; });
-    el.arena.group.add(m); objs.push({ name, cat: /^car|^truck|^taxi|^police|^bus|^van|^sedan|^suv|^tractor|^garbage/.test(name) ? 'car' : /^building|^house|^shop|^skyscraper|^apartment|^watertower|^dumpster/.test(name) ? 'bld' : 'prop', m, s, h, vh, sc, fixed: tier === 2 || /^(watertower|dumpster|streetlight|trafficlight)/.test(name), st: 0, t: 0, x, z, tier });
+    el.arena.group.add(m); objs.push({ name, cat: /^car|^truck|^taxi|^police|^bus(?:_|$)|^van|^sedan|^suv|^tractor|^garbage/.test(name) ? 'car' : /^building|^house|^shop|^skyscraper|^apartment|^watertower|^dumpster/.test(name) ? 'bld' : 'prop', m, s, h, vh, sc, fixed: tier === 2 || /^(watertower|dumpster|streetlight|trafficlight)/.test(name), st: 0, t: 0, x, z, tier });
   };
   if (modelsOk) {
     const PARK = ['firehydrant', 'bench', 'bush', 'bush', 'trash_A', 'trash_B', 'box_A', 'box_B'];
