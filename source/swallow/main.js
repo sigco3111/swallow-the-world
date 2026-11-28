@@ -45,6 +45,20 @@ const STORY = [
 const STK = 'swallow-story-v1';
 const finiteNonnegative = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const storyLoad = () => { let s = null; try { s = JSON.parse(localStorage.getItem(STK)); } catch {} const values = (a, stars) => Array.from({length:STORY.length}, (_, i) => finiteNonnegative(a?.[i]) ? (stars ? Math.min(3, Math.floor(a[i])) : a[i]) : 0); return {v:1, stars:values(Array.isArray(s?.stars) ? s.stars : [], true), best:values(Array.isArray(s?.best) ? s.best : [], false)}; };
+const RETRY=[
+ '몽글: 별도 가끔 늦게 뜨는 법이지. 작은 물건부터 다시 모아 보자. 왕관은 이번에도 제외다!',
+ '두리: 통행증은 보류지만 벌금은 없어요. 개수가 목표니까 작은 물건을 여러 개 정리해 봐요.',
+ '두리: 출구는 아직 좁네요. 작은 물건으로 몸집을 키운 뒤 아까 못 먹던 차로 돌아와요.',
+ '모모: 보석 수색을 잠시 중단합니다. 다음에는 보라색 신호부터. 빨간색은 수리비입니다.',
+ '모모: 배송 지연 처리 완료. 작은 화물부터 정리하면 큰 상자도 열립니다. 반품은 여전히 불가합니다.',
+ '두리: 점심 종이 먼저 울렸네요. 작은 자재를 연속으로 삼키면 점수가 더 올라요. 도시락은 지켰어요.',
+ '몽글: 자유이용권은 재발급해 주마. 큰 기구 하나보다 작은 물건 여러 개를 즐겨 보거라!',
+ '밀리: 모닥불은 내가 지킬게. 버섯과 장작부터 천천히 키워 봐. 강아지도 응원하고 있어!',
+ '모모: 주유소 휴게 시간입니다. 작은 물건부터 먹고 큰 설비로 돌아오세요. 모래는 식사에 안 셉니다.',
+ '밀리: 수확 축제는 내일도 열려. 작은 수확물을 연속으로 모아 점수를 올려 보자. 식비 장부는 내가 맡을게.',
+ '두리: 눈길에서는 쉬었다 가도 돼요. 작은 장작부터 커지면 눈사람 경비원도 길을 비켜 줄 거예요.',
+ '몽글: 발사는 연기할 수 있어도 저녁은 못 미루지. 작은 화물부터 다시 자라 보자. 별들은 기다려 준단다.'
+];
 const storyStars = (win, left, time) => (!win ? 0 : left >= time * 0.55 ? 3 : left >= time * 0.3 ? 2 : 1);
 const objText = (S) => S.obj === 'size' ? '지름 ' + S.goal + 'm' : S.obj === 'eat' ? '삼키기 ' + S.goal + '개' : S.obj === 'score' ? S.goal + '점' : '보석 ' + S.goal + '개';
 const nextStage = () => { const s = storyLoad(); let i = 0; while (i < STORY.length - 1 && s.stars[i] > 0) i++; return i; };
@@ -107,7 +121,7 @@ function record(s) {
   if (mode === 5) { run.stage = cfg.stage; }
   addRun(p, run); runs.push(run); const ok = store(runs) & setKey(KEYP, p);
   let storyBit = '', starsHtml = '';
-  if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); setKey(STK, sd); storyBit = run.win ? (cfg.stage + 1) + '장 클리어' + (st > had && had > 0 ? ' · 별 갱신' : '') : ''; starsHtml = run.win ? '<div class="stars">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></div>' : ''; $('story').textContent = run.win ? STORY[k].outro : ''; $('next').style.display=run.win?'inline-block':'none';$('next').textContent=k<STORY.length-1?'다음 장으로':'회차 도전으로 계속'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
+  if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); setKey(STK, sd); storyBit = run.win ? (cfg.stage + 1) + '장 클리어' + (st > had && had > 0 ? ' · 별 갱신' : '') : ''; starsHtml = run.win ? '<div class="stars">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></div>' : ''; $('story').textContent = run.win ? STORY[k].outro : RETRY[k]; $('next').style.display=run.win?'inline-block':'none';$('next').textContent=k<STORY.length-1?'다음 장으로':'회차 도전으로 계속'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
   let nrBit = ''; pkE.style.display = 'none'; $('again').style.display = ''; $('again').textContent = '다시 하기';
   if (mode === 6) { if (run.win) { NR.best = Math.max(NR.best, NR.round); NR.round++; NR.pend = true; NR.map = MAPLIST[(Math.random() * MAPLIST.length) | 0].id; NR.seed = 1 + ((Math.random() * 996) | 0); nrBit = (NR.round - 1) + '회차 클리어'; if (['s', 't', 'g'].every((k) => NR.b[k] >= NRCAP)) NR.pend = false; pkE.style.display = NR.pend ? 'block' : 'none'; $('again').style.display = NR.pend ? 'none' : ''; $('again').textContent = '다음 회차 시작'; } else { nrBit = NR.round + '회차에서 종료 · 최고 ' + NR.best + '회차'; const keep = NR.best, kb = NR.b; NR = nrNew(); NR.best = keep; NR.b = kb; $('again').textContent = '새 회차 도전'; } nrSave(); nrRefresh(); }
   const bits = [];
