@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FIELD_NOTES } from './field-notes.js';
 import { createElements } from '../elements.js';
 import MODEL_BOUNDS from './model-bounds.json';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -946,7 +947,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // random object layout (multi-round mode): props, poles, cars and misc swap places among themselves (same objects, so the growth material is unchanged); buildings and landmarks stay, since pickup placement depends on them. Call after setMap, before restart.
   g.shuffleObjs = (seed) => { const R = rnd(31337 + seed * 17); for (const k of ['props', 'poles', 'cars', 'misc']) { const L = (MAP_GROUPS[k] || []).filter((o) => !o.mh && !o.off); const P = L.map((o) => [o.x, o.z, o.m.rotation.y]); for (let i = P.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [P[i], P[j]] = [P[j], P[i]]; } L.forEach((o, i) => putO(o, P[i][0], P[i][1], P[i][2])); } tidyProps();configureLife(MAP.id);configureActivities(MAP.id);configureDistrictWorkers(); };
   g.setMap = (m = {}) => {
-    g_switchMap(m.id || 'park'); tidyProps(); configureLife(m.id||'park'); g.exploration=districtPlan(m.id||'park').map(d=>({...d,found:false}));
+    g_switchMap(m.id || 'park'); tidyProps(); configureLife(m.id||'park'); g.exploration=districtPlan(m.id||'park').map((d,i)=>({...d,note:FIELD_NOTES[m.id]?.[i],found:false}));
     const ei=['forest','desert','farm','snow','space'].indexOf(MAP.id);g.mapLimit=ei<0?20:24+ei*3;
     for(const o of MAP_GROUPS.extensions){o.mh=o.ext!==MAP.id;if(!o.mh)putO(o,o.x0,o.z0,o.ry0);}
     if(ei>=0){const lim=g.mapLimit,roads=['#8b7c57','#bc9365','#c2a779','#b5d1df','#7b8c9a'],pads=['#6a8050','#c9a575','#91a95d','#c3dce9','#647887'];
