@@ -67,3 +67,5 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 `WIDTH=320 HEIGHT=568 node tests/run-regression.mjs hud-touch` checks the menu and exploration toggle minimum 44px height, no overlap with the expanded list, list bounds, pause/resume and unchanged run records. Repeat at 667x375 for short landscape. It is a layout and handler test, not a physical touch test.
 
 `WIDTH=320 HEIGHT=568 node tests/run-regression.mjs round-pending` loads an isolated stored pending bonus on a fresh page. It checks visible 44px options, the start gate, exact +0.24m summary, choosing +5 seconds, saved continuation and the next round's starting radius/time. It does not create the preceding win through natural play.
+
+`node tests/run-regression.mjs record-lifetime` forces 205 instant wins with fixed scores and times through the actual stats handler, then injects a synthetic version-1 profile. It checks lifetime totals beyond the 200-run recent-list cap and migration that preserves score/experience while rebuilding only trustworthy times. It uses isolated storage and is not campaign, elapsed-wall-time or performance evidence.
