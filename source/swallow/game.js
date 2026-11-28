@@ -133,16 +133,18 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     // amusement-park set (Kenney Coaster Kit, CC0): cl=5, only the amusement map places them
     { const TS = 0.344;   // exact track scale: ring math is done in kit units x 0.55 world scale (F*TS = 0.55)
       const amAdd = (name, x, z, rot, tier, s, vh) => { add(name.slice(3), x, z, rot, tier, tier === 2 ? TS : 0.95, tier === 2 ? TS : 1.1); const o = objs[objs.length - 1]; o.cl = 5; if (s) { o.s = s; o.vh = vh; } };
-      // ground-level steel circuit, rounded rectangle 11 x 8.8 world: counterclockwise, 4 large corners + 10 straights
-      amAdd('am:coaster-steel-straight', 3.3, 2.2, -Math.PI / 2, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', 1.1, 2.2, -Math.PI / 2, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', -1.1, 2.2, -Math.PI / 2, 2, 1.2, 1.2);
-      amAdd('am:coaster-steel-corner-large', -3.3, 2.2, -Math.PI / 2, 2, 1.4, 1.2);
-      amAdd('am:coaster-steel-straight', -5.5, 0, Math.PI, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', -5.5, -2.2, Math.PI, 2, 1.2, 1.2);
-      amAdd('am:coaster-steel-corner-large', -5.5, -4.4, Math.PI, 2, 1.4, 1.2);
-      amAdd('am:coaster-steel-straight', -3.3, -6.6, Math.PI / 2, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', -1.1, -6.6, Math.PI / 2, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', 1.1, -6.6, Math.PI / 2, 2, 1.2, 1.2);
-      amAdd('am:coaster-steel-corner-large', 3.3, -6.6, Math.PI / 2, 2, 1.4, 1.2);
-      amAdd('am:coaster-steel-straight', 5.5, -4.4, 0, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', 5.5, -2.2, 0, 2, 1.2, 1.2);
-      amAdd('am:coaster-steel-corner-large', 5.5, 0, 0, 2, 1.4, 1.2);
-      amAdd('am:coaster-train', 2.2, 2.2, -Math.PI / 2, 1, 0.8, 0.7);
+      // ground-level steel circuit, rounded rectangle 11 x 8.8 world: counterclockwise, 4 large corners + 10 straights.
+      // NOTE: the loader re-centers every model on its bbox, so joints chain by entry/exit points, not raw origins:
+      // straight spans +-1.1 from its center; corner entry offset (1.004,-1.196) dir +z, exit offset (-1.196,1.004) dir -x (scaled)
+      amAdd('am:coaster-steel-straight', 2.2, 2.2, -Math.PI / 2, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', 0, 2.2, -Math.PI / 2, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', -2.2, 2.2, -Math.PI / 2, 2, 1.2, 1.2);
+      amAdd('am:coaster-steel-corner-large', -4.496, 1.196, -Math.PI / 2, 2, 1.4, 1.2);
+      amAdd('am:coaster-steel-straight', -5.5, -1.1, Math.PI, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', -5.5, -3.3, Math.PI, 2, 1.2, 1.2);
+      amAdd('am:coaster-steel-corner-large', -4.496, -5.596, Math.PI, 2, 1.4, 1.2);
+      amAdd('am:coaster-steel-straight', -2.2, -6.6, Math.PI / 2, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', 0, -6.6, Math.PI / 2, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', 2.2, -6.6, Math.PI / 2, 2, 1.2, 1.2);
+      amAdd('am:coaster-steel-corner-large', 4.496, -5.596, Math.PI / 2, 2, 1.4, 1.2);
+      amAdd('am:coaster-steel-straight', 5.5, -3.3, 0, 2, 1.2, 1.2); amAdd('am:coaster-steel-straight', 5.5, -1.1, 0, 2, 1.2, 1.2);
+      amAdd('am:coaster-steel-corner-large', 4.496, 1.196, 0, 2, 1.4, 1.2);
+      amAdd('am:coaster-train', 1.1, 2.2, -Math.PI / 2, 1, 0.8, 0.7);
       // station and ride gates on the south side of the circuit
       amAdd('am:station', 2.2, 3.9, Math.PI, 1); amAdd('am:ride-entrance', 0.7, 3.9, Math.PI, 1); amAdd('am:ride-exit', 3.7, 3.9, Math.PI, 1);
       // queue zigzag west of the entrance
