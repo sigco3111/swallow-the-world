@@ -97,9 +97,11 @@ function record(s) {
   bits.forEach((b) => chips.push(['hi', b]));
   chips.push(['', '최고 연속 x' + run.combo]);
   if (mode !== 6) chips.push(['', '누적 ' + p.plays + '판']);
-  chips.push([lvOf(p.xp) > lvOf(xp0) ? 'hi' : 'xp', lvOf(p.xp) > lvOf(xp0) ? '레벨 업 ' + LV[lvOf(p.xp)][1] : '+' + gain(run) + ' 경험치']);
+  const lvUp = lvOf(p.xp) > lvOf(xp0);
+  if (!lvUp) chips.push(['xp', '+' + gain(run) + ' 경험치']);
   if (!ok) chips.push(['bad', '이 브라우저에서는 기록이 저장되지 않습니다']);
-  $('rec').innerHTML = starsHtml + '<div class="chips">' + chips.map(([k, t]) => '<span class="chip ' + k + '">' + t + '</span>').join('') + '</div>';
+  const lvHtml = lvUp ? '<div class="lvup" style="border-color:' + LV[lvOf(p.xp)][2] + '"><small>레벨 업!</small><b style="color:' + LV[lvOf(p.xp)][2] + '">' + LV[lvOf(p.xp)][1] + '</b><span>레벨 ' + (lvOf(p.xp) + 1) + (LV[lvOf(p.xp) + 1] ? ' · 다음 ' + LV[lvOf(p.xp) + 1][1] + '까지 경험치 ' + (LV[lvOf(p.xp) + 1][0] - p.xp) : ' · 최고 레벨') + '</span></div>' : '';
+  $('rec').innerHTML = starsHtml + lvHtml + '<div class="chips">' + chips.map(([k, t]) => '<span class="chip ' + k + '">' + t + '</span>').join('') + '</div>';
 }
 
 // per-mode dashboard: tab -1 is the overall view; tabs 0..6 follow MODES. Best score and best time come from the lifetime profile; counts, averages and the chart come from the stored recent runs (up to 200)
@@ -118,18 +120,24 @@ function dashMode(r, p) {
   if (md === 5) { const sd = storyLoad(); cards = [['클리어한 장', sd.stars.filter((v) => v > 0).length + ' / ' + STORY.length], ['별 합계', sd.stars.reduce((a, v) => a + v, 0) + ' / ' + STORY.length * 3], ['최고 점수', (n || bs) ? bs : '-'], ['플레이 (최근)', n + '회'], ['달성률 (최근)', n ? Math.round(w / n * 100) + '%' : '-'], ['최대 지름 (최근)', n ? fmt(Math.max(...rs.map((x) => x.diam)), 1) + 'm' : '-']]; }
   else if (md === 6) { cards = [['최고 회차', NR.best + '회차'], ['현재 회차', NR.round + '회차'], ['보너스 합', (NR.b.s + NR.b.t + NR.b.g) + ' / ' + NRCAP * 3], ['최고 점수', (n || bs) ? bs : '-'], ['플레이 (최근)', n + '회'], ['클리어 (최근)', w + '회']]; }
   else { cards = [['플레이 (최근)', n + '회'], ['달성률 (최근)', n ? Math.round(w / n * 100) + '%' : '-'], ['최고 점수', (n || bs) ? bs : '-'], ['평균 점수 (최근)', n ? Math.round(sum((x) => x.score) / n) : '-'], ['최대 지름 (최근)', n ? fmt(Math.max(...rs.map((x) => x.diam)), 1) + 'm' : '-'], ['최단 달성', bt != null ? fmt(bt, 1) + '초' : '-'], ['최고 연속 (최근)', n ? 'x' + Math.max(...rs.map((x) => x.combo || 0)) : '-'], ['평균 삼킴 (최근)', n ? Math.round(sum((x) => x.eaten) / n) + '개' : '-'], ['최근 10판 달성률', n ? Math.round(rs.slice(-10).filter((x) => x.win).length / Math.min(10, n) * 100) + '%' : '-']]; }
-  $('cards').innerHTML = cards.map(([a, b]) => '<div class="cd"><b>' + b + '</b><span>' + a + '</span></div>').join('');
+  $('cards').innerHTML = '<div class="dgrid">' + cards.map(([a, b]) => '<div class="cd"><b>' + b + '</b><span>' + a + '</span></div>').join('') + '</div>';
   const last = rs.slice(-14), mx = Math.max(1, ...last.map((x) => x.score));
   $('chart').innerHTML = last.length ? last.map((x) => '<i class="' + (x.win ? '' : 'l') + '" style="height:' + Math.max(4, x.score / mx * 100) + '%"></i>').join('') : '<span style="margin:auto;font-size:13px">이 모드의 기록이 아직 없습니다</span>';
   $('recent').innerHTML = (last.length ? TABN[md + 1] + ' 최근 점수 (파랑 달성, 빨강 시간 종료)<br>' + last.slice().reverse().slice(0, 6).map((x) => x.score + '점 · ' + fmt(x.diam, 1) + 'm · ' + (x.win ? '달성 ' + (okT(x) ? fmt(x.used, 1) + '초' : '시간 신뢰불가') : '시간 종료') + (x.mod ? ' · ' + x.mod : '')).join('<br>') : '') + '<br>* 점수와 시간 최고는 전체 기록, 나머지는 저장된 최근 기록 기준입니다.';
 }
 function dash() {
   prof = null; const r = load(), p = loadProf(), n = p.plays, dayNow = p.dayBest.day === today() && p.dayBest.rv === RV;
-  const cards = [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성' + (p.timePartial ? '*' : ''), p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['삼킨 물체', p.eaten + '개'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간' + (p.timePartial ? '*' : ''), Math.round(p.used / 60 * 10) / 10 + '분'], ['기본 최고', p.modeBest[0] || '-'], ['속전속결 최고', p.modeBest[1] || '-'], ['마라톤 최고', p.modeBest[2] || '-'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['소품 삼킴', p.prop + '개'], ['차량 삼킴', p.car + '개'], ['건물 삼킴', p.bld + '개'], ['시간 구슬', (p.orbs || 0) + '개'], ['폭탄 삼킴', (p.bombs || 0) + '개'], ['보석 삼킴', (p.gems || 0) + '개'], ['총 점수', p.score], ['판당 삼킨 물체', n ? Math.round(p.eaten / n) + '개' : '-'], ['세상 삼키기 최고', p.modeBest[4] || '-'], ['세상 삼키기 최단', p.modeTime[4] != null ? fmt(p.modeTime[4], 1) + '초' : '-'], ['최근 달성', r.filter((x) => x.win).length + '/' + r.length], ['이야기 클리어', storyLoad().stars.filter((v) => v > 0).length + '/' + STORY.length + '장'], ['이야기 별', storyLoad().stars.reduce((a, b) => a + b, 0) + '/' + STORY.length * 3], ['이야기 최고', p.modeBest[5] || '-'], ['자석 삼킴', (p.mags || 0) + '개'], ['달성 횟수', p.wins + '회'], ['시간 종료', (n - p.wins) + '회']];
+  const sd = storyLoad();
+  const secs = [
+    ['요약', [['플레이', n + '회'], ['달성', n ? Math.round(p.wins / n * 100) + '%' : '-'], ['최고 점수', n ? p.bestScore : '-'], ['평균 점수', n ? Math.round(p.score / n) : '-'], ['최대 지름', n ? fmt(p.bestDiam, 1) + 'm' : '-'], ['최단 달성' + (p.timePartial ? '*' : ''), p.bestTime != null ? fmt(p.bestTime, 1) + '초' : '-'], ['최고 연속', n ? 'x' + p.bestCombo : '-'], ['총 시간' + (p.timePartial ? '*' : ''), Math.round(p.used / 60 * 10) / 10 + '분'], ['판당 삼킨 물체', n ? Math.round(p.eaten / n) + '개' : '-'], ['총 점수', p.score]]],
+    ['진행', [['이야기 클리어', sd.stars.filter((v) => v > 0).length + '/' + STORY.length + '장'], ['이야기 별', sd.stars.reduce((a, b) => a + b, 0) + '/' + STORY.length * 3], ['이야기 최고', p.modeBest[5] || '-'], ['회차 최고', NR.best + '회차'], ['오늘의 도전 최고', dayNow && p.dayBest.score ? p.dayBest.score : '-'], ['세상 삼키기 최고', p.modeBest[4] || '-']]],
+    ['삼킴 분류', [['소품', p.prop + '개'], ['차량', p.car + '개'], ['건물', p.bld + '개']]],
+    ['아이템', [['시간 구슬', (p.orbs || 0) + '개'], ['폭탄', (p.bombs || 0) + '개'], ['보석', (p.gems || 0) + '개'], ['자석', (p.mags || 0) + '개']]],
+  ];
+  $('cards').innerHTML = secs.map(([t, cs]) => '<div class="dsec">' + t + '</div><div class="dgrid">' + cs.map(([a, b]) => '<div class="cd"><b>' + b + '</b><span>' + a + '</span></div>').join('') + '</div>').join('');
   const xp = p.xp, li = lvOf(xp), nx = LV[li + 1];
   $('lvl').innerHTML = '<b>' + LV[li][1] + '</b> · 레벨 ' + (li + 1) + '<br><span>경험치 ' + xp + (nx ? ' / 다음 ' + nx[0] : ' · 최고 레벨') + '</span>';
   $('lvl').style.borderColor = LV[li][2];
-  $('cards').innerHTML = cards.map(([a, b]) => '<div class="cd"><b>' + b + '</b><span>' + a + '</span></div>').join('');
   const last = r.slice(-14), mx = Math.max(1, ...last.map((x) => x.score));
   $('chart').innerHTML = last.length ? last.map((x) => '<i class="' + (x.win ? '' : 'l') + '" style="height:' + Math.max(4, x.score / mx * 100) + '%"></i>').join('') : '<span style="margin:auto;font-size:13px">아직 기록이 없습니다</span>';
   $('recent').innerHTML = last.length ? '최근 점수 (파랑 달성, 빨강 시간 종료)<br>' + last.slice().reverse().slice(0, 6).map((x, i) => (n - i) + '회차 ' + x.score + '점 · ' + fmt(x.diam, 1) + 'm · ' + (MODES[x.mode || 0].n + ' · ' + (x.win ? '달성 ' + (x.uv === 2 || !(x.orbs > 0) ? fmt(x.used, 1) + '초' : '시간 신뢰불가') : '시간 종료'))).join('<br>') : '';
@@ -143,7 +151,10 @@ const stats = (s) => {
   $('t').textContent = s.time + '초'; $('s').textContent = s.score + '점';
   $('fill').style.width = Math.max(0, Math.min(100, ob ? pr / cfg.target * 100 : (s.diam - 1.8) / (s.goal - 1.8) * 100)) + '%';
   $('sub').textContent = (ob ? OBJ[ob] + ' ' + pr + ' / 목표 ' + cfg.target + ' · ' + s.diam + 'm' : s.diam + 'm / 목표 ' + s.goal + 'm') + (cfg && cfg.mod ? ' · ' + cfg.mod.n : '') + (s.mag > 0 ? ' · 자석 ' + s.mag + '초' : '');
-  $('combo').textContent = s.msg ? s.msg : s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
+  const FICON = { orb: '●', mag: '◎', gem: '◆', bomb: '▲' };
+  if (s.msg) { const f = $('flash'); if (f.dataset.msg !== s.msg) { f.dataset.msg = s.msg; f.className = ''; f.innerHTML = '<i>' + (FICON[s.msgKind] || '●') + '</i>' + s.msg; f.className = 'show ' + (s.msgKind || ''); } } else { $('flash').className = ''; $('flash').dataset.msg = ''; }
+  $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
+  $('combo').className = s.combo > 1 ? 'on' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
   if (s.state !== 'play') { if (!saved) { saved = true; record(s); } $('et').textContent = s.state === 'win' ? '목표 달성!' : '시간 종료'; $('es').innerHTML = '<div class="tiles"><div><b>' + s.score + '</b><span>점수</span></div><div><b>' + s.diam + 'm</b><span>지름</span></div><div><b>' + s.eaten + '</b><span>삼킴</span></div></div><div class="res ' + s.state + '">' + (s.state === 'win' ? '남은 ' + s.time + '초' : ob ? '목표까지 ' + OBJ[ob] + ' ' + Math.max(0, cfg.target - pr) + (ob === 'eat' || ob === 'gems' ? '개' : '점') + ' 부족' : '목표까지 ' + Math.max(0, s.goal - s.diam).toFixed(1) + 'm 부족') + '</div>'; $('end').style.display = 'flex'; }
 };

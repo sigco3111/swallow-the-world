@@ -4,7 +4,7 @@
 <title>삼켜라, 세상 끝까지</title>
 <meta name="description" content="낮은 회오리를 움직여 물체를 삼키고 커지는 쿼터뷰 게임. 제한 시간 안에 목표 지름을 만드세요.">
 <style>
-@font-face{font-family:'Noto Sans KR Swallow';font-weight:700;font-display:swap;src:url('./assets/noto-sans-kr-swallow-700-BqBVEjTV.woff2') format('woff2')}
+@font-face{font-family:'Noto Sans KR Swallow';font-weight:700;font-display:swap;src:url('./assets/noto-sans-kr-swallow-700-C2BwyIfV.woff2') format('woff2')}
 html,body{margin:0;height:100%;background:#1c2029;overflow:hidden;color:#fff;font-family:"Noto Sans KR Swallow","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-weight:700;-webkit-user-select:none;user-select:none;touch-action:none}
 #w{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
 :root{--bg:#0b1020;--p:#151d30;--p2:#1d2842;--ln:#2d3b5c;--a:#5cc8ff;--cta:#ffcf4a;--tx:#eef3fb;--mu:#9fb0cc;--ok:#7be0a8;--bad:#ff8a7a}
@@ -12,7 +12,17 @@ html,body{margin:0;height:100%;background:#1c2029;overflow:hidden;color:#fff;fon
 #row{display:flex;justify-content:space-between;gap:10px;font-size:22px}
 #row span{background:rgba(8,12,24,.72);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:4px 14px;min-width:64px;text-align:center}
 #bar{height:12px;border-radius:7px;background:rgba(8,12,24,.72);border:1px solid rgba(255,255,255,.14);margin-top:8px;overflow:hidden}#fill{height:100%;width:0;background:var(--a);border-radius:6px}
-#sub{display:inline-block;font-size:13px;margin-top:6px;background:rgba(8,12,24,.72);border-radius:8px;padding:3px 10px}#combo{font-size:24px;margin-top:6px;color:var(--cta);min-height:30px;text-shadow:0 2px 4px #000}
+#sub{display:inline-block;font-size:13px;margin-top:6px;background:rgba(8,12,24,.72);border-radius:8px;padding:3px 10px}
+#flash{display:none;margin:10px auto 0;width:max-content;max-width:100%;box-sizing:border-box;font-size:16px;padding:7px 16px;border-radius:999px;background:rgba(8,12,24,.85);border:2px solid var(--ln);color:var(--tx);text-align:center}
+#flash.show{display:block;animation:pop .28s ease-out}
+#flash i{font-style:normal;margin-right:7px}
+#flash.orb{border-color:var(--cta)}#flash.orb i{color:var(--cta)}
+#flash.mag{border-color:#34e1ff}#flash.mag i{color:#34e1ff}
+#flash.gem{border-color:#c89bff}#flash.gem i{color:#c89bff}
+#flash.bomb{border-color:var(--bad);color:#ffd9d3}#flash.bomb i{color:var(--bad)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+#combo{font-size:15px;margin-top:8px;color:var(--cta);min-height:26px}
+#combo.on{display:inline-block;background:rgba(8,12,24,.72);border:1px solid rgba(255,207,74,.5);border-radius:999px;padding:3px 12px}
 .btn{min-height:52px;padding:0 28px;border:0;border-radius:14px;background:var(--cta);color:#1c1500;font:700 18px inherit;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #b88a10}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b88a10}
 .btn.s{background:var(--p2);color:var(--tx);box-shadow:0 4px 0 #0a1020;font-size:16px;min-height:46px}.btn.s:active{box-shadow:0 2px 0 #0a1020}
 .btn:disabled{opacity:.6}
@@ -22,6 +32,10 @@ html,body{margin:0;height:100%;background:#1c2029;overflow:hidden;color:#fff;fon
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.tiles div{background:var(--p2);border-radius:12px;padding:10px 4px}.tiles b{display:block;font-size:22px}.tiles span{font-size:12px;color:var(--mu)}
 .res{font-size:15px;margin-top:8px;color:var(--mu)}.res.win{color:var(--ok)}.res.lose{color:var(--bad)}
 .stars{font-size:38px;letter-spacing:6px;color:var(--cta);line-height:1}.stars i{font-style:normal;color:#3a4766}
+.lvup{width:100%;box-sizing:border-box;border:2px solid var(--a);border-radius:14px;background:var(--p2);padding:12px 10px;text-align:center}
+.lvup small{display:block;font-size:13px;color:var(--cta);letter-spacing:2px;margin-bottom:4px}
+.lvup b{display:block;font-size:24px}
+.lvup span{display:block;font-size:12px;color:var(--mu);margin-top:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--p2);color:var(--mu);border:1px solid var(--ln)}.chip.m{color:var(--tx)}.chip.hi{background:#27426a;color:#fff;border-color:var(--a)}.chip.xp{color:var(--a)}.chip.bad{color:var(--bad);border-color:var(--bad)}
 #es{width:100%}#rec{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 #story{font-size:14px;line-height:1.5;color:var(--tx);text-align:center}
@@ -46,17 +60,19 @@ html,body{margin:0;height:100%;background:#1c2029;overflow:hidden;color:#fff;fon
 #help{width:100%;max-width:420px;font-size:13px;line-height:1.6;color:var(--mu);margin-top:auto}#help summary{cursor:pointer;color:var(--tx)}#help p{margin:6px 0}
 #lic{align-self:flex-end;font-size:12px}#lic a{color:var(--mu)}
 #dash{position:absolute;inset:0;z-index:5;background:var(--bg);display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;overflow:auto;touch-action:pan-y}
-#dash h2{margin:0;font-size:26px}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
+#dash h2{margin:0;font-size:26px}#cards{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px}
+.dsec{font-size:12px;color:var(--mu);margin:8px 0 0;letter-spacing:.5px}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cd{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:10px 4px;text-align:center}.cd b{display:block;font-size:20px;color:var(--a)}.cd span{font-size:12px;color:var(--mu)}
 #chart{width:100%;max-width:420px;height:110px;display:flex;align-items:flex-end;gap:4px;background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:8px 8px 4px;box-sizing:border-box}
 #chart i{flex:1;min-width:6px;border-radius:4px 4px 0 0;background:var(--a)}#chart i.l{background:var(--bad)}
 #recent{width:100%;max-width:420px;font-size:13px;color:var(--tx);line-height:1.7}
 .sb{min-height:44px;padding:0 24px;border:0;border-radius:12px;background:var(--cta);color:#1c1500;font:700 16px inherit;font-family:inherit}.sb.g{background:var(--p2);color:var(--tx)}
 #lvl{width:100%;max-width:420px;box-sizing:border-box;text-align:center;border:2px solid var(--a);background:var(--p);border-radius:12px;padding:8px;font-size:18px}#lvl span{font-size:12px;color:var(--mu)}
-</style>  <script type="module" crossorigin src="./assets/index-BzHxCeJH.js"></script>
+</style>  <script type="module" crossorigin src="./assets/index-D6CkzmI6.js"></script>
 </head><body>
 <div id="w"><canvas></canvas></div>
-<div id="hud" hidden><div id="row"><span id="t">90초</span><span id="s">0점</span></div><div id="bar"><div id="fill"></div></div><div id="sub"></div><div id="combo"></div></div>
+<div id="hud" hidden><div id="row"><span id="t">90초</span><span id="s">0점</span></div><div id="bar"><div id="fill"></div></div><div id="sub"></div><div id="flash"></div><div id="combo"></div></div>
 <div id="end"><div class="card"><h1 id="et"></h1><div id="es"></div><div id="rec"></div><div id="story"></div><div class="btns"><button id="next" class="btn" type="button" style="display:none">다음 장</button><button id="again" class="btn" type="button">다시 하기</button><button id="dbtn2" class="btn s" type="button">기록 보기</button></div></div></div>
 <div id="start"><h1>삼켜라, 세상 끝까지</h1><p class="tag">낮은 회오리로 도시를 삼키고 끝까지 커지세요</p><div id="plv"></div>
 <div class="sec">자유 플레이</div><div id="modes"><button type="button" class="md on" data-m="0"><b>기본</b><span>90초 · 지름 8m</span></button><button type="button" class="md" data-m="1"><b>속전속결</b><span>60초 · 지름 6m</span></button><button type="button" class="md" data-m="2"><b>마라톤</b><span>150초 · 지름 12m</span></button><button type="button" class="md" data-m="3"><b>오늘의 도전</b><span></span></button><button type="button" class="md w" data-m="4"><b>세상 삼키기</b><span>180초 · 지름 16m · 성장 x1.3</span></button></div>
