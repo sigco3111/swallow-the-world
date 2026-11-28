@@ -219,7 +219,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       const G = MAP_GROUPS, R = rnd(211); lotB.length = 0; lotCar.length = 0;
       const lb = [...Array.from({ length: 7 }, (_, i) => [-12.6 + i * 4.2, -16.2, 0]), ...Array.from({ length: 7 }, (_, i) => [-12.6 + i * 4.2, 16.4, Math.PI]), ...[-1, 1].flatMap((sg) => [-4.6, 0, 4.6].map((z) => [sg * 16.8, z, sg * 1.57]))];
       putAll(G.blds, lb); G.blds.forEach((o) => { if (!o.mh) lotB.push([o.x, o.z]); });
-      G.lm.forEach(hideO);
+      G.lm.forEach((o, i) => { putO(o, [-9, 9, -9, 9][i], [-9, -9, 9, 9][i], i); lotB.push([o.x, o.z]); });
       const pts = []; for (const zc of [-12.6, -5.4, 5.4, 12.6]) for (const sg of [-1, 1]) for (let k = 0; k < 6; k++) pts.push([sg * (4 + k * 2), zc, zc < 0 ? 0 : Math.PI]);
       G.cars.forEach((o, i) => { const p = pts[i]; if (p && R() < 0.95) { putO(o, p[0], p[1], p[2]); lotCar.push([p[0], p[1]]); } else hideO(o); });
       putAll(G.cl1, G.cl1.map((_, i) => [-14 + (i % 3) * 1.9, -1.2 + Math.floor(i / 3) * 2.4, 1.57])); putAll(G.cl2, G.cl2.map((_, i) => [14 - (i % 3) * 1.9, -1.2 + Math.floor(i / 3) * 2.4, 1.57]));
@@ -244,7 +244,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     place: () => {
       const G = MAP_GROUPS, R = rnd(307); harB.length = 0;
       const wp = []; for (let i = 0; i < 6; i++) { wp.push([-13 + i * 5.2, -16.2, 0]); } for (let i = 0; i < 6; i++) wp.push([-14 + i * 5.6, -8.2, 0]); for (const sg of [-1, 1]) for (let k = 0; k < 4; k++) wp.push([sg * 16.8, -3 + k * 4, sg * 1.57]);
-      putAll(G.blds, wp); G.blds.forEach((o) => { if (!o.mh) harB.push([o.x, o.z]); }); G.lm.forEach(hideO);
+      putAll(G.blds, wp); G.blds.forEach((o) => { if (!o.mh) harB.push([o.x, o.z]); }); G.lm.forEach((o, i) => { if (i < 3) { putO(o, [-10, -6, 6][i], 1, i); harB.push([o.x, o.z]); } else hideO(o); });
       putAll(G.cl1, G.cl1.map((_, i) => [-15 + (i % 3) * 2.0, 0.5 + Math.floor(i / 3) * 2.2, 0])); putAll(G.cl2, G.cl2.map((_, i) => [8 + (i % 3) * 2.0, 3 + Math.floor(i / 3) * 2.2, 0]));
       for (const o of G.cl1.concat(G.cl2)) if (!o.mh) harB.push([o.x, o.z]);
       putAll(G.cars, G.cars.map((_, i) => i < 36 ? [-14.3 + (i % 12) * 2.6, [-3.6, 5.6, -12.9][Math.floor(i / 12)], Math.floor(i / 12) === 1 ? -1.57 : 1.57] : null));
@@ -280,7 +280,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       putAll(G.cl1, G.cl1.map((_, i) => [-3 + (i % 3) * 1.2, 5.6 + Math.floor(i / 3) * 0, 0].slice(0, 3))); putAll(G.cl2, G.cl2.map((_, i) => [3 - (i % 3) * 1.2, -5.6, 0]));
       for (const o of G.cl1.concat(G.cl2)) if (!o.mh) townB.push([o.x, o.z]);
       putAll(G.poles, [-4.8, 4.8].flatMap((a) => [-12, -6, 6, 12].flatMap((b) => [[a, b, 0], [b, a, 0]])));
-      G.misc.forEach((o, i) => putO(o, -2 + i * 2, 0, 0));
+      G.misc.forEach((o, i) => putO(o, -6.6, -10 + i * 4, 0));
       scatter(G.props, R, 16, (x, z) => (blockOf(x) === -1 || blockOf(z) === -1) && !townB.some(([bx, bz]) => Math.hypot(x - bx, z - bz) < 2.2));
     },
   };
