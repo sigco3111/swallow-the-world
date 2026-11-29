@@ -62,7 +62,7 @@ const check=(name,r)=>{
  if(name.startsWith('startup-'))return r.ok;
  if(name==='storage-shapes')return r.length===4&&r.every(x=>x.ok);
  if(name==='storage-refresh')return r.merge&&r.best&&r.clear;
- if(name==='storage-denied')return r.first&&r.warning&&r.dashboard&&r.note&&r.replay&&r.noRecord;
+ if(name==='storage-denied')return r.first&&r.warning&&r.dashboard&&r.note&&r.filtered.length===8&&r.filtered.every(x=>x.note)&&r.replay&&r.noRecord;
  if(name==='record-lifetime')return r.totals.plays===205&&r.totals.wins===205&&r.totals.score===41410&&r.totals.eaten===1025&&r.totals.recent===200&&r.totals.first===105&&r.totals.last===304&&r.totals.best===304&&r.totals.bestTime===12.3&&Math.abs(r.totals.used-2521.5)<.001&&r.totals.orbs===205&&r.totals.finite&&r.migration.version===2&&r.migration.plays===205&&r.migration.score===41410&&r.migration.xp===r.totals.xp&&r.migration.used===12.3&&r.migration.bestTime===12.3&&r.migration.partial&&r.migration.note;
  if(name==='round-pending')return r.visible&&r.gated&&r.exact&&r.ready&&r.started&&r.before.pend&&!r.after.pend&&r.after.b.t===1&&r.after.b.s===1&&r.after.round===2;
  if(name==='hud-touch')return r.menuHeight>=44&&r.toggleHeight>=44&&r.separate&&r.reachable&&r.collapsed&&r.paused&&r.resumed&&r.records;
