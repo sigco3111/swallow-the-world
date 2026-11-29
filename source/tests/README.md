@@ -129,3 +129,5 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 `node tests/run-regression.mjs chapter-focus` uses isolated unlocked chapters, focuses and activates chapter 8, then checks focus and scroll preservation, a single aria-pressed chapter and locked chapter semantics after resetting the fixture. Repeat at 568x320 and320x568. This DOM/handler test is not a physical keyboard or screen-reader test.
 
 `node tests/run-regression.mjs dashboard-focus` checks entry focus, filter focus/scroll preservation, one pressed filter, close-button return focus, reopening and unchanged records in isolated storage. Repeat at568x320 and320x568. This is programmatic handler evidence, not physical keyboard or screen-reader testing.
+
+`node tests/run-regression.mjs discovery-notice` relocates the player to an optional destination, checks one-time notice and expanded-list text, unchanged immediate score/time/radius, item-message priority, deferred notice and restart clearing. It forces time/item state and skips rendering, so inspect short landscape and portrait separately. This is not natural movement or human discovery evidence.

@@ -193,7 +193,7 @@ const renderExplore=()=>{
   if(destinations.length){
     $('exploretoggle').textContent='선택 탐험 '+found+'/'+destinations.length+($('explorelist').hidden?' ▾':' ▴');
     const arrows=['↑','↗','→','↘','↓','↙','←','↖'];
-    $('explorelist').replaceChildren();const note=document.createElement('p');note.textContent='방문은 자유! 본편 목표·점수는 그대로예요. 메모는 메뉴의 탐험 수첩에서 읽어요.';$('explorelist').append(note);
+    $('explorelist').replaceChildren();const note=document.createElement('p');note.textContent=g.discoveryNotice&&g.elapsed<g.discoveryNotice.until?'방문 · '+g.discoveryNotice.label+' · 메뉴의 탐험 수첩에 메모가 남았어요.':'방문은 자유! 본편 목표·점수는 그대로예요. 메모는 메뉴의 탐험 수첩에서 읽어요.';$('explorelist').append(note);
     for(const d of destinations){const dx=d.x-g.px,dz=d.z-g.pz,screenX=dx*Math.cos(g.yaw)-dz*Math.sin(g.yaw),screenUp=-dx*Math.sin(g.yaw)-dz*Math.cos(g.yaw),angle=(Math.atan2(screenX,screenUp)+Math.PI*2)%(Math.PI*2),row=document.createElement('div');row.textContent=(d.found?'✓':arrows[Math.round(angle/(Math.PI/4))%8])+' '+d.label+(d.found?' · 방문':' · '+Math.round(Math.hypot(dx,dz))+'m');$('explorelist').append(row);}
   }
 };
@@ -202,9 +202,13 @@ const stats = (s) => {
   $('t').textContent = s.time + '초'; $('s').textContent = s.score + '점';
   $('fill').style.width = Math.max(0, Math.min(100, ob ? pr / cfg.target * 100 : (s.diam - 1.8) / (s.goal - 1.8) * 100)) + '%';
   $('sub').textContent = (ob ? OBJ[ob] + ' ' + pr + ' / 목표 ' + cfg.target + ' · ' + s.diam + 'm' : s.diam + 'm / 목표 ' + s.goal + 'm') + (cfg && cfg.mod ? ' · ' + cfg.mod.n : '') + (s.mag > 0 ? ' · 자석 ' + s.mag + '초' : '');
+  if(g.discoveryNotice&&s.elapsed>=g.discoveryNotice.until)g.discoveryNotice=null;
+  if(!g.paused&&s.state==='play'&&!s.msg&&!g.discoveryNotice&&g.discoveries?.length)g.discoveryNotice={label:g.discoveries.shift(),until:s.elapsed+4};
   renderExplore();
+  const notice=g.discoveryNotice&&!g.paused&&s.state==='play'&&$('explorelist').hidden?'방문 · '+g.discoveryNotice.label+' · 탐험 수첩에 메모가 남았어요.':'';
+  const message=s.msg||notice,kind=s.msg?s.msgKind:'discovery';
   const FICON = { orb: '●', mag: '◎', gem: '◆', bomb: '▲' };
-  if (s.msg) { const f = $('flash'); if (f.dataset.msg !== s.msg) { f.dataset.msg = s.msg; f.className = ''; f.innerHTML = '<i>' + (FICON[s.msgKind] || '●') + '</i>' + s.msg; f.className = 'show ' + (s.msgKind || ''); } } else { $('flash').className = ''; $('flash').dataset.msg = ''; }
+  if (message) { const f = $('flash'); if (f.dataset.msg !== message) { f.dataset.msg = message; f.className = ''; f.innerHTML = '<i>' + (FICON[kind] || '✓') + '</i>' + message; f.className = 'show ' + kind; } } else { $('flash').className = ''; $('flash').dataset.msg = ''; }
   $('combo').textContent = s.combo > 1 ? 'x' + s.combo + ' 연속' : '';
   $('combo').className = s.combo > 1 ? 'on' : '';
   if (s.state === 'play' && s.combo > maxCombo) maxCombo = s.combo;
@@ -316,7 +320,7 @@ cv.addEventListener('pointermove', (e) => { if (!org || !g || e.pointerId!==org[
 const renderFieldNotes=()=>{const ds=g.exploration||[];$('fieldnotes').hidden=!ds.length;$('fieldnotes').open=false;$('fieldnotesbody').replaceChildren(...ds.map(d=>{const a=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=(d.found?'✓ ':'○ ')+d.label;p.textContent=d.found&&d.note?d.note[0]+': '+d.note[1]:'아직 방문하지 않았어요. 선택 탐험의 방향과 거리를 따라가 보세요.';a.append(h,p);return a;}));};
 const renderTalkLog=()=>{$('talklog').hidden=mode!==5;$('talklog').open=false;const rows=talkLog.map(q=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=q.at+'초 · '+q.who;p.append(b,document.createTextNode(q.text));return p;});if(!rows.length){const p=document.createElement('p');p.textContent='아직 나온 대사가 없어요. 이야기 속으로 들어가면 동료가 말을 걸어요.';rows.push(p);}$('talklogbody').replaceChildren(...rows);};
 const menu=(open)=>{if(!g||g.state!=='play')return;g.pause(open);if(open){org=null;renderFieldNotes();renderTalkLog();}$('pausemenu').hidden=!open;};
-$('exploretoggle').onclick=()=>{const open=$('explorelist').hidden;$('explorelist').hidden=!open;$('exploretoggle').setAttribute('aria-expanded',String(open));renderExplore();};
+$('exploretoggle').onclick=()=>{const open=$('explorelist').hidden;$('explorelist').hidden=!open;$('exploretoggle').setAttribute('aria-expanded',String(open));if(open&&$('flash').classList.contains('discovery')){$('flash').className='';$('flash').dataset.msg='';}renderExplore();};
 $('pausebtn').onclick=()=>menu(true);$('resume').onclick=()=>menu(false);
 $('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 시작할까요? 저장된 기록은 유지돼요.'))return;apply();saved=false;maxCombo=0;g.restart();renderExplore();$('pausemenu').hidden=true;storyGate();};
 $('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.'))return;g.pause(true);$('pausemenu').hidden=true;$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;$('talk').hidden=true;showMode();};
