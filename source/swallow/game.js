@@ -932,6 +932,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       o.occluded=blocked;o.occlusionFade=fade;
     }
   };
+  place(); // Reading/start overlays pause physics before its first frame.
+
   // One clock for physics and timer: a visible frame counts its real elapsed time up to ACTIVE_CAP seconds; hidden/resumed frames and longer gaps (device suspend) count as paused.
   const ACTIVE_CAP = 10;
   let last = performance.now(), acc = 0, ft = [], hidden = false;

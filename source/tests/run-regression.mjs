@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='camera-initial')return r.initial&&r.reading&&r.paused&&r.noProgress&&r.valid;
  if(name==='language-switch')return r.english&&r.korean&&r.persisted&&r.shared&&r.links;
  if(name==='english-coverage')return r.lang==='en'&&r.failures===0&&r.out.length===12&&r.out.every(x=>x.english&&x.title&&x.goal)&&r.story&&r.dashboard&&r.result&&r.labels;
  if(name==='animal-load-failure')return r.reported&&r.warned&&r.fallback&&r.others&&r.began&&r.reset;
