@@ -256,10 +256,12 @@ const talk=(i,text)=>{if(mode!==5)return;const C=CAST[SPEAKERS[i]],t=$('talk');t
 const SCENES=Object.fromEntries(Object.entries(import.meta.glob('./scenes/*.webp',{eager:true,query:'?url',import:'default'})).map(([p,u])=>[p.split('/').pop().replace('.webp',''),u]));
 const THUMBS=Object.fromEntries(Object.entries(import.meta.glob('./thumbs/*.svg',{eager:true,query:'?url',import:'default'})).map(([p,u])=>[p.split('/').pop().replace('.svg',''),u]));
 const renderStages = () => {
+  const focused=document.activeElement?.matches('.sg')?document.activeElement.dataset.i:null;
   const sd = storyLoad(); let h = ''; if (stage > 0 && !(sd.stars[stage - 1] > 0)) stage = nextStage();   // never leave a locked chapter selected
-  STORY.forEach((S, i) => { const open = i === 0 || sd.stars[i - 1] > 0, n = sd.stars[i] || 0; h += '<button type="button" class="sg' + (i === stage ? ' on' : '') + (open ? '' : ' lk') + '" data-i="' + i + '"' + (open ? '' : ' disabled') + '><img class="mapthumb" src="' + (SCENES[S.map]||THUMBS[S.map]) + '" alt="' + SNM[S.map] + ' 장소 일러스트"><b>' + (i + 1) + '</b><span class="nm">' + SNM[S.map] + '</span><span class="st">' + (open ? '<em>' + '★'.repeat(n) + '</em><i>' + '★'.repeat(3 - n) + '</i>' : '잠김') + '</span></button>'; });
+  STORY.forEach((S, i) => { const open = i === 0 || sd.stars[i - 1] > 0, n = sd.stars[i] || 0; h += '<button type="button" class="sg' + (i === stage ? ' on' : '') + (open ? '' : ' lk') + '" data-i="' + i + '" aria-pressed="' + (i === stage) + '"' + (open ? '' : ' disabled') + '><img class="mapthumb" src="' + (SCENES[S.map]||THUMBS[S.map]) + '" alt="' + SNM[S.map] + ' 장소 일러스트"><b>' + (i + 1) + '</b><span class="nm">' + SNM[S.map] + '</span><span class="st">' + (open ? '<em>' + '★'.repeat(n) + '</em><i>' + '★'.repeat(3 - n) + '</i>' : '잠김') + '</span></button>'; });
   $('sgl').innerHTML = h; showSpeaker(stage); $('dlgtxt').textContent = STORY[stage].intro; $('sgt').innerHTML = '<b>' + (stage + 1) + '장 ' + STORY[stage].n + '</b><br><span>' + STORY[stage].time + '초 · 목표 ' + objText(STORY[stage]) + (STORY[stage].mod ? ' · ' + STORY[stage].mod.n : '') + '</span>';
   document.querySelectorAll('.sg').forEach((b) => { b.onclick = () => { stage = +b.dataset.i; renderStages(); }; });
+  if(focused!==null)document.querySelector('.sg[data-i="'+focused+'"]')?.focus({preventScroll:true});
 };
 $('hero').onclick = () => { mode = 5; try { localStorage.setItem('swallow-mode', '5'); } catch {} window.__stageSet = false; showMode(); $('go').click(); };
 $('hbtn').onclick = () => { const h = $('help'); h.open = !h.open; if (h.open) h.scrollIntoView({ block: 'end' }); };

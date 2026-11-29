@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='chapter-focus')return r.selected&&r.focus&&r.scroll&&r.single&&r.pressed&&r.locked&&r.menu;
  if(name==='story-banter-second')return r.out.length===12&&r.out.every(x=>x.first&&x.second&&x.once&&x.logged&&x.bombPriority&&x.latePriority&&x.restart)&&r.unique===12;
  if(name==='talk-explore-layout')return r.out.length===72&&r.out.every(x=>x.visible&&x.separate&&x.within&&x.listWithin);
  if(name==='story-random-pending')return ['win','selected','visible','focus','menu','kept','started','choiceAccess','picked'].every(k=>r[k]);
