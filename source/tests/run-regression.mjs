@@ -40,7 +40,7 @@ const check=(name,r)=>{
  if(name==='chapter-records')return r.chart&&r.rows===12&&r.values&&r.recent&&r.finite&&r.wide&&r.hidden&&r.same;
  if(name==='parcel-assets')return r.out.length===12&&r.out.every(x=>x.all&&x.hidden&&x.finite)&&r.work&&r.reset&&r.count;
  if(name==='people-assets')return r.out.length===3&&r.out.every(x=>x.count>=18&&x.running&&x.paused&&x.reset&&x.budget&&x.finite&&x.variants.length===4);
- if(name==='asset-replacements')return r.out.length===12&&r.out.every(x=>x.fixed&&x.reset&&x.budget&&x.fit)&&r.out.find(x=>x.id==='space').types.includes('rocket')&&r.out.find(x=>x.id==='forest').forestCabins===3;
+ if(name==='asset-replacements')return r.out.length===12&&r.out.every(x=>x.fixed&&x.reset&&x.budget&&x.fit)&&r.out.find(x=>x.id==='space').types.includes('rocket')&&r.out.find(x=>x.id==='forest').forestCabins===3&&r.out.find(x=>x.id==='snow').rescueCabins===6;
  if(name==='animal-assets')return r.out.length===5&&r.out.every(x=>x.running&&x.pause&&x.reset&&x.budget)&&r.out.find(x=>x.id==='park').count===4&&r.out.find(x=>x.id==='farm').count===8&&r.out.find(x=>x.id==='space').count===0;
  if(name==='talk-log')return ['has','rows','hiddenTalk','frozen','wide','reachable','closed','reset','free'].every(k=>r[k]);
  if(name==='scene-thumbs')return r.out.length===12&&r.out.every(x=>x.loaded&&x.format&&x.selected&&x.title);

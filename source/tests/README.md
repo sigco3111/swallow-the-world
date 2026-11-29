@@ -167,3 +167,7 @@ The asset-replacements check requires all three central forest cabins to use the
 `node tests/run-regression.mjs midmap-prop-clearance` covers construction's96 and amusement's100 small common props, including4 amusement benches, at default and3 shuffled layouts. It checks footprint overlap0, unchanged names/size/count, visibility/finite placement and return to the park pool. Large structures, open-frame geometry and track assemblies are not relocated or certified as mutually non-overlapping. Inspect rendered scenes and check resident paths separately.
 
 `node tests/run-regression.mjs work-grip` waits for route-selected work activity on harbor and the five outer-district maps (six maps total). It checks both fists against the carrying-box grips for one simulated second, visible box vertical travel, pause and restart. It holds the player away and skips rendering, so it does not establish default-view recognition or human play. Work reuses the people pack's native Duck clip with a two-bone arm reach, not a full lifting simulation.
+
+The asset-replacements check includes six snow rescue cabins built from the
+already-shipped Holiday Kit modules. The district-spacing and district-workers
+checks cover recomputed fixture positions and routes, not unchanged paths.
