@@ -173,3 +173,5 @@ already-shipped Holiday Kit modules. The district-spacing and district-workers
 checks cover recomputed fixture positions and routes, not unchanged paths.
 
 `node tests/run-regression.mjs shadow-removal` forces three fixed objects to finish ingestion together on park, snow and space. It checks one shadow invalidation per simulation step, no invalidation on the following idle step or pause, restart restoration, expired falling-bomb removal, and zero invalidations for a removed mesh with no shadow caster. It does not measure shadow-render cost on phones or natural campaign play.
+
+`node tests/run-regression.mjs dashboard-keyboard` checks synthetic cancelable Tab and Shift+Tab wrapping, interior Tab passthrough, Escape close and opener focus return from the start and forced-result screens. It checks dialog semantics and unchanged records. Render is skipped for the forced result. This is handler evidence, not physical keyboard or screenreader testing.
