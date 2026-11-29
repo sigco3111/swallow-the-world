@@ -62,6 +62,7 @@ const check=(name,r)=>{
  if(name.startsWith('startup-'))return r.ok;
  if(name==='storage-shapes')return r.length===4&&r.every(x=>x.ok);
  if(name==='storage-refresh')return r.merge&&r.best&&r.clear;
+ if(name==='story-return-focus')return r.out.length===12&&r.out.every(x=>x.entered&&x.top&&x.returned&&x.visible&&x.paused);
  if(name==='bonus-capped-focus')return JSON.stringify(r.disabled)==='[true,false,true]'&&r.blocked&&r.focus&&r.picked;
  if(name==='bonus-save-denied')return r.out.length===2&&r.out.every(x=>x.warning&&x.same&&x.proceed)&&r.applied&&r.recovered&&r.otherHidden&&r.back;
  if(name==='progress-save-denied')return r.out.length===2&&r.out.every((x,i)=>x.warning&&x.record===i+1&&x.failedSave===null&&x.result);
