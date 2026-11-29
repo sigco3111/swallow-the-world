@@ -1,7 +1,16 @@
 # 삼켜라, 세상 끝까지
 
+![공개 게임의 공원 1장 플레이 화면](screenshots/gameplay-park.png)
+
+- [바로 플레이](https://sigco3111.github.io/swallow-the-world/)
+- [English](https://sigco3111.github.io/swallow-the-world/en/index.html)
+- [Patch 등록 페이지](https://patch.gg/games/sigco3111/swallow-to-the-world-s-end)
+
+2026-11-30 06:11 KST 기준 Patch 1.0.0은 파일 검사 통과 후 플랫폼 심사 중입니다. Patch에서 플레이 가능한 상태는 아직 확인하지 못했습니다. GitHub Pages에서는 한국어·영어 실행을 확인했습니다.
+
 낮은 회오리를 움직여 물체를 삼키고 커지는 쿼터뷰 게임입니다. 브라우저에서 바로 실행되며 WebGL2가 필요합니다. 개발은 계속 진행 중입니다.
 
+- 언어: 첫 화면의 한국어/English로 바꿀 수 있습니다. 같은 사이트 안에서는 이야기·회차·통계 저장값을 공유하고 마지막 언어 선택을 기억합니다. GitHub Pages와 Patch는 다른 사이트이므로 기록이 이전되지 않습니다.
 - 조작: 화면을 끌어 이동(모바일), 방향키 또는 WASD(PC). 메뉴에서 정지·재시작·맵 선택을 할 수 있습니다. 정지 중에는 제한 시간과 물체의 이동이 멈춥니다.
 - 규칙: 충분히 작은 물체 가까이 가면 삼킵니다. 건물·나무·고정 시설은 빨려 움직이거나 큰 구멍을 피해 밀려나지 않습니다. 사람·동물·일부 자동차만 정해진 생활 경로로 움직이며, 작은 화물은 회오리에 끌립니다.
 - 주민 생활: 12지도 주민이 시설을 피해 걷다가 지도별 시설 옆에서 스트레칭·구경·인사·자재/수확물/설비 확인을 하고 다시 걷습니다. 후반7지도에는 안전한 목적지를 찾은 주민에게만 모닥불 휴식·급유 점검·스키 준비운동·태양광 점검 등을 배정합니다. 모든 주민이 모든 판에 행동하는 것은 아닙니다. 안전한 자리가 없으면 걷기를 유지하고, 사용 시설이 사라지면 행동을 중단합니다.
@@ -14,9 +23,20 @@
 - 오늘의 도전: 기기의 현지 날짜를 사용합니다. 규칙 버전은 현재 RV 9입니다. 날짜별로 시간·목표·변형·아이템 위치가 달라지며, 지형 자체를 새로 만드는 방식은 아닙니다.
 - 모델 누락: 각 모델을 한 번 재시도한 뒤 실패한 모델만 같은 크기의 임시 모양으로 바꿉니다. 누락 안내와 새로고침 안내가 나오며 다른 지도 전체를 버리지 않습니다.
 
+## 실행 화면
+
+![공개 한국어 1장 읽기 화면](screenshots/story-ko.png)
+
+![공개 영어판 세로 메뉴](screenshots/menu-en.png)
+
+위 이미지는 GitHub Pages에서 실행해 캡처했습니다. 공원 플레이 화면은 첫 장을 시작하고 입력 없이 기다린 장면이며 위치·크기·카메라를 강제로 바꾸지 않았습니다. UI 확인용으로 캡처 직전에 일시정지했습니다. 읽기 화면과 메뉴는 플레이 클리어 증거가 아닙니다. 읽기 카드 안의 장소 그림은 생성 일러스트이며 실제 3D 화면과 구분됩니다.
+
 ## 검증 상태
 
 확인한 것, 자동 입력·분리 검사·소프트웨어 렌더 화면 기준이며 사람 플레이가 아닙니다:
+- 한국어/영어 링크 양방향 이동, 같은 사이트에서 이야기·회차·프로필 저장값 유지와 마지막 영어 선택 복원. 12장 본문·선택 대화·결과·수첩·기록의 영어 문구 및 320px 세로/667px 가로 UI 검사.
+- 이야기 마지막 장에서 랜덤 도전 연결, 15번 보너스 선택과 상한, 실패 후 이월 유지. 목표를 강제로 맞춘 기능 검사입니다.
+- 첫 물리 프레임 전 카메라 초기 배치, 읽기 중 시간0 유지.
 - 12장 원래 목표·제한시간의 시뮬레이션 도달성, 후반 장의 읽기·결과·다음 장 UI, 12장 뒤 랜덤맵 도전 연결, 메뉴 재시작·맵 복귀·기록 유지.
 - 12지도 좌표 유한성, 지도 왕복 시 다른 지도 물체 노출 방지, 고정물 시작 크기·섭취 크기/거리 경계·섭취 상태 전환, 외곽 신설 고정물 353개 검사.
 - 후반 시설 가림 검사 240배치와 불투명 복구, 260px/390px 화면의 선택 탐험 안내, 라이브 페이지의 보급길 입력 이동과 방문 표시.
@@ -32,7 +52,7 @@
 
 ## 폴더
 
-- 저장소 루트의 `index.html`, `assets/`, `NOTICES.html`: 빌드 결과입니다. GitHub Pages가 이 루트를 그대로 서비스합니다.
+- 저장소 루트의 `index.html`, `assets/`, `en/`, `NOTICES.html`: 빌드 결과입니다. GitHub Pages가 이 루트를 그대로 서비스합니다.
 - `source/`: 수정 가능한 소스입니다. 게임 코드는 `source/swallow/`(`game.js`, `main.js`, `index.html`), 회오리 효과 라이브러리는 [elements-ko](https://github.com/sigco3111/elements-ko)(MIT, 안에 Ultra Elements)를 가져온 것입니다.
 
 ## 빌드
@@ -40,10 +60,14 @@
 ```
 cd source
 npm ci
-npm run build:swallow          # 게임·고지·고지 글꼴을 source/dist-swallow 에 생성
+npm run build:swallow          # 한국어·영어·고지를 source/dist-swallow 에 생성
+node tests/run-regression.mjs language-switch
+python3 tests/check-release.py --fonts # 선택: fonttools/brotli 필요
 ```
 
-결과(`dist-swallow`의 내용)와 `.nojekyll`을 저장소 루트에 복사해 올립니다. 개발 중 확인은 `npm run dev:swallow`.
+빌드에는 Python 3와 Node.js/npm이 필요합니다. 영어판은 `english.json`·`english-html.json` 번역 목록에서 빌드 시 생성하며 실행 중 번역 감시를 하지 않습니다. 테스트 방법과 한계는 [검사 문서](source/tests/README.md)를 참고하세요.
+
+결과(`dist-swallow`의 내용, 공유 모델과 `en/` 포함)와 `.nojekyll`을 저장소 루트에 복사해 올립니다. 개발 중 확인은 `npm run dev:swallow`.
 
 한글 글꼴은 Noto Sans KR 굵기 700에서 이 화면에 쓰는 글자만 뽑아 넣었습니다(`source/swallow/fonts/`). 화면 문구를 바꾸면 `source/swallow/make_font.sh NotoSansKR.ttf`로 글꼴을 다시 뽑아야 새 글자가 보입니다(글자 목록은 index.html, main.js, game.js에서 자동으로 모읍니다).
 
@@ -65,3 +89,7 @@ npm run build:swallow          # 게임·고지·고지 글꼴을 source/dist-sw
 - 사막 저장탱크: Kenney City Kit Industrial(CC0). 주차장 콘: Kenney Racing Kit(CC0). 태양광 패널·시추기: KayKit Space Base Bits(CC0).
 - 제설차: Polyfork Municipal Snowplough Truck(CC BY 4.0). CC0가 아닙니다. 출처와 수정 내역, 라이선스 전문은 `NOTICES.html`에 있습니다.
 - 직접 제작이 남은 부분: 바닥/마법진·일부 후반 작업시설, 태양광 펌프 핵심부, 점검판·망원경·깃발 등. 모든 코드 모형을 교체한 상태는 아닙니다. 실제 배포 모델과 출처의 전체 목록은 `source/swallow/licenses/` 및 공개 고지를 기준으로 합니다.
+
+## 기획 참고
+
+[Amirhoshein/Holegame](https://github.com/Amirhoshein/Holegame)과 괴혼의 작게 시작해 삼키며 성장하는 아이디어를 참고해 별도 게임을 만들었습니다. 원작과 공식 제휴한 프로젝트가 아닙니다. 가져온 코드·라이브러리·에셋의 구체적인 권리는 위 고지와 각 라이선스를 따릅니다.
