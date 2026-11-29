@@ -3,6 +3,7 @@ import * as THREE from 'three';
 // The gameplay object and its original s/vh/h remain unchanged. Replace only
 // its visible mesh and fit it inside the original world-space silhouette.
 const replacements={
+ waterCistern:['industrial','detail-tank'],
  snowman:['holiday','snowman'],snowFir:['holiday','treePineSnow'],sled:['holiday','sled'],
  solarPanel:['kay-space','solarpanel'],
  radioDish:['spacekit','satelliteDish_detailed'],
@@ -29,7 +30,7 @@ export async function replaceAssetModels(objs,loader,arena) {
   const rot=o.m.rotation.clone(),pos=o.m.position.clone();o.m.rotation.set(0,0,0);o.m.updateMatrixWorld(true);const oldBounds=new THREE.Box3().setFromObject(o.m),target=oldBounds.getSize(new THREE.Vector3());o.m.rotation.copy(rot);
   const inner=centered(mesh),b=new THREE.Box3().setFromObject(inner),size=b.getSize(new THREE.Vector3()),scale=Math.min(target.x/size.x,target.y/size.y,target.z/size.z);inner.scale.setScalar(scale/o.sc);
   const wrapper=new THREE.Group();wrapper.add(inner);wrapper.position.copy(pos);wrapper.rotation.copy(rot);wrapper.scale.setScalar(o.sc);wrapper.traverse(q=>{if(q.isMesh){q.castShadow=true;q.receiveShadow=true;const ms=Array.isArray(q.material)?q.material:[q.material];for(const m of ms){m.roughness=1;m.metalness=0;}}});
-  arena.remove(o.m);arena.add(wrapper);o.m=wrapper;o.assetSource=spec[0]==='holiday'?'Kenney Holiday Kit (archive 2.0)':spec[0]==='kay-space'?'KayKit Space Base Bits 1.0':'Kenney '+(spec[0]==='spacekit'?'Space Kit 2.0':'Survival Kit 2.0');o.assetFile=spec[1];o.assetFit={target:target.toArray(),scale};
+  arena.remove(o.m);arena.add(wrapper);o.m=wrapper;o.assetSource=spec[0]==='industrial'?'Kenney City Kit Industrial 2.0':spec[0]==='holiday'?'Kenney Holiday Kit (archive 2.0)':spec[0]==='kay-space'?'KayKit Space Base Bits 1.0':'Kenney '+(spec[0]==='spacekit'?'Space Kit 2.0':'Survival Kit 2.0');o.assetFile=spec[1];o.assetFit={target:target.toArray(),scale};
  }
  return failures;
 }

@@ -1,0 +1,8 @@
+Source record, 2026-11-29
+Kenney City Kit Industrial 2.0, CC0. Original License.txt is preserved.
+Publisher: https://kenney.nl/assets/city-kit-industrial
+Catalog archive used:
+https://github.com/sigco3111/assets-3d-lowpoly/releases/download/v8.10/city-kit-industrial.zip
+Selected detail-tank.glb and original Textures/colormap.png.
+Used for the desert outer district waterCistern. No model/material edits.
+Uniformly fitted within the original object bounds; gameplay metadata unchanged.
