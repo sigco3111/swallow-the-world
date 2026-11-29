@@ -1,0 +1,9 @@
+Source record, 2026-11-29
+Kenney Racing Kit, archive License.txt labels 2.0, CC0.
+The current publisher page lists update 1.0. The archive label is preserved,
+not presented as the version number on the current publisher page.
+Publisher: https://kenney.nl/assets/racing-kit
+Catalog archive used:
+https://github.com/sigco3111/assets-3d-lowpoly/releases/download/v3.0/racing-kit.zip
+Selected pylon.glb for parkingCone. No model or material edits.
+Uniformly fitted within original object bounds; gameplay metadata unchanged.
