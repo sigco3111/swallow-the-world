@@ -249,6 +249,7 @@ const storyTalk=(s,progress)=>{
  else if(!talkSeen.has('half')&&ratio>=.5&&elapsed>=talkUntil)say('half',MILESTONE[cfg.stage]);
  else if(!talkSeen.has('late')&&s.time<=20&&elapsed>=talkUntil)say('late',cfg.obj==='gems'?'보라 보석 신호를 따라가요. 빨간 가시는 두고요!':cfg.obj==='score'?'작은 물건을 연속으로 삼키면 점수가 더 올라요!':cfg.obj==='eat'?'개수가 목표예요. 큰 건물 하나보다 작은 물건 여러 개부터!':'아까 너무 컸던 물건을 다시 살펴봐요. 작은 것부터 먹고 돌아오면 돼요!');
  else if(!talkSeen.has('banter')&&elapsed>=8&&elapsed>=talkUntil)say('banter',BANTER[cfg.stage][0]);
+ else if(!talkSeen.has('banter2')&&elapsed>=30&&s.time>25&&elapsed>=talkUntil)say('banter2',BANTER[cfg.stage][1]);
  else if(elapsed>=talkUntil)$('talk').hidden=true;
 };
 const talk=(i,text)=>{if(mode!==5)return;const C=CAST[SPEAKERS[i]],t=$('talk');t.querySelector('img').src=PORTRAITS[C.img];t.querySelector('b').textContent=C.n;t.querySelector('p').textContent=text;t.hidden=false;};
