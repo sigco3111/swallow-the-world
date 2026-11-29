@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='exploration-input-route')return r.out.length===15&&r.out.every(x=>x.found&&x.queued&&x.state==='play'&&x.start.x===0&&x.start.z===0&&x.start.time===90&&x.start.diam===1.8&&x.time>60);
  if(name==='result-field-notes')return r.out.length===5&&r.out.every(x=>x.loss&&x.notes&&x.missing&&x.stable&&x.frozen&&x.reset)&&r.park;
  if(name==='discovery-notice')return ['found','notice','same','expanded','once','priority','deferred','reset'].every(k=>r[k]);
  if(name==='dashboard-focus')return ['opened','focus','scroll','pressed','returned','reopened','records'].every(k=>r[k]);
