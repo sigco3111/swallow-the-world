@@ -113,3 +113,5 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 `node tests/run-regression.mjs storage-refresh` changes isolated stored history while a run is open, then forces a result. It checks merging a later-added run and honoring a cleared history instead of restoring a cached profile. It models storage changes in one tab, not simultaneous cross-tab writes at the same instant.
 
 `node tests/run-regression.mjs parcel-assets` checks the reused KayKit box_A carrying prop on all 12 maps, hidden/reset state, finite transforms and a work activity reached by direct simulation in the farm. Rendering is skipped during that simulation. Inspect a rendered activity frame separately; this does not prove human play or mobile performance.
+
+`node tests/run-regression.mjs chapter-records` seeds isolated story stars/bests and mixed-mode recent runs, then checks the 12-row story dashboard, exact per-chapter recent counts, preserved source saves, tab hiding and width. Repeat with `WIDTH=320 HEIGHT=568` or `WIDTH=667 HEIGHT=375`; inspect pixels separately. Rows with no saved stage are not assigned to a chapter by guesswork.
