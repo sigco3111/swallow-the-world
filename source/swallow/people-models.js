@@ -11,7 +11,9 @@ export async function replacePeople(objs,loader,arena){
   let current='Idle';
   const aim=(bone,target)=>{if(!bone)return;holder.updateMatrixWorld(true);const p=bone.getWorldPosition(new THREE.Vector3()),q=bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),v=target.clone().sub(p).normalize().applyQuaternion(q);bone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);};
   const poseArms=pose=>{if(!['look','check','work','stretch'].includes(pose))return;for(const [suffix,sg]of [['L',1],['R',-1]]){const target=holder.localToWorld(new THREE.Vector3(sg*(pose==='stretch'?.48:pose==='check'?.17:.09),pose==='look'?.94:pose==='stretch'?.9:.58,pose==='stretch'?0:pose==='check'?.36:.29));aim(rig.getObjectByName('UpperArm'+suffix),target);aim(rig.getObjectByName('LowerArm'+suffix),target);}};
-  o.peopleAnimation={mixer,rig,update(dt,moving,pose){const key=moving?'Walk':pose==='wave'?'Wave':pose==='check'||pose==='work'?'Idle_Hold':'Idle';if(current!==key){for(const a of Object.values(actions))a.stop();actions[key]?.reset().play();current=key;}mixer.update(dt);if(!moving)poseArms(pose);},reset(){for(const a of Object.values(actions))a.stop();actions.Idle?.reset().play();current='Idle';mixer.setTime(0);}};
+  // Keep the small guide flag upright, but put its grip in the waving fist each frame.
+  const waveHand=rig.getObjectByName('FistL'),grip=new THREE.Vector3(),flagGrip=new THREE.Vector3(.195,-.585,-.105);
+  o.peopleAnimation={mixer,rig,update(dt,moving,pose){const key=moving?'Walk':pose==='wave'?'Wave':pose==='check'||pose==='work'?'Idle_Hold':'Idle';if(current!==key){for(const a of Object.values(actions))a.stop();actions[key]?.reset().play();current=key;}mixer.update(dt);if(!moving)poseArms(pose);if(!moving&&pose==='wave'&&o.handTools?.wave){if(waveHand){holder.updateMatrixWorld(true);holder.worldToLocal(waveHand.getWorldPosition(grip));o.handTools.wave.scale.setScalar(.75);o.handTools.wave.position.copy(grip).add(flagGrip);}}},reset(){for(const a of Object.values(actions))a.stop();actions.Idle?.reset().play();current='Idle';mixer.setTime(0);}};
  }
  return data.every(Boolean);
 }
