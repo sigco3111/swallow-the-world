@@ -1,0 +1,21 @@
+Municipal Snowplough Truck by Polyfork
+https://polyfork.dev/asset/municipal-snowplough-truck-ab4ef7
+License selected: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Publisher licensing verified 2026-11-29:
+https://polyfork.dev/licensing
+Free low-poly mesh files can be used, shared and modified under CC BY 4.0.
+This selection applies to the GLB mesh, not Polyfork ES module source code.
+The catalog ZIP contains the GLB alone, without an original license file.
+This is a source record, not a publisher-supplied license file.
+
+Catalog archive used:
+https://github.com/sigco3111/assets-3d-polyfork/raw/main/municipal-snowplough-truck/municipal-snowplough-truck.zip
+File: municipal-snowplough-truck.glb
+
+Changes: geometry, vertex colors and original file are unchanged. At runtime
+we clone, re-center and uniformly scale the model within previous gameplay
+bounds, enable shadows, and set material roughness to 1 and metalness to 0.
+Game object count, growth, position and behavior remain unchanged.
+No endorsement by Polyfork is implied.
