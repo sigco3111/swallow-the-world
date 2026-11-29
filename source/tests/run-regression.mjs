@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='animal-load-failure')return r.reported&&r.warned&&r.fallback&&r.others&&r.began&&r.reset;
  if(name==='pause-return-focus')return r.records&&r.out.length===3&&r.out.every(x=>x.restart&&x.returned&&x.visible&&x.paused&&x.start);
  if(name==='dashboard-keyboard')return [r.start,r.result].every(x=>x.wraps&&x.back&&x.interior&&x.closed&&x.returned)&&r.start.paused&&r.unchanged&&r.records&&r.semantics;
  if(name==='shadow-removal')return r.length===3&&r.every(x=>x.removed&&x.coalesced&&x.idle&&x.pause&&x.reset&&x.expired&&x.noncasting);
@@ -121,6 +122,7 @@ try{
   if(name==='startup-round-empty')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,map:'town',round:3,best:2,seed:37,pend:false}));`})).result.identifier;
   if(name==='startup-round-invalid')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,map:'town',round:-2,best:7,seed:'bad',pend:true,b:{s:2,t:99,g:-1}}));`})).result.identifier;
   if(name==='startup-mode')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','2.5');`})).result.identifier;
+  await send('Network.setBlockedURLs',{urls:name==='animal-load-failure'?['*/models/animals/dog.glb']:[]});
   await send('Page.navigate',{url:base+'/'});let ready=false;for(let n=0;n<100;n++){await delay(500);if(await evaluate('window.__ready===true')){ready=true;break;}}if(!ready)throw Error('Game readiness timeout');
   errors.length=0;
   const started=Date.now(),script=await fs.readFile(path.join(testsDir,name+'.js'),'utf8'),raw=await evaluate(script),result=typeof raw==='string'?JSON.parse(raw):raw,pass=check(name,result)&&errors.length===0;
