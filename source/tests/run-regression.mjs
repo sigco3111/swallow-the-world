@@ -23,6 +23,8 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='language-switch')return r.english&&r.korean&&r.persisted&&r.shared&&r.links;
+ if(name==='english-coverage')return r.lang==='en'&&r.failures===0&&r.out.length===12&&r.out.every(x=>x.english&&x.title&&x.goal)&&r.story&&r.dashboard&&r.result&&r.labels;
  if(name==='animal-load-failure')return r.reported&&r.warned&&r.fallback&&r.others&&r.began&&r.reset;
  if(name==='pause-return-focus')return r.records&&r.out.length===3&&r.out.every(x=>x.restart&&x.returned&&x.visible&&x.paused&&x.start);
  if(name==='dashboard-keyboard')return [r.start,r.result].every(x=>x.wraps&&x.back&&x.interior&&x.closed&&x.returned)&&r.start.paused&&r.unchanged&&r.records&&r.semantics;
@@ -108,12 +110,12 @@ try{
  if(!debugPort)throw Error('Chrome did not start: '+stderr);
  const tabs=await(await fetch('http://127.0.0.1:'+debugPort+'/json')).json();ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);if(!p)return;clearTimeout(p.t);pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m);}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails);};
- await send('Runtime.enable');await send('Page.enable');await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();'});await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Emulation.setDeviceMetricsOverride',{width:+(process.env.WIDTH||390),height:+(process.env.HEIGHT||750),deviceScaleFactor:1,mobile:true});
+ await send('Runtime.enable');await send('Page.enable');const clearStorageId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();'})).result.identifier;await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});await send('Emulation.setDeviceMetricsOverride',{width:+(process.env.WIDTH||390),height:+(process.env.HEIGHT||750),deviceScaleFactor:1,mobile:true});
  let fixtureId;
  for(const name of names){
   if(fixtureId){await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixtureId});fixtureId=null;}
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
-  if(['dashboard-keyboard','result-focus','bonus-save-denied','progress-save-denied','result-field-notes','discovery-notice','story-banter-second','talk-explore-layout','story-random-handoff','round-exit','talk-log','story-retry','hud-long-goal','story-reactive','overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
+  if(['english-coverage','dashboard-keyboard','result-focus','bonus-save-denied','progress-save-denied','result-field-notes','discovery-notice','story-banter-second','talk-explore-layout','story-random-handoff','round-exit','talk-log','story-retry','hud-long-goal','story-reactive','overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
   if(name==='bonus-capped-focus')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:12,best:11,map:'park',seed:37,pend:false,b:{s:5,t:0,g:5}}));const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};`})).result.identifier;
   if(name==='daily-midnight')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`const RealDate=Date;window.__virtualDate=new RealDate(2026,10,29,23,59,50).getTime();window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:[window.__virtualDate]));}static now(){return window.__virtualDate;}};const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};localStorage.setItem('swallow-mode','3');`})).result.identifier;
   if(name==='story-random-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:4,best:3,map:'snow',seed:93,pend:true,b:{s:1,t:2,g:0}}));const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};`})).result.identifier;
@@ -122,9 +124,24 @@ try{
   if(name==='startup-round-empty')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,map:'town',round:3,best:2,seed:37,pend:false}));`})).result.identifier;
   if(name==='startup-round-invalid')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,map:'town',round:-2,best:7,seed:'bad',pend:true,b:{s:2,t:99,g:-1}}));`})).result.identifier;
   if(name==='startup-mode')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','2.5');`})).result.identifier;
+  if(name==='language-switch')await send('Page.addScriptToEvaluateOnNewDocument',{source:'const stop=setInterval(()=>{if(window.__ready){window.__g.el.renderer.setAnimationLoop(null);clearInterval(stop)}},20)'});
   await send('Network.setBlockedURLs',{urls:name==='animal-load-failure'?['*/models/animals/dog.glb']:[]});
-  await send('Page.navigate',{url:base+'/'});let ready=false;for(let n=0;n<100;n++){await delay(500);if(await evaluate('window.__ready===true')){ready=true;break;}}if(!ready)throw Error('Game readiness timeout');
+  await send('Page.navigate',{url:base+(process.env.ENTRY||'/')});let ready=false;for(let n=0;n<100;n++){await delay(500);if(await evaluate('window.__ready===true')){ready=true;break;}}if(!ready)throw Error('Game readiness timeout');
   errors.length=0;
+  if(name==='language-switch'){
+   if(fixtureId){await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixtureId});fixtureId=null;}
+   // Remove the startup clearing hook, so real navigations can retain isolated fixture saves.
+   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:clearStorageId});
+   const saved=await evaluate(await fs.readFile(path.join(testsDir,name+'.js'),'utf8'));
+   const waitReady=async()=>{for(let n=0;n<100;n++){await delay(500);try{if(await evaluate('window.__ready===true'))return;}catch{}}throw Error('language readiness timeout');};
+   const snap=()=>evaluate('(window.__g.el.renderer.setAnimationLoop(null),{lang:document.documentElement.lang,language:localStorage.getItem("swallow-language"),story:localStorage.getItem("swallow-story-v1"),round:localStorage.getItem("swallow-nr-v1"),profile:localStorage.getItem("swallow-prof-v1")})');
+   await send('Page.navigate',{url:await evaluate('(window.__g.el.renderer.setAnimationLoop(null),document.querySelector("#languages a[lang=en]").href)')});await delay(700);await waitReady();const en=await snap();
+   const links=await evaluate('document.querySelector("#languages a[lang=ko]").href.endsWith("/index.html?lang=ko")');
+   await send('Page.navigate',{url:await evaluate('(window.__g.el.renderer.setAnimationLoop(null),document.querySelector("#languages a[lang=ko]").href)')});await delay(700);await waitReady();const ko=await snap();
+   await evaluate('localStorage.setItem("swallow-language","en")');await send('Page.navigate',{url:base+'/'});for(let n=0;n<80;n++){await delay(100);try{if(await evaluate('document.documentElement.lang==="en"'))break;}catch{}}const again=await evaluate('({lang:document.documentElement.lang,story:localStorage.getItem("swallow-story-v1"),round:localStorage.getItem("swallow-nr-v1"),profile:localStorage.getItem("swallow-prof-v1")})');
+   const result={english:en.lang==='en'&&en.language==='en',korean:ko.lang==='ko'&&ko.language==='ko',persisted:again.lang==='en',shared:[en,ko,again].every(x=>['story','round','profile'].every(k=>x[k]===saved[k])),links,fixture:'isolated synthetic records; language-link destination navigations and preference redirect'};
+   const pass=check(name,result)&&errors.length===0;console.log(JSON.stringify({test:name,pass,result,errors}));if(!pass)failed=true;break;
+  }
   const started=Date.now(),script=await fs.readFile(path.join(testsDir,name+'.js'),'utf8'),raw=await evaluate(script),result=typeof raw==='string'?JSON.parse(raw):raw,pass=check(name,result)&&errors.length===0;
   console.log(JSON.stringify({test:name,pass,seconds:+((Date.now()-started)/1000).toFixed(2),result,errors}));
   if(!pass){failed=true;console.error('Failed test, inspect the result above and rerun with a visual browser.');break;}

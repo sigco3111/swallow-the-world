@@ -179,3 +179,11 @@ checks cover recomputed fixture positions and routes, not unchanged paths.
 `node tests/run-regression.mjs pause-return-focus` confirms pause-menu restart and return-to-maps handlers in basic, story and endless modes. It checks reset state, story reading focus or gameplay menu focus after restart, visible current-mode focus after returning to maps, and unchanged stored runs. Confirmation is stubbed in isolated storage. It is not physical keyboard/screenreader testing.
 
 `node tests/run-regression.mjs animal-load-failure` deliberately blocks only the dog GLB before startup. It checks one reported file and visible fallback warning, four retained fallback dogs, eight unaffected sheep/chicken animations, game start/step and restart state. The runner clears the URL block for other tests. This is a controlled failure fixture, not a naturally observed outage.
+
+## Korean and English release
+
+`npm run build:swallow` first generates the ignored `swallow-en/` tree from the maintained Korean source and explicit translation catalogs. Both entries use the same origin and storage keys. Publish the full `dist-swallow/` directory, including `en/`, shared models and notices. Do not publish only the English subdirectory.
+
+`node tests/run-regression.mjs language-switch` navigates between the language-link destinations with isolated seeded story, round and profile saves. It checks unchanged save bytes and the remembered-English redirect on a fresh root visit. Scene animation is stopped after each page is ready to keep the software-rendered test responsive. This does not test a real phone or cross-origin save transfer.
+
+`ENTRY=/en/index.html WIDTH=667 HEIGHT=375 node tests/run-regression.mjs english-coverage round-flow` checks all 12 translated reading cards, optional dialogue, journal labels, result and records, plus final-story/random-round handoff. These checks unlock chapters and force goals through the actual stats callback with scene rendering skipped. They do not establish human balance, natural completion or mobile performance. Inspect screenshots of both languages separately.

@@ -1,0 +1,2420 @@
+[
+  {
+    "id": 0,
+    "file": "field-notes.js",
+    "ko": "밀리",
+    "en": "Milly"
+  },
+  {
+    "id": 1,
+    "file": "field-notes.js",
+    "ko": "통나무 수레마다 별빛이 묻어 있어. 숲지기는 야간 작업등이 공짜라며 좋아했지만, 강아지들은 밤인 줄을 모르더라. 수거가 끝나면 다 같이 낮잠을 자기로 했어.",
+    "en": "There is starlight on every log cart. The ranger loved the free work lights, but the dogs forgot it was night. We have all agreed to take a nap after the cleanup."
+  },
+  {
+    "id": 2,
+    "file": "field-notes.js",
+    "ko": "모모",
+    "en": "Momo"
+  },
+  {
+    "id": 3,
+    "file": "field-notes.js",
+    "ko": "벌통의 무게는 정상입니다. 다만 꿀벌들이 별가루를 꽃가루로 분류했습니다. 우주산 꿀이라는 상표는 반려했습니다. 원산지 확인이 불가능합니다.",
+    "en": "The hive weighs the right amount. However, the bees have classified stardust as pollen. I rejected the label \"space honey\". We cannot verify its origin."
+  },
+  {
+    "id": 4,
+    "file": "field-notes.js",
+    "ko": "두리",
+    "en": "Duri"
+  },
+  {
+    "id": 5,
+    "file": "field-notes.js",
+    "ko": "목재 집하장 장부에 회오리 통과라고 적었어요. 수량 칸에는 동그라미, 비고 칸에는 아주 큰 동그라미요. 회계 담당자가 그림일기냐고 묻네요.",
+    "en": "I wrote \"whirlwind passed through\" in the timber ledger. A circle for quantity, a very large circle for remarks. The accountant asked if this was an illustrated diary."
+  },
+  {
+    "id": 6,
+    "file": "field-notes.js",
+    "ko": "발굴 상자에서 별 모양 화석을 발견했습니다. 왕은 자기 사인이라고 주장합니다. 화석의 나이는 왕의 주장보다 오래되었습니다. 논쟁은 다음 회의로 미룹니다.",
+    "en": "We found a star-shaped fossil. The king claims it is his autograph. The fossil is older than his claim. Debate postponed until the next meeting."
+  },
+  {
+    "id": 7,
+    "file": "field-notes.js",
+    "ko": "여기 물탱크는 별빛 때문에 밤새 반짝였대. 지나가던 사람들이 소원을 빌고 물을 마셨다나 봐. 소원은 몰라도 갈증은 확실히 해결됐겠네.",
+    "en": "The water tanks sparkled all night. Travelers made wishes, then had a drink. Not sure about the wishes, but the thirst is definitely gone."
+  },
+  {
+    "id": 8,
+    "file": "field-notes.js",
+    "ko": "야영지 표지판을 바로 세웠어요. 기지까지 한 걸음이라고 적혀 있길래 단위도 바꿨어요. 선인장 걸음으로 셌다는 설명은 지웠고요.",
+    "en": "I straightened the camp sign. It said \"one step to the base\", so I changed the unit. I also removed the note about counting cactus steps."
+  },
+  {
+    "id": 9,
+    "file": "field-notes.js",
+    "ko": "온실 유리에 모인 별빛이 새싹을 깨웠나 봐. 수확 상자가 모자라서 모자에도 담았어. 허수아비는 빈 머리가 시원하다며 오히려 좋아하더라.",
+    "en": "Starlight on the greenhouse woke the seedlings. We ran out of crates and used hats. The scarecrow rather likes the breeze around his empty head."
+  },
+  {
+    "id": 10,
+    "file": "field-notes.js",
+    "ko": "우유 집하장에 야간 배송 금지 안내를 붙였어요. 별빛을 보고 아침인 줄 안 소들이 벌써 두 번 출근했거든요. 소들도 휴식은 필요하죠.",
+    "en": "I put up a \"no night deliveries\" sign at the dairy. The cows saw the starlight and reported for the morning shift twice. Cows need a break too."
+  },
+  {
+    "id": 11,
+    "file": "field-notes.js",
+    "ko": "곡물 출하 기록에 낯선 수취인이 있습니다. 회오리 님 앞으로 배달한 적이 없는데 전량 인수 완료입니다. 배송 속도는 훌륭하지만 서명은 읽을 수 없습니다.",
+    "en": "An unfamiliar recipient appears in the grain log. We never delivered to Mr. Whirlwind, yet everything is marked received. Excellent speed. Illegible signature."
+  },
+  {
+    "id": 12,
+    "file": "field-notes.js",
+    "ko": "구조대 썰매가 모두 돌아왔어요. 별빛을 조난 신호로 착각해 밤새 산을 돌았대요. 오늘 구조한 건 길 잃은 눈사람 하나와 얼어붙은 도시락이에요.",
+    "en": "All rescue sleds are back. The crew mistook starlight for a distress signal and searched all night. They rescued one lost snowman and a frozen lunch."
+  },
+  {
+    "id": 13,
+    "file": "field-notes.js",
+    "ko": "스키 쉼터 코코아가 아직 따뜻해. 컵 손잡이에 눈사람 전용 장갑도 걸려 있어. 다 녹을 때까지 마시지 말라는 안내가 조금 수상하네.",
+    "en": "The ski lodge cocoa is still warm. A pair of snowman mittens hangs from the handle. The sign says not to drink until they melt. Suspicious."
+  },
+  {
+    "id": 14,
+    "file": "field-notes.js",
+    "ko": "제설차가 별가루를 한쪽에 모아 두었습니다. 눈보다 가벼워서 작업 중 세 번 도로 날아갔다고 합니다. 삽 대신 뚜껑 있는 상자를 권했습니다.",
+    "en": "The snowplow gathered stardust in a pile. It blew away three times because it is lighter than snow. I recommended a box with a lid instead of a shovel."
+  },
+  {
+    "id": 15,
+    "file": "field-notes.js",
+    "ko": "착륙 화물장의 산소통과 간식 상자를 다시 분류했습니다. 왕이 둘 다 생명 유지 장치라고 적어 놓았습니다. 틀린 말은 아니지만 보관 칸은 나눠야 합니다.",
+    "en": "I sorted the oxygen tanks and snack boxes again. The king labeled both \"life support\". Not incorrect, but they need separate shelves."
+  },
+  {
+    "id": 16,
+    "file": "field-notes.js",
+    "ko": "탐사차 바퀴에 별빛이 끼어 있었어요. 모모가 고치고 나니 지도가 정상으로 돌아왔죠. 가장 가까운 식당만 표시되던 건 고장이 아니었다네요.",
+    "en": "Starlight was stuck in the rover wheels. Momo fixed the map. Apparently showing only the nearest restaurant was not a malfunction."
+  },
+  {
+    "id": 17,
+    "file": "field-notes.js",
+    "ko": "몽글",
+    "en": "Mongle"
+  },
+  {
+    "id": 18,
+    "file": "field-notes.js",
+    "ko": "발사대는 준비됐다. 별을 돌려보낸 뒤에는 이곳에서 소풍을 하자꾸나. 돗자리는 밀리가, 도시락은 두리가, 남은 도시락은 내가 맡겠다!",
+    "en": "The launchpad is ready! After returning the stars, we shall picnic here. Milly brings the blanket, Duri brings lunch, and I shall take care of the leftovers!"
+  },
+  {
+    "id": 19,
+    "file": "game.js",
+    "ko": "벌목 작업장",
+    "en": "Logging Yard"
+  },
+  {
+    "id": 20,
+    "file": "game.js",
+    "ko": "화석 발굴장",
+    "en": "Fossil Dig"
+  },
+  {
+    "id": 21,
+    "file": "game.js",
+    "ko": "온실 재배장",
+    "en": "Greenhouse"
+  },
+  {
+    "id": 22,
+    "file": "game.js",
+    "ko": "구조대 본부",
+    "en": "Rescue HQ"
+  },
+  {
+    "id": 23,
+    "file": "game.js",
+    "ko": "착륙 화물장",
+    "en": "Landing Cargo"
+  },
+  {
+    "id": 24,
+    "file": "game.js",
+    "ko": "양봉 쉼터",
+    "en": "Apiary Rest Stop"
+  },
+  {
+    "id": 25,
+    "file": "game.js",
+    "ko": "급수 관측소",
+    "en": "Water Station"
+  },
+  {
+    "id": 26,
+    "file": "game.js",
+    "ko": "우유 집하장",
+    "en": "Dairy Depot"
+  },
+  {
+    "id": 27,
+    "file": "game.js",
+    "ko": "스키 쉼터",
+    "en": "Ski Lodge"
+  },
+  {
+    "id": 28,
+    "file": "game.js",
+    "ko": "탐사 정비소",
+    "en": "Rover Workshop"
+  },
+  {
+    "id": 29,
+    "file": "game.js",
+    "ko": "목재 집하장",
+    "en": "Timber Depot"
+  },
+  {
+    "id": 30,
+    "file": "game.js",
+    "ko": "탐사 야영지",
+    "en": "Survey Camp"
+  },
+  {
+    "id": 31,
+    "file": "game.js",
+    "ko": "곡물 출하장",
+    "en": "Grain Depot"
+  },
+  {
+    "id": 32,
+    "file": "game.js",
+    "ko": "제설 차고",
+    "en": "Snowplow Garage"
+  },
+  {
+    "id": 33,
+    "file": "game.js",
+    "ko": "발사 준비장",
+    "en": "Launch Prep"
+  },
+  {
+    "id": 34,
+    "file": "game.js",
+    "ko": "현장 자재 확인",
+    "en": "Checking supplies"
+  },
+  {
+    "id": 35,
+    "file": "game.js",
+    "ko": "놀이공원 안내",
+    "en": "Park guide"
+  },
+  {
+    "id": 36,
+    "file": "game.js",
+    "ko": "모닥불 옆 숲 관찰",
+    "en": "Watching the forest"
+  },
+  {
+    "id": 37,
+    "file": "game.js",
+    "ko": "급유 설비 점검",
+    "en": "Inspecting fuel pumps"
+  },
+  {
+    "id": 38,
+    "file": "game.js",
+    "ko": "수확물 확인",
+    "en": "Checking the harvest"
+  },
+  {
+    "id": 39,
+    "file": "game.js",
+    "ko": "스키 준비운동",
+    "en": "Ski warm-up"
+  },
+  {
+    "id": 40,
+    "file": "game.js",
+    "ko": "태양광 설비 점검",
+    "en": "Checking solar panels"
+  },
+  {
+    "id": 41,
+    "file": "game.js",
+    "ko": "벤치 옆 스트레칭",
+    "en": "Stretching by the bench"
+  },
+  {
+    "id": 42,
+    "file": "game.js",
+    "ko": "광장 구경",
+    "en": "Visiting the plaza"
+  },
+  {
+    "id": 43,
+    "file": "game.js",
+    "ko": "차량 확인",
+    "en": "Checking a vehicle"
+  },
+  {
+    "id": 44,
+    "file": "game.js",
+    "ko": "가게 앞 기다리기",
+    "en": "Waiting by the shop"
+  },
+  {
+    "id": 45,
+    "file": "game.js",
+    "ko": "화물 확인",
+    "en": "Checking cargo"
+  },
+  {
+    "id": 46,
+    "file": "game.js",
+    "ko": "+5초 시간 구슬!",
+    "en": "+5s Time Orb!"
+  },
+  {
+    "id": 47,
+    "file": "game.js",
+    "ko": "자석! 6초 동안 끌어당겨요",
+    "en": "Magnet! Pull objects for 6s"
+  },
+  {
+    "id": 48,
+    "file": "game.js",
+    "ko": "보석! +",
+    "en": "Gem! +"
+  },
+  {
+    "id": 49,
+    "file": "game.js",
+    "ko": "점",
+    "en": " pts"
+  },
+  {
+    "id": 50,
+    "file": "game.js",
+    "ko": "가시 폭탄! 구멍이 줄었어요",
+    "en": "Spiked bomb! You shrank"
+  },
+  {
+    "id": 51,
+    "file": "chapter-chat.js",
+    "ko": "낙하한 별의 신호는 동쪽으로 이어집니다. 그런데 왕관에서도 같은 신호가 납니다.",
+    "en": "Fallen-star signals continue east. Your crown is emitting the same signal."
+  },
+  {
+    "id": 52,
+    "file": "chapter-chat.js",
+    "ko": "왕관은 원래 빛나는 법이다. 압수 목록에서 그 줄은 지워라.",
+    "en": "A crown is supposed to shine. Remove that line from the confiscation list."
+  },
+  {
+    "id": 53,
+    "file": "chapter-chat.js",
+    "ko": "삭제 대신 중요 표시했습니다. 우선 공원에서 몸집을 키우십시오.",
+    "en": "Marked important instead. First, grow in the park."
+  },
+  {
+    "id": 54,
+    "file": "chapter-chat.js",
+    "ko": "별을 돌려놓기 전까지는 비상사태를 비밀로 하자. 왕이 하늘을 어질렀다고 하면 체통이 안 선다.",
+    "en": "Keep this emergency quiet until the stars are back. A king cannot be seen littering the sky."
+  },
+  {
+    "id": 55,
+    "file": "chapter-chat.js",
+    "ko": "사건명은 이미 왕실 재채기로 등록했습니다. 수정 이력은 남습니다.",
+    "en": "The case is already filed under \"Royal Sneeze\". Revision history is permanent."
+  },
+  {
+    "id": 56,
+    "file": "chapter-chat.js",
+    "ko": "이 동그라미 통행증은 어디에 붙이죠? 몸이 계속 돌고 있는데.",
+    "en": "Where do I stick this round permit? You keep spinning."
+  },
+  {
+    "id": 57,
+    "file": "chapter-chat.js",
+    "ko": "가장 앞쪽에 붙이면 되지 않느냐.",
+    "en": "On the front, naturally."
+  },
+  {
+    "id": 58,
+    "file": "chapter-chat.js",
+    "ko": "앞쪽을 찾는 동안 광장 한 바퀴를 돌았어요. 그냥 제가 들고 갈게요.",
+    "en": "I circled the plaza looking for the front. I will just carry it."
+  },
+  {
+    "id": 59,
+    "file": "chapter-chat.js",
+    "ko": "통행증에는 삼킨 물건을 적어야 해요. 벤치, 상자, 쓰레기통. 종이가 먼저 모자라겠네요.",
+    "en": "The permit needs a list of everything swallowed. Bench, box, bin. We will run out of paper first."
+  },
+  {
+    "id": 60,
+    "file": "chapter-chat.js",
+    "ko": "마지막 칸에 등등이라고 쓰거라. 왕실에서도 오래 쓰는 기술이다.",
+    "en": "Put \"and so on\" in the last box. An old royal technique."
+  },
+  {
+    "id": 61,
+    "file": "chapter-chat.js",
+    "ko": "별빛이 주차장 출구 아래로 흘러갔어요. 밀린 차부터 치워야 뒤를 볼 수 있겠네요.",
+    "en": "Starlight slipped under the parking exit. Clear the traffic so we can see behind it."
+  },
+  {
+    "id": 62,
+    "file": "chapter-chat.js",
+    "ko": "주차권에는 차량 번호가 필요합니다. 회오리의 번호는 무엇입니까?",
+    "en": "A ticket requires a vehicle plate. What is a whirlwind's registration?"
+  },
+  {
+    "id": 63,
+    "file": "chapter-chat.js",
+    "ko": "지금부터 임시 번호는 빙글빙글이에요. 주차 단속은 제가 설명할게요.",
+    "en": "Your temporary plate is SPIN-SPIN. I will explain it to parking enforcement."
+  },
+  {
+    "id": 64,
+    "file": "chapter-chat.js",
+    "ko": "출구만 비우면 됩니다. 주차장 전체를 비우라는 명령은 아닙니다.",
+    "en": "Only clear the exit. That is not an order to clear the entire lot."
+  },
+  {
+    "id": 65,
+    "file": "chapter-chat.js",
+    "ko": "이미 청소 범위를 동그라미로 표시했어요. 동그라미가 계속 커지는데요.",
+    "en": "I marked the cleanup area with a circle. The circle keeps growing."
+  },
+  {
+    "id": 66,
+    "file": "chapter-chat.js",
+    "ko": "보석은 흩어진 별 신호를 기억하는 저장 장치입니다. 세 개면 다음 좌표를 읽을 수 있습니다.",
+    "en": "Gems store signals from the scattered stars. Three will reveal the next coordinates."
+  },
+  {
+    "id": 67,
+    "file": "chapter-chat.js",
+    "ko": "점심 메뉴도 기억하느냐? 어제 먹은 게 생각나지 않는구나.",
+    "en": "Do they remember lunch menus? I cannot recall yesterday's meal."
+  },
+  {
+    "id": 68,
+    "file": "chapter-chat.js",
+    "ko": "어제는 세 번 드셨습니다. 좌표보다 식단 복원이 더 오래 걸릴 전망입니다.",
+    "en": "You ate three times yesterday. Restoring your menu will take longer than the coordinates."
+  },
+  {
+    "id": 69,
+    "file": "chapter-chat.js",
+    "ko": "보석을 모으면 소원을 빌 수 있어요?",
+    "en": "Can we make a wish when we collect the gems?"
+  },
+  {
+    "id": 70,
+    "file": "chapter-chat.js",
+    "ko": "좌표를 읽을 수 있습니다. 소원은 별도 기능입니다. 아직 개발하지 않았습니다.",
+    "en": "We can read coordinates. Wishes are a separate feature. Not implemented."
+  },
+  {
+    "id": 71,
+    "file": "chapter-chat.js",
+    "ko": "보석이 가리킨 좌표는 이 화물의 수취인 주소입니다. 발신인은 왕실입니다.",
+    "en": "The coordinates are the recipient address on this cargo. Sender: the royal palace."
+  },
+  {
+    "id": 72,
+    "file": "chapter-chat.js",
+    "ko": "내가 별을 주문했던가? 빠른 배송을 눌렀더니 하늘에서 바로 왔구나.",
+    "en": "Did I order stars? I chose express shipping and they came straight from the sky."
+  },
+  {
+    "id": 73,
+    "file": "chapter-chat.js",
+    "ko": "상자 속 별빛부터 확인해요. 빈 상자는 접어서 버리는 게 보통이지만 오늘은 예외예요.",
+    "en": "Check the starlight in the boxes first. Usually we flatten empty boxes. Today is an exception."
+  },
+  {
+    "id": 74,
+    "file": "chapter-chat.js",
+    "ko": "상자 겉면에 위로 향하게라고 쓰여 있어요. 회오리 안에도 위아래가 있나요?",
+    "en": "The box says \"this way up\". Does a whirlwind have an up and down?"
+  },
+  {
+    "id": 75,
+    "file": "chapter-chat.js",
+    "ko": "먹는 쪽이 위다. 왕실 포장 규정에 추가하거라.",
+    "en": "The eating end is up. Add that to the royal packaging rules."
+  },
+  {
+    "id": 76,
+    "file": "chapter-chat.js",
+    "ko": "큰 상자 안에는 별빛 반사판이 있었어요. 여기서 조립하면 숲 너머 신호도 보인대요.",
+    "en": "There was a starlight reflector in the big box. Assemble it here and we can read the signal beyond the forest."
+  },
+  {
+    "id": 77,
+    "file": "chapter-chat.js",
+    "ko": "작업 공간이 자재로 가득합니다. 정리가 끝나면 반사판을 연결하겠습니다.",
+    "en": "Materials cover the work area. Once it is clear, I will connect the reflector."
+  },
+  {
+    "id": 78,
+    "file": "chapter-chat.js",
+    "ko": "공구 반납함에 도시락을 넣은 분도 찾아주세요. 망치에서 김 냄새가 나요.",
+    "en": "Please find whoever put lunch in the tool return box. The hammer smells of seaweed."
+  },
+  {
+    "id": 79,
+    "file": "chapter-chat.js",
+    "ko": "조립 설명서는 마지막 장부터 읽지 마십시오. 완성이라고만 적혀 있습니다.",
+    "en": "Do not read the assembly manual from the last page. It only says \"finished\"."
+  },
+  {
+    "id": 80,
+    "file": "chapter-chat.js",
+    "ko": "첫 장은 부품을 잃어버리지 마세요네요. 회오리한테 제일 어려운 단계예요.",
+    "en": "The first page says \"do not lose the parts\". The hardest step for a whirlwind."
+  },
+  {
+    "id": 81,
+    "file": "chapter-chat.js",
+    "ko": "반사판이 별빛을 놀이공원으로 비추는구나. 롤러코스터 선로가 커다란 별자리처럼 보이지 않느냐?",
+    "en": "The reflector points at the amusement park! Does that coaster track not look like a great constellation?"
+  },
+  {
+    "id": 82,
+    "file": "chapter-chat.js",
+    "ko": "멋있지만 신호가 매점 영수증에 가려집니다. 주변을 정리해야 합니다.",
+    "en": "Attractive, but the signal is blocked by a snack receipt. Clear the area."
+  },
+  {
+    "id": 83,
+    "file": "chapter-chat.js",
+    "ko": "그 영수증은 보지 말거라. 자유이용권에 간식은 포함이 아니더구나.",
+    "en": "Do not read that receipt. Snacks were not included in the unlimited pass."
+  },
+  {
+    "id": 84,
+    "file": "chapter-chat.js",
+    "ko": "쉬러 왔는데 또 정리네요. 쉬는 시간은 언제예요?",
+    "en": "We came for a rest, and now more cleanup. When is our break?"
+  },
+  {
+    "id": 85,
+    "file": "chapter-chat.js",
+    "ko": "놀이공원에서 일하면 일이 놀이가 되는 법이다.",
+    "en": "Work at an amusement park and work becomes play."
+  },
+  {
+    "id": 86,
+    "file": "chapter-chat.js",
+    "ko": "그 문장은 근무표에 넣지 않겠습니다.",
+    "en": "I will not put that on the shift schedule."
+  },
+  {
+    "id": 87,
+    "file": "chapter-chat.js",
+    "ko": "반사판 불빛을 보고 기다렸어. 숲에 떨어진 별가루가 나뭇잎에 붙어 있거든.",
+    "en": "I saw the reflector and waited. Fallen stardust is stuck to the leaves."
+  },
+  {
+    "id": 88,
+    "file": "chapter-chat.js",
+    "ko": "다음 신호는 사막입니다. 숲이 조용해지면 정확한 방향을 읽을 수 있습니다.",
+    "en": "The next signal is in the desert. Once the forest settles, we can read its direction."
+  },
+  {
+    "id": 89,
+    "file": "chapter-chat.js",
+    "ko": "그럼 장작부터 정리해 줘. 강아지들이 반짝이는 나뭇잎을 전부 공이라고 생각하네.",
+    "en": "Start with the firewood. The dogs think every glowing leaf is a ball."
+  },
+  {
+    "id": 90,
+    "file": "chapter-chat.js",
+    "ko": "벌통은 꿀 냄새가 나도 간식 상자가 아니에요. 일하는 분들이 안에 있어요.",
+    "en": "A beehive is not a snack box, even if it smells of honey. There are people working inside."
+  },
+  {
+    "id": 91,
+    "file": "chapter-chat.js",
+    "ko": "그럼 꿀은 누가 배달하느냐?",
+    "en": "Then who delivers the honey?"
+  },
+  {
+    "id": 92,
+    "file": "chapter-chat.js",
+    "ko": "벌들이 퇴근하면 내가. 오늘은 기다리는 연습도 좀 해.",
+    "en": "I will, when the bees clock out. Practice waiting today."
+  },
+  {
+    "id": 93,
+    "file": "chapter-chat.js",
+    "ko": "숲에서 읽은 별빛은 주유소 거울에서 멈췄습니다. 거울 뒤에 농장 이정표가 있습니다.",
+    "en": "The forest signal stopped at a gas-station mirror. Behind it is a sign for the farm."
+  },
+  {
+    "id": 94,
+    "file": "chapter-chat.js",
+    "ko": "선인장한테 물어봤다는 게 사실이야?",
+    "en": "Is it true you asked a cactus for directions?"
+  },
+  {
+    "id": 95,
+    "file": "chapter-chat.js",
+    "ko": "양쪽 팔로 서로 다른 길을 가리켰습니다. 매우 신중한 안내였습니다.",
+    "en": "Its two arms pointed different ways. Very cautious advice."
+  },
+  {
+    "id": 96,
+    "file": "chapter-chat.js",
+    "ko": "주유소 간판 숫자는 지름이 아니에요. 그만큼 커질 필요는 없어요.",
+    "en": "The numbers on the gas-station sign are not your target diameter. No need to grow that much."
+  },
+  {
+    "id": 97,
+    "file": "chapter-chat.js",
+    "ko": "다행이구나. 아까부터 목표가 너무 야심 차다고 생각했다.",
+    "en": "What a relief. I thought our goal was rather ambitious."
+  },
+  {
+    "id": 98,
+    "file": "chapter-chat.js",
+    "ko": "주유소 거울에서 온 별빛이 밭에 모였어. 축제도 좋지만 이대로면 호박이 마을보다 커져.",
+    "en": "The reflected starlight gathered in the fields. A festival is lovely, but the pumpkins will outgrow the village."
+  },
+  {
+    "id": 99,
+    "file": "chapter-chat.js",
+    "ko": "수확 장부를 가져왔어요. 먹은 것도 수확으로 적을까요?",
+    "en": "I brought the harvest ledger. Does eating count as harvesting?"
+  },
+  {
+    "id": 100,
+    "file": "chapter-chat.js",
+    "ko": "응. 대신 맛 평가를 한 줄씩 써 줘. 작년에는 전부 동그라미라 구분이 안 됐거든.",
+    "en": "Yes, but add tasting notes. Last year everything was a circle. I could not tell them apart."
+  },
+  {
+    "id": 101,
+    "file": "chapter-chat.js",
+    "ko": "수확물 분류를 시작합니다. 당근, 호박, 수박, 회오리.",
+    "en": "Classifying the harvest: carrot, pumpkin, melon, whirlwind."
+  },
+  {
+    "id": 102,
+    "file": "chapter-chat.js",
+    "ko": "마지막 건 도우미야. 분류표는 먹기 전에 고치자.",
+    "en": "The last one is our helper. Fix the list before eating it."
+  },
+  {
+    "id": 103,
+    "file": "chapter-chat.js",
+    "ko": "농장 반사판을 이 산 위에 세우면 우주 기지에 마지막 신호가 닿아요.",
+    "en": "Put the farm reflector on this mountain and the final signal reaches the space base."
+  },
+  {
+    "id": 104,
+    "file": "chapter-chat.js",
+    "ko": "도시락 봉투에 남은 당근도 넣었어. 눈사람한테는 비밀이야.",
+    "en": "I packed leftover carrots with lunch. Do not tell the snowman."
+  },
+  {
+    "id": 105,
+    "file": "chapter-chat.js",
+    "ko": "벌써 알아챘어요. 출입증 사진 대신 당근 그림을 내라고 하네요.",
+    "en": "He already knows. He wants a drawing of a carrot instead of an ID photo."
+  },
+  {
+    "id": 106,
+    "file": "chapter-chat.js",
+    "ko": "내가 준 도시락은 발사 후에 먹어. 표지에 크게 써 놨어.",
+    "en": "Eat the lunch after launch. I wrote it in big letters on the cover."
+  },
+  {
+    "id": 107,
+    "file": "chapter-chat.js",
+    "ko": "회오리가 발사를 먼저 삼켜 버리면요?",
+    "en": "What if the whirlwind swallows the launch first?"
+  },
+  {
+    "id": 108,
+    "file": "chapter-chat.js",
+    "ko": "그럼 표지부터 다시 쓰지 뭐. 이번 여행은 종이가 제일 고생하네.",
+    "en": "Then I will rewrite the cover. Paper has had the hardest journey."
+  },
+  {
+    "id": 109,
+    "file": "chapter-chat.js",
+    "ko": "모든 반사판 연결 완료. 회수한 별빛을 하늘로 보낼 통로만 남았습니다.",
+    "en": "All reflectors connected. We only need a path to send the recovered starlight home."
+  },
+  {
+    "id": 110,
+    "file": "chapter-chat.js",
+    "ko": "돌아오면 축제 음식 남겨 둘게. 접시까지 먹지는 말고.",
+    "en": "I will save festival food for your return. Leave the plates, please."
+  },
+  {
+    "id": 111,
+    "file": "chapter-chat.js",
+    "ko": "별을 돌려보내면 끝이라고 했던가? 왕관 모양 빈자리는… 우선 발사부터 하자꾸나!",
+    "en": "Did I say returning the stars was the end? That crown-shaped gap... Let us launch first!"
+  },
+  {
+    "id": 112,
+    "file": "chapter-chat.js",
+    "ko": "회수 기록에 별은 전부 있습니다. 그런데 왕관의 무게가 출발 때보다 줄었습니다.",
+    "en": "All stars are accounted for. Yet the crown weighs less than at departure."
+  },
+  {
+    "id": 113,
+    "file": "chapter-chat.js",
+    "ko": "높은 곳은 원래 중력이 약하지 않느냐?",
+    "en": "Gravity is weaker up high, is it not?"
+  },
+  {
+    "id": 114,
+    "file": "chapter-chat.js",
+    "ko": "왕관만 그렇지는 않습니다. 발사 후에 확인하겠습니다.",
+    "en": "Not for the crown alone. We will investigate after launch."
+  },
+  {
+    "id": 115,
+    "file": "main.js",
+    "ko": "오늘의 도전",
+    "en": "Daily Challenge"
+  },
+  {
+    "id": 116,
+    "file": "main.js",
+    "ko": "작게 시작",
+    "en": "Small Start"
+  },
+  {
+    "id": 117,
+    "file": "main.js",
+    "ko": "질주",
+    "en": "Sprint"
+  },
+  {
+    "id": 118,
+    "file": "main.js",
+    "ko": "점수 2배",
+    "en": "Double Score"
+  },
+  {
+    "id": 119,
+    "file": "main.js",
+    "ko": "무거운 성장",
+    "en": "Heavy Growth"
+  },
+  {
+    "id": 120,
+    "file": "main.js",
+    "ko": "느긋한 걸음",
+    "en": "Slow Steps"
+  },
+  {
+    "id": 121,
+    "file": "main.js",
+    "ko": "폭풍 질주",
+    "en": "Storm Sprint"
+  },
+  {
+    "id": 122,
+    "file": "main.js",
+    "ko": "기본",
+    "en": "Classic"
+  },
+  {
+    "id": 123,
+    "file": "main.js",
+    "ko": "속전속결",
+    "en": "Quick Bite"
+  },
+  {
+    "id": 124,
+    "file": "main.js",
+    "ko": "마라톤",
+    "en": "Marathon"
+  },
+  {
+    "id": 125,
+    "file": "main.js",
+    "ko": "세상 삼키기",
+    "en": "Swallow the World"
+  },
+  {
+    "id": 126,
+    "file": "main.js",
+    "ko": "성장 x1.3",
+    "en": "Growth x1.3"
+  },
+  {
+    "id": 127,
+    "file": "main.js",
+    "ko": "이야기 모드",
+    "en": "Story Mode"
+  },
+  {
+    "id": 128,
+    "file": "main.js",
+    "ko": "랜덤맵 도전",
+    "en": "Random Map Challenge"
+  },
+  {
+    "id": 129,
+    "file": "main.js",
+    "ko": "동네 먼지",
+    "en": "Neighborhood Dust"
+  },
+  {
+    "id": 130,
+    "file": "main.js",
+    "ko": "골목 회오리",
+    "en": "Alley Whirlwind"
+  },
+  {
+    "id": 131,
+    "file": "main.js",
+    "ko": "거리 청소부",
+    "en": "Street Sweeper"
+  },
+  {
+    "id": 132,
+    "file": "main.js",
+    "ko": "도시 삼키미",
+    "en": "City Swallower"
+  },
+  {
+    "id": 133,
+    "file": "main.js",
+    "ko": "폭풍의 눈",
+    "en": "Eye of the Storm"
+  },
+  {
+    "id": 134,
+    "file": "main.js",
+    "ko": "세상 끝 회오리",
+    "en": "World's End Whirlwind"
+  },
+  {
+    "id": 135,
+    "file": "main.js",
+    "ko": "지름",
+    "en": "Diameter"
+  },
+  {
+    "id": 136,
+    "file": "main.js",
+    "ko": "삼키기",
+    "en": "Swallow"
+  },
+  {
+    "id": 137,
+    "file": "main.js",
+    "ko": "점수",
+    "en": "Score"
+  },
+  {
+    "id": 138,
+    "file": "main.js",
+    "ko": "보석",
+    "en": "Gems"
+  },
+  {
+    "id": 139,
+    "file": "main.js",
+    "ko": "성장 x1.2",
+    "en": "Growth x1.2"
+  },
+  {
+    "id": 140,
+    "file": "main.js",
+    "ko": "동네 먼지의 아침",
+    "en": "A Dusty Morning"
+  },
+  {
+    "id": 141,
+    "file": "main.js",
+    "ko": "왕실 비상사태다! 내가 재채기를 했더니 내일 뜰 별들이 지상으로 떨어졌구나. 너, 방금 태어난 회오리지? 우선 공원의 작은 물건부터 삼켜 지름 4m가 되어라. 별 수거는 그다음이다. 왕관은 먹지 말고!",
+    "en": "Royal emergency! I sneezed tomorrow's stars onto the ground. You, newborn whirlwind! Start with small park objects and grow to 4m across. We collect the stars next. Leave my crown alone!"
+  },
+  {
+    "id": 142,
+    "file": "main.js",
+    "ko": "지름 4m! 훌륭하다. 왕실 청소기보다 조용하고 더 잘 먹는구나. 광장의 두리 반장에게 가거라. 내가 보냈다고 하면… 허가증부터 물을 텐데.",
+    "en": "4m! Quieter than the royal vacuum, and a better appetite. Find Duri at the plaza. Say I sent you. She will probably ask for a permit first."
+  },
+  {
+    "id": 143,
+    "file": "main.js",
+    "ko": "광장의 분실물",
+    "en": "Lost and Found"
+  },
+  {
+    "id": 144,
+    "file": "main.js",
+    "ko": "왕이 보냈다고요? 청소 허가증은요? 없다고요? 좋아요, 오늘은 몸으로 납부하세요. 광장 바닥의 물건 60개만 정리하면 통행증을 드릴게요. 벤치까지 없어지면… 서서 쉬는 광장이라고 우기죠.",
+    "en": "The king sent you? Where is your cleanup permit? No permit? Pay in work today. Clear 60 plaza objects for a pass. If the benches vanish, we shall call it a standing-room plaza."
+  },
+  {
+    "id": 145,
+    "file": "main.js",
+    "ko": "60개 정리 완료! 허가증에 이름 대신 동그라미를 그렸어요. 잘 어울리네요. 다음은 주차장이에요. 거기서도 합법이라는 뜻은 아니고요.",
+    "en": "60 objects cleared! I drew a circle instead of your name. It suits you. Next is the parking lot. This does not mean you are legal there."
+  },
+  {
+    "id": 146,
+    "file": "main.js",
+    "ko": "주차장 소동",
+    "en": "Parking Trouble"
+  },
+  {
+    "id": 147,
+    "file": "main.js",
+    "ko": "통행증 발급 완료! 그런데 주차장 출구가 막혔네요. 작은 물건부터 삼켜 지름 6m까지 커져요. 자동차는 몸집을 키운 뒤에요. 주차비는 시간당인데, 차가 없어지면 어떻게 계산하죠?",
+    "en": "Permit issued! But the exit is blocked. Eat small objects until you reach 6m. Cars come after you grow. Parking is billed hourly. How do we charge when the car is gone?"
+  },
+  {
+    "id": 148,
+    "file": "main.js",
+    "ko": "출구가 뚫렸어요. 주차장도 같이 뚫렸지만요. 시가지에서 모모가 반짝이는 걸 찾았대요. 이번엔 자동차 열쇠가 아니길 바라죠.",
+    "en": "The exit is clear. So is most of the lot. Momo found something shiny downtown. Let us hope it is not another car key."
+  },
+  {
+    "id": 149,
+    "file": "main.js",
+    "ko": "시가지 보석 수색",
+    "en": "Downtown Gem Hunt"
+  },
+  {
+    "id": 150,
+    "file": "main.js",
+    "ko": "모모 탐사 보고. 보라 보석에서 별의 신호를 검출했습니다. 3개를 회수하세요. 빨간 가시는 보석이 아닙니다. 지난 로봇도 그걸 보석이라고 했습니다. 수리비는 아직 갚는 중입니다.",
+    "en": "Momo reporting. Purple gems carry star signals. Recover three. Red spikes are not gems. The previous robot made that mistake. Its repair bill remains unpaid."
+  },
+  {
+    "id": 151,
+    "file": "main.js",
+    "ko": "보석 3개 회수. 별 좌표 복원률이 올랐습니다. 왕실 서버가 축하 메시지 대신 점심 메뉴를 보냈군요. 다음 신호는 항구입니다.",
+    "en": "Three gems recovered. More star coordinates restored. The royal server sent a lunch menu instead of congratulations. Next signal: the harbor."
+  },
+  {
+    "id": 152,
+    "file": "main.js",
+    "ko": "항구의 큰 짐",
+    "en": "Big Cargo"
+  },
+  {
+    "id": 153,
+    "file": "main.js",
+    "ko": "항구에 도착했습니다. 별 조각은 큰 상자에, 큰 상자는 더 큰 상자에 포장돼 있습니다. 인간의 배송 체계는 신기하군요. 작은 화물부터 먹어 지름 7m가 되세요. 배송 완료 서명은 제가 합니다.",
+    "en": "The star fragments are in big boxes, packed inside bigger boxes. Human shipping is remarkable. Start with small cargo and grow to 7m. I will sign for delivery."
+  },
+  {
+    "id": 154,
+    "file": "main.js",
+    "ko": "화물 처리 완료. 인수자 이름을 회오리라고 썼더니 배송 시스템이 날씨로 분류했습니다. 상자 안에서 별빛 반사판을 찾았습니다. 공사장에 가져가 연결하겠습니다. 반품은 불가합니다.",
+    "en": "Cargo processed. The shipping system classified \"whirlwind\" as weather. We found a star reflector inside. Take it to the construction site for assembly. No returns."
+  },
+  {
+    "id": 155,
+    "file": "main.js",
+    "ko": "공사장의 점심시간",
+    "en": "Lunch at the Worksite"
+  },
+  {
+    "id": 156,
+    "file": "main.js",
+    "ko": "현장 안내입니다. 점심 전에 자재 2500점어치를 정리해 주세요. 연속으로 삼키면 빨리 끝나요. 안전모를 드리고 싶은데 머리가 어디죠? 일단 안전수칙은 읽은 것으로 처리할게요.",
+    "en": "Site briefing! Clear 2,500 points of materials before lunch. A swallowing streak makes it faster. I would offer a hard hat, but where is your head? I will mark the safety briefing as read."
+  },
+  {
+    "id": 157,
+    "file": "main.js",
+    "ko": "2500점 정리 끝! 반사판도 연결했어요. 빛이 놀이공원을 가리키네요. 도시락은 제가 챙길게요. 식당이 있던 자리에는 감사 편지를 두고요.",
+    "en": "2,500 points cleared, reflector connected! It points at the amusement park. I will pack lunch and leave a thank-you note where the cafeteria used to be."
+  },
+  {
+    "id": 158,
+    "file": "main.js",
+    "ko": "놀이공원 개장",
+    "en": "Opening Day"
+  },
+  {
+    "id": 159,
+    "file": "main.js",
+    "ko": "수고한 회오리에게는 놀이공원 자유이용권이다! 이용이 아니라 섭취라고? 왕실 회계는 구분하지 않는다. 50개를 삼켜라. 단, 롤러코스터를 먹고 어지럽다고 왕에게 토하지 말거라.",
+    "en": "An unlimited park pass for our hard-working whirlwind! You call that eating, not riding? Royal accounting sees no difference. Swallow 50 objects. Do not eat the coaster and be sick on your king."
+  },
+  {
+    "id": 160,
+    "file": "main.js",
+    "ko": "50개나 즐겼느냐! 반사판 너머 숲에서 별빛이 응답하는구나. 이제 숲의 별가루를 찾자. 나무는 줄을 서지 않아도 된단다.",
+    "en": "Fifty attractions enjoyed! The forest is answering beyond the reflector. Let us collect its stardust next. Trees do not need to queue."
+  },
+  {
+    "id": 161,
+    "file": "main.js",
+    "ko": "숲의 저녁 모닥불",
+    "en": "Forest Campfire"
+  },
+  {
+    "id": 162,
+    "file": "main.js",
+    "ko": "어서 와! 숲이 별가루 때문에 밤에도 환해져서 강아지들이 밤새 산책 중이야. 버섯과 장작부터 먹고 지름 8m가 되어 줘. 오두막은 가능하면 남겨… 이미 식단표에 적었다고? 협상이 빠르네.",
+    "en": "Welcome! Stardust keeps the forest bright all night, and the dogs will not stop walking. Start with mushrooms and firewood. Reach 8m. Spare the cabins if you can... Already on the menu? Fast negotiations."
+  },
+  {
+    "id": 163,
+    "file": "main.js",
+    "ko": "숲이 조용해졌어. 강아지들도 드디어 쉬겠네. 사막에 가면 모모에게 안부 전해 줘. 자꾸 선인장한테 길을 물어본다더라.",
+    "en": "The forest is quiet. The dogs can finally rest. Say hello to Momo in the desert. I hear he keeps asking cacti for directions."
+  },
+  {
+    "id": 164,
+    "file": "main.js",
+    "ko": "사막의 마지막 주유소",
+    "en": "The Last Gas Station"
+  },
+  {
+    "id": 165,
+    "file": "main.js",
+    "ko": "사막 기지입니다. 신호를 따라왔는데 연료 탱크와 간식 통의 구분이 어렵습니다. 작은 물건부터 삼켜 지름 8m에 도달하세요. 모래는 무료입니다. 추천 메뉴라는 뜻은 아닙니다.",
+    "en": "Desert station reporting. Following the signal, but fuel tanks and snack tins look alike. Start small and grow to 8m. Sand is free. That is not a menu recommendation."
+  },
+  {
+    "id": 166,
+    "file": "main.js",
+    "ko": "8m 도달. 선인장의 길 안내는 부정확했지만 경청해 주었습니다. 다음은 농장입니다. 경고: 먹을 수 있는 것과 농부의 재산이 많이 겹칩니다.",
+    "en": "8m reached. The cactus gave poor directions but listened well. Next: the farm. Warning: edible objects and farm property overlap considerably."
+  },
+  {
+    "id": 167,
+    "file": "main.js",
+    "ko": "농장의 수확 축제",
+    "en": "Harvest Festival"
+  },
+  {
+    "id": 168,
+    "file": "main.js",
+    "ko": "큰일이야! 별가루를 뿌렸더니 호박이 밤새 자랐어. 수확을 도와 4000점을 모아 줘. 건초는 소에게 남겨 주면 좋겠지만… 소도 입맛을 다시네. 너희 둘, 식비는 각자 내는 거다!",
+    "en": "Trouble! Stardust made the pumpkins grow overnight. Help harvest 4,000 points. Save some hay for the cows if you can... They look hungry too. You two pay your own food bills!"
+  },
+  {
+    "id": 169,
+    "file": "main.js",
+    "ko": "수확 끝! 창고 장부에는 풍년, 냉장고에는 공백이 남았네. 설산에는 도시락 챙겨 가. 뭐? 방금 도시락도 먹었다고?",
+    "en": "Harvest complete! A full ledger and an empty fridge. Take lunch to the mountain. What? You already ate it?"
+  },
+  {
+    "id": 170,
+    "file": "main.js",
+    "ko": "설산 마을의 겨울",
+    "en": "Winter Village"
+  },
+  {
+    "id": 171,
+    "file": "main.js",
+    "ko": "우주로 갈 마지막 길은 설산이에요. 눈사람이 길을 막았지만 본인은 경비원이라네요. 작은 장작부터 삼켜 지름 8m가 되세요. 눈사람 코는 반납할까요? 아, 당근은 농장 소유였군요.",
+    "en": "The last road to space crosses this snowy mountain. A snowman is blocking it. He says he is security. Start with firewood and grow to 8m. Return his nose? Oh, the carrot belongs to the farm."
+  },
+  {
+    "id": 172,
+    "file": "main.js",
+    "ko": "산길 통과! 당근은 농장에 반납했고 눈사람은 순무로 재취업했어요. 우주 기지에서 왕이 기다려요. 드디어 큰일을 끝내겠네요. 아마요.",
+    "en": "Mountain pass cleared! The carrot went home and the snowman found work with a turnip. The king awaits at the space base. We may finally finish this. Probably."
+  },
+  {
+    "id": 173,
+    "file": "main.js",
+    "ko": "세상 끝 우주기지",
+    "en": "World's End Space Base"
+  },
+  {
+    "id": 174,
+    "file": "main.js",
+    "ko": "드디어 발사장이다! 모은 별 신호를 우주로 돌려보내려면 지름 9m의 회오리가 필요하단다. 로켓은 먹지 말고… 모모야, 왜 이미 영수증이 나왔지? 좋다. 오늘부터 네가 로켓이다!",
+    "en": "The launchpad at last! We need a 9m whirlwind to return the star signals. Do not eat the rocket... Momo, why is there already a receipt? Very well. You are the rocket now!"
+  },
+  {
+    "id": 175,
+    "file": "main.js",
+    "ko": "별들이 제자리로 돌아갔다! 천문대도 정상이다. 그런데 내 왕관 보석이 하나 비었구나? 모모: 마지막 별은 왕관 장식이었습니다. 하늘에 반환했습니다. 몽글: 그럼 왕관은 밤에 올려다보면 되겠구나. 후속 탐사는 랜덤맵 도전에서! 새 배치와 이월 보너스로 이어 가세요.",
+    "en": "The stars are home! The observatory works again. But my crown is missing a jewel! Momo: The last star was your decoration. We returned it to the sky. Mongle: Then I shall admire my crown at night. Continue in Random Map Challenge with new layouts and carried bonuses!"
+  },
+  {
+    "id": 176,
+    "file": "main.js",
+    "ko": "몽글: 별도 가끔 늦게 뜨는 법이지. 작은 물건부터 다시 모아 보자. 왕관은 이번에도 제외다!",
+    "en": "Mongle: Even stars rise late sometimes. Start small again. My crown is still off the menu!"
+  },
+  {
+    "id": 177,
+    "file": "main.js",
+    "ko": "두리: 통행증은 보류지만 벌금은 없어요. 개수가 목표니까 작은 물건을 여러 개 정리해 봐요.",
+    "en": "Duri: Your permit is on hold, but no fine. Count is the goal, so clear lots of small objects."
+  },
+  {
+    "id": 178,
+    "file": "main.js",
+    "ko": "두리: 출구는 아직 좁네요. 작은 물건으로 몸집을 키운 뒤 아까 못 먹던 차로 돌아와요.",
+    "en": "Duri: The exit is still narrow. Grow on small objects, then return for the cars."
+  },
+  {
+    "id": 179,
+    "file": "main.js",
+    "ko": "모모: 보석 수색을 잠시 중단합니다. 다음에는 보라색 신호부터. 빨간색은 수리비입니다.",
+    "en": "Momo: Gem search paused. Follow purple signals next time. Red means repair bills."
+  },
+  {
+    "id": 180,
+    "file": "main.js",
+    "ko": "모모: 배송 지연 처리 완료. 작은 화물부터 정리하면 큰 상자도 열립니다. 반품은 여전히 불가합니다.",
+    "en": "Momo: Delivery delayed. Clear small cargo to grow for the big boxes. Still no returns."
+  },
+  {
+    "id": 181,
+    "file": "main.js",
+    "ko": "두리: 점심 종이 먼저 울렸네요. 작은 자재를 연속으로 삼키면 점수가 더 올라요. 도시락은 지켰어요.",
+    "en": "Duri: The lunch bell beat us. Swallow small materials in a streak for more points. I saved the food."
+  },
+  {
+    "id": 182,
+    "file": "main.js",
+    "ko": "몽글: 자유이용권은 재발급해 주마. 큰 기구 하나보다 작은 물건 여러 개를 즐겨 보거라!",
+    "en": "Mongle: I shall reissue your pass. Enjoy many small objects rather than one giant ride!"
+  },
+  {
+    "id": 183,
+    "file": "main.js",
+    "ko": "밀리: 모닥불은 내가 지킬게. 버섯과 장작부터 천천히 키워 봐. 강아지도 응원하고 있어!",
+    "en": "Milly: I will watch the fire. Grow on mushrooms and logs. The dogs are cheering too!"
+  },
+  {
+    "id": 184,
+    "file": "main.js",
+    "ko": "모모: 주유소 휴게 시간입니다. 작은 물건부터 먹고 큰 설비로 돌아오세요. 모래는 식사에 안 셉니다.",
+    "en": "Momo: Gas-station break. Eat small objects, then return for the large equipment. Sand is not a meal."
+  },
+  {
+    "id": 185,
+    "file": "main.js",
+    "ko": "밀리: 수확 축제는 내일도 열려. 작은 수확물을 연속으로 모아 점수를 올려 보자. 식비 장부는 내가 맡을게.",
+    "en": "Milly: The festival opens tomorrow too. Chain small harvests for points. I will handle the food ledger."
+  },
+  {
+    "id": 186,
+    "file": "main.js",
+    "ko": "두리: 눈길에서는 쉬었다 가도 돼요. 작은 장작부터 커지면 눈사람 경비원도 길을 비켜 줄 거예요.",
+    "en": "Duri: Take a break on the snow. Grow on firewood and the snowman guard will let you pass."
+  },
+  {
+    "id": 187,
+    "file": "main.js",
+    "ko": "몽글: 발사는 연기할 수 있어도 저녁은 못 미루지. 작은 화물부터 다시 자라 보자. 별들은 기다려 준단다.",
+    "en": "Mongle: Launch can wait. Dinner cannot. Grow on small cargo again. The stars will wait."
+  },
+  {
+    "id": 188,
+    "file": "main.js",
+    "ko": "지름 ",
+    "en": "Diameter "
+  },
+  {
+    "id": 189,
+    "file": "main.js",
+    "ko": "삼키기 ",
+    "en": "Swallow "
+  },
+  {
+    "id": 190,
+    "file": "main.js",
+    "ko": "개",
+    "en": " items"
+  },
+  {
+    "id": 191,
+    "file": "main.js",
+    "ko": "보석 ",
+    "en": "Gems "
+  },
+  {
+    "id": 192,
+    "file": "main.js",
+    "ko": "장 클리어",
+    "en": " chapter cleared"
+  },
+  {
+    "id": 193,
+    "file": "main.js",
+    "ko": " · 별 갱신",
+    "en": " · Star record improved"
+  },
+  {
+    "id": 194,
+    "file": "main.js",
+    "ko": "다음 장으로",
+    "en": "Next chapter"
+  },
+  {
+    "id": 195,
+    "file": "main.js",
+    "ko": "랜덤맵 도전으로 계속",
+    "en": "Continue in Random Map Challenge"
+  },
+  {
+    "id": 196,
+    "file": "main.js",
+    "ko": "다시 하기",
+    "en": "Play again"
+  },
+  {
+    "id": 197,
+    "file": "main.js",
+    "ko": "회차 클리어",
+    "en": " rounds cleared"
+  },
+  {
+    "id": 198,
+    "file": "main.js",
+    "ko": "보너스 선택 후 계속",
+    "en": "Pick a bonus to continue"
+  },
+  {
+    "id": 199,
+    "file": "main.js",
+    "ko": "다음 랜덤맵으로",
+    "en": "Next random map"
+  },
+  {
+    "id": 200,
+    "file": "main.js",
+    "ko": "회차에서 종료 · 최고 ",
+    "en": " round ended · Best "
+  },
+  {
+    "id": 201,
+    "file": "main.js",
+    "ko": "회차",
+    "en": " rounds"
+  },
+  {
+    "id": 202,
+    "file": "main.js",
+    "ko": "새 랜덤맵 도전",
+    "en": "New random-map run"
+  },
+  {
+    "id": 203,
+    "file": "main.js",
+    "ko": "최고 점수 갱신!",
+    "en": "New high score!"
+  },
+  {
+    "id": 204,
+    "file": "main.js",
+    "ko": "최단 시간 기록!",
+    "en": "Fastest clear!"
+  },
+  {
+    "id": 205,
+    "file": "main.js",
+    "ko": "최고 연속 x",
+    "en": "Best streak x"
+  },
+  {
+    "id": 206,
+    "file": "main.js",
+    "ko": "누적 ",
+    "en": "Lifetime "
+  },
+  {
+    "id": 207,
+    "file": "main.js",
+    "ko": "판",
+    "en": " games"
+  },
+  {
+    "id": 208,
+    "file": "main.js",
+    "ko": " 경험치",
+    "en": " XP"
+  },
+  {
+    "id": 209,
+    "file": "main.js",
+    "ko": "이 브라우저에서는 기록이 저장되지 않습니다",
+    "en": "Records cannot be saved in this browser"
+  },
+  {
+    "id": 210,
+    "file": "main.js",
+    "ko": "\"><small>레벨 업!</small><b style=\"color:",
+    "en": "\"><small>Level up!</small><b style=\"color:"
+  },
+  {
+    "id": 211,
+    "file": "main.js",
+    "ko": "</b><span>레벨 ",
+    "en": "</b><span>Level "
+  },
+  {
+    "id": 212,
+    "file": "main.js",
+    "ko": " · 다음 ",
+    "en": " · Next: "
+  },
+  {
+    "id": 213,
+    "file": "main.js",
+    "ko": "까지 경험치 ",
+    "en": ", XP needed: "
+  },
+  {
+    "id": 214,
+    "file": "main.js",
+    "ko": " · 최고 레벨",
+    "en": " · Max level"
+  },
+  {
+    "id": 215,
+    "file": "main.js",
+    "ko": "전체",
+    "en": "All"
+  },
+  {
+    "id": 216,
+    "file": "main.js",
+    "ko": "이야기",
+    "en": "Story"
+  },
+  {
+    "id": 217,
+    "file": "main.js",
+    "ko": "클리어한 장",
+    "en": "Chapters cleared"
+  },
+  {
+    "id": 218,
+    "file": "main.js",
+    "ko": "별 합계",
+    "en": "Total stars"
+  },
+  {
+    "id": 219,
+    "file": "main.js",
+    "ko": "최고 점수",
+    "en": "Best score"
+  },
+  {
+    "id": 220,
+    "file": "main.js",
+    "ko": "플레이 (최근)",
+    "en": "Games (recent)"
+  },
+  {
+    "id": 221,
+    "file": "main.js",
+    "ko": "회",
+    "en": " times"
+  },
+  {
+    "id": 222,
+    "file": "main.js",
+    "ko": "달성률 (최근)",
+    "en": "Clear rate (recent)"
+  },
+  {
+    "id": 223,
+    "file": "main.js",
+    "ko": "최대 지름 (최근)",
+    "en": "Max diameter (recent)"
+  },
+  {
+    "id": 224,
+    "file": "main.js",
+    "ko": "최고 회차",
+    "en": "Best round"
+  },
+  {
+    "id": 225,
+    "file": "main.js",
+    "ko": "현재 회차",
+    "en": "Current round"
+  },
+  {
+    "id": 226,
+    "file": "main.js",
+    "ko": "보너스 합",
+    "en": "Total bonuses"
+  },
+  {
+    "id": 227,
+    "file": "main.js",
+    "ko": "클리어 (최근)",
+    "en": "Clears (recent)"
+  },
+  {
+    "id": 228,
+    "file": "main.js",
+    "ko": "최고 점수 (최근)",
+    "en": "Best score (recent)"
+  },
+  {
+    "id": 229,
+    "file": "main.js",
+    "ko": "평균 점수 (최근)",
+    "en": "Average score (recent)"
+  },
+  {
+    "id": 230,
+    "file": "main.js",
+    "ko": "최단 달성 (최근)",
+    "en": "Fastest clear (recent)"
+  },
+  {
+    "id": 231,
+    "file": "main.js",
+    "ko": "최단 달성",
+    "en": "Fastest clear"
+  },
+  {
+    "id": 232,
+    "file": "main.js",
+    "ko": "초",
+    "en": "s"
+  },
+  {
+    "id": 233,
+    "file": "main.js",
+    "ko": "최고 연속 (최근)",
+    "en": "Best streak (recent)"
+  },
+  {
+    "id": 234,
+    "file": "main.js",
+    "ko": "평균 삼킴 (최근)",
+    "en": "Average swallowed (recent)"
+  },
+  {
+    "id": 235,
+    "file": "main.js",
+    "ko": "최근 10판 달성률",
+    "en": "Last 10 clear rate"
+  },
+  {
+    "id": 236,
+    "file": "main.js",
+    "ko": "장 · ",
+    "en": " · "
+  },
+  {
+    "id": 237,
+    "file": "main.js",
+    "ko": "</b><span class=\"recstars\" aria-label=\"별 ",
+    "en": "</b><span class=\"recstars\" aria-label=\"Stars: "
+  },
+  {
+    "id": 238,
+    "file": "main.js",
+    "ko": "개\">",
+    "en": "\">"
+  },
+  {
+    "id": 239,
+    "file": "main.js",
+    "ko": "</span></div><p>최고 점수 ",
+    "en": "</span></div><p>Best score: "
+  },
+  {
+    "id": 240,
+    "file": "main.js",
+    "ko": "기록 없음",
+    "en": "No record"
+  },
+  {
+    "id": 241,
+    "file": "main.js",
+    "ko": "</p><small>최근 시도 ",
+    "en": "</p><small>Recent attempts: "
+  },
+  {
+    "id": 242,
+    "file": "main.js",
+    "ko": "회 · 달성 ",
+    "en": " · Clears: "
+  },
+  {
+    "id": 243,
+    "file": "main.js",
+    "ko": "회</small></article>",
+    "en": "</small></article>"
+  },
+  {
+    "id": 244,
+    "file": "main.js",
+    "ko": "<section id=\"chapterrecords\"><h3>장별 기록</h3><p class=\"recnote\">별과 최고 점수는 저장된 이야기 기록입니다. 시도·달성 횟수는 최근 200판 중 이야기 기록만 셉니다.</p>",
+    "en": "<section id=\"chapterrecords\"><h3>Chapter records</h3><p class=\"recnote\">Stars and best scores come from saved story progress. Attempts and clears count story runs among the latest 200 saved games.</p>"
+  },
+  {
+    "id": 245,
+    "file": "main.js",
+    "ko": "<span style=\"margin:auto;font-size:13px\">이 모드의 기록이 아직 없습니다</span>",
+    "en": "<span style=\"margin:auto;font-size:13px\">No records for this mode yet</span>"
+  },
+  {
+    "id": 246,
+    "file": "main.js",
+    "ko": " 최근 점수 (파랑 달성, 빨강 시간 종료)<br>",
+    "en": " Recent scores (blue: cleared, red: time up)<br>"
+  },
+  {
+    "id": 247,
+    "file": "main.js",
+    "ko": "점 · ",
+    "en": " pts · "
+  },
+  {
+    "id": 248,
+    "file": "main.js",
+    "ko": "달성 ",
+    "en": "Cleared "
+  },
+  {
+    "id": 249,
+    "file": "main.js",
+    "ko": "시간 신뢰불가",
+    "en": "Unreliable time"
+  },
+  {
+    "id": 250,
+    "file": "main.js",
+    "ko": "시간 종료",
+    "en": "Time up"
+  },
+  {
+    "id": 251,
+    "file": "main.js",
+    "ko": "<br>* 오늘의 도전 통계는 저장된 최근 200판 중 이 모드의 기록입니다. 날짜와 규칙이 다른 도전을 함께 집계합니다. 오늘 최고는 전체 요약에서 확인하세요.",
+    "en": "<br>* Daily Challenge statistics include this mode among the latest 200 saved games, across different dates and rules. See the summary for today's best."
+  },
+  {
+    "id": 252,
+    "file": "main.js",
+    "ko": "<br>* 점수와 시간 최고는 전체 기록, 나머지는 저장된 최근 기록 기준입니다.",
+    "en": "<br>* Best score and time use lifetime records. Other values use recent saved games."
+  },
+  {
+    "id": 253,
+    "file": "main.js",
+    "ko": "요약",
+    "en": "Summary"
+  },
+  {
+    "id": 254,
+    "file": "main.js",
+    "ko": "플레이",
+    "en": "Games"
+  },
+  {
+    "id": 255,
+    "file": "main.js",
+    "ko": "달성",
+    "en": "Clears"
+  },
+  {
+    "id": 256,
+    "file": "main.js",
+    "ko": "평균 점수",
+    "en": "Average score"
+  },
+  {
+    "id": 257,
+    "file": "main.js",
+    "ko": "최대 지름",
+    "en": "Max diameter"
+  },
+  {
+    "id": 258,
+    "file": "main.js",
+    "ko": "최고 연속",
+    "en": "Best streak"
+  },
+  {
+    "id": 259,
+    "file": "main.js",
+    "ko": "총 시간",
+    "en": "Total time"
+  },
+  {
+    "id": 260,
+    "file": "main.js",
+    "ko": "분",
+    "en": " min"
+  },
+  {
+    "id": 261,
+    "file": "main.js",
+    "ko": "판당 삼킨 물체",
+    "en": "Objects per game"
+  },
+  {
+    "id": 262,
+    "file": "main.js",
+    "ko": "총 점수",
+    "en": "Total score"
+  },
+  {
+    "id": 263,
+    "file": "main.js",
+    "ko": "진행",
+    "en": "Progress"
+  },
+  {
+    "id": 264,
+    "file": "main.js",
+    "ko": "이야기 클리어",
+    "en": "Story cleared"
+  },
+  {
+    "id": 265,
+    "file": "main.js",
+    "ko": "장",
+    "en": " chapters"
+  },
+  {
+    "id": 266,
+    "file": "main.js",
+    "ko": "이야기 별",
+    "en": "Story stars"
+  },
+  {
+    "id": 267,
+    "file": "main.js",
+    "ko": "이야기 최고",
+    "en": "Best story score"
+  },
+  {
+    "id": 268,
+    "file": "main.js",
+    "ko": "회차 최고",
+    "en": "Best round"
+  },
+  {
+    "id": 269,
+    "file": "main.js",
+    "ko": "오늘의 도전 최고",
+    "en": "Daily best"
+  },
+  {
+    "id": 270,
+    "file": "main.js",
+    "ko": "세상 삼키기 최고",
+    "en": "Swallow the World best"
+  },
+  {
+    "id": 271,
+    "file": "main.js",
+    "ko": "삼킴 분류",
+    "en": "Swallowed objects"
+  },
+  {
+    "id": 272,
+    "file": "main.js",
+    "ko": "소품",
+    "en": "Props"
+  },
+  {
+    "id": 273,
+    "file": "main.js",
+    "ko": "차량",
+    "en": "Vehicles"
+  },
+  {
+    "id": 274,
+    "file": "main.js",
+    "ko": "건물",
+    "en": "Buildings"
+  },
+  {
+    "id": 275,
+    "file": "main.js",
+    "ko": "아이템",
+    "en": "Items"
+  },
+  {
+    "id": 276,
+    "file": "main.js",
+    "ko": "시간 구슬",
+    "en": "Time Orbs"
+  },
+  {
+    "id": 277,
+    "file": "main.js",
+    "ko": "폭탄",
+    "en": "Bombs"
+  },
+  {
+    "id": 278,
+    "file": "main.js",
+    "ko": "자석",
+    "en": "Magnets"
+  },
+  {
+    "id": 279,
+    "file": "main.js",
+    "ko": "</b> · 레벨 ",
+    "en": "</b> · Level "
+  },
+  {
+    "id": 280,
+    "file": "main.js",
+    "ko": "<br><span>경험치 ",
+    "en": "<br><span>XP "
+  },
+  {
+    "id": 281,
+    "file": "main.js",
+    "ko": " / 다음 ",
+    "en": " / Next: "
+  },
+  {
+    "id": 282,
+    "file": "main.js",
+    "ko": "<span style=\"margin:auto;font-size:13px\">아직 기록이 없습니다</span>",
+    "en": "<span style=\"margin:auto;font-size:13px\">No records yet</span>"
+  },
+  {
+    "id": 283,
+    "file": "main.js",
+    "ko": "최근 점수 (파랑 달성, 빨강 시간 종료)<br>",
+    "en": "Recent scores (blue: cleared, red: time up)<br>"
+  },
+  {
+    "id": 284,
+    "file": "main.js",
+    "ko": "회차 ",
+    "en": "Round "
+  },
+  {
+    "id": 285,
+    "file": "main.js",
+    "ko": "<br>* 시간 기록은 이전 버전의 오류로 일부를 복원할 수 없어, 저장된 최근 기록 기준입니다. 점수와 경험치는 그대로입니다.",
+    "en": "<br>* Some old time records could not be recovered after an earlier error. Time totals use recoverable recent games. Scores and XP are unchanged."
+  },
+  {
+    "id": 286,
+    "file": "main.js",
+    "ko": "<br>이 브라우저에서는 기록이 저장되지 않습니다. 지난 기록은 남지 않습니다.",
+    "en": "<br>Records cannot be saved in this browser. They will not remain after you leave."
+  },
+  {
+    "id": 287,
+    "file": "main.js",
+    "ko": "<br>* 저장된 통계 일부가 없어 확인 가능한 최근 기록으로 보완했습니다. 누적 점수와 경험치는 보존하며, 일부 수치는 전체 기록과 다를 수 있습니다.",
+    "en": "<br>* Some saved statistics were missing. Recoverable recent games filled the gaps. Lifetime score and XP are preserved; some totals may be incomplete."
+  },
+  {
+    "id": 288,
+    "file": "main.js",
+    "ko": "선택 탐험 ",
+    "en": "Explore "
+  },
+  {
+    "id": 289,
+    "file": "main.js",
+    "ko": "방문 · ",
+    "en": "Visited: "
+  },
+  {
+    "id": 290,
+    "file": "main.js",
+    "ko": " · 메뉴의 탐험 수첩에 메모가 남았어요.",
+    "en": " · A note is waiting in the field journal in the menu."
+  },
+  {
+    "id": 291,
+    "file": "main.js",
+    "ko": "방문은 자유! 본편 목표·점수는 그대로예요. 메모는 메뉴의 탐험 수첩에서 읽어요.",
+    "en": "Visits are optional and do not change the main goal or score. Read notes in the menu's field journal."
+  },
+  {
+    "id": 292,
+    "file": "main.js",
+    "ko": " · 방문",
+    "en": " · Visited"
+  },
+  {
+    "id": 293,
+    "file": "main.js",
+    "ko": " / 목표 ",
+    "en": " / Goal "
+  },
+  {
+    "id": 294,
+    "file": "main.js",
+    "ko": "m / 목표 ",
+    "en": "m / Goal "
+  },
+  {
+    "id": 295,
+    "file": "main.js",
+    "ko": " · 자석 ",
+    "en": " · Magnet "
+  },
+  {
+    "id": 296,
+    "file": "main.js",
+    "ko": " · 탐험 수첩에 메모가 남았어요.",
+    "en": " · A note is waiting in the field journal."
+  },
+  {
+    "id": 297,
+    "file": "main.js",
+    "ko": " 연속",
+    "en": " streak"
+  },
+  {
+    "id": 298,
+    "file": "main.js",
+    "ko": "목표 달성!",
+    "en": "Goal reached!"
+  },
+  {
+    "id": 299,
+    "file": "main.js",
+    "ko": "</b><span>점수</span></div><div><b>",
+    "en": "</b><span>Score</span></div><div><b>"
+  },
+  {
+    "id": 300,
+    "file": "main.js",
+    "ko": "m</b><span>지름</span></div><div><b>",
+    "en": "m</b><span>Diameter</span></div><div><b>"
+  },
+  {
+    "id": 301,
+    "file": "main.js",
+    "ko": "</b><span>삼킴</span></div></div><div class=\"res ",
+    "en": "</b><span>Swallowed</span></div></div><div class=\"res "
+  },
+  {
+    "id": 302,
+    "file": "main.js",
+    "ko": "남은 ",
+    "en": "Left: "
+  },
+  {
+    "id": 303,
+    "file": "main.js",
+    "ko": "목표까지 ",
+    "en": "To goal: "
+  },
+  {
+    "id": 304,
+    "file": "main.js",
+    "ko": " 부족",
+    "en": " short"
+  },
+  {
+    "id": 305,
+    "file": "main.js",
+    "ko": "m 부족",
+    "en": "m short"
+  },
+  {
+    "id": 306,
+    "file": "main.js",
+    "ko": "이번 판 탐험 수첩 · ",
+    "en": "This run's field journal · "
+  },
+  {
+    "id": 307,
+    "file": "main.js",
+    "ko": "이 브라우저는 WebGL2를 지원하지 않습니다.",
+    "en": "This browser does not support WebGL2."
+  },
+  {
+    "id": 308,
+    "file": "main.js",
+    "ko": "모델 불러오는 중… ",
+    "en": "Loading models... "
+  },
+  {
+    "id": 309,
+    "file": "main.js",
+    "ko": "효과 준비 중…",
+    "en": "Preparing effects..."
+  },
+  {
+    "id": 310,
+    "file": "main.js",
+    "ko": "시작",
+    "en": "Start"
+  },
+  {
+    "id": 311,
+    "file": "main.js",
+    "ko": "그림 모델 ",
+    "en": "Models: "
+  },
+  {
+    "id": 312,
+    "file": "main.js",
+    "ko": "개를 불러오지 못해 해당 물체만 임시 모양으로 표시합니다. 크기와 게임 진행은 유지됩니다. 연결을 확인한 뒤 새로고침하면 다시 불러옵니다.",
+    "en": " failed to load. Only those objects use fallback shapes. Size and game progress remain unchanged. Check your connection, then refresh to try loading them again."
+  },
+  {
+    "id": 313,
+    "file": "main.js",
+    "ko": "실행할 수 없습니다",
+    "en": "Unable to start"
+  },
+  {
+    "id": 314,
+    "file": "main.js",
+    "ko": "불러오기에 실패했어요. 새로고침 해 주세요.",
+    "en": "Loading failed. Please refresh."
+  },
+  {
+    "id": 315,
+    "file": "main.js",
+    "ko": "동네 공원",
+    "en": "Neighborhood Park"
+  },
+  {
+    "id": 316,
+    "file": "main.js",
+    "ko": "중앙 광장",
+    "en": "Central Plaza"
+  },
+  {
+    "id": 317,
+    "file": "main.js",
+    "ko": "주차장 단지",
+    "en": "Parking Lot"
+  },
+  {
+    "id": 318,
+    "file": "main.js",
+    "ko": "시가지",
+    "en": "Downtown"
+  },
+  {
+    "id": 319,
+    "file": "main.js",
+    "ko": "항구 창고",
+    "en": "Cargo Harbor"
+  },
+  {
+    "id": 320,
+    "file": "main.js",
+    "ko": "공사 현장",
+    "en": "Construction Site"
+  },
+  {
+    "id": 321,
+    "file": "main.js",
+    "ko": "놀이공원",
+    "en": "Amusement Park"
+  },
+  {
+    "id": 322,
+    "file": "main.js",
+    "ko": "숲 마을",
+    "en": "Forest Village"
+  },
+  {
+    "id": 323,
+    "file": "main.js",
+    "ko": "사막 주유소",
+    "en": "Desert Gas Station"
+  },
+  {
+    "id": 324,
+    "file": "main.js",
+    "ko": "농장",
+    "en": "Farm"
+  },
+  {
+    "id": 325,
+    "file": "main.js",
+    "ko": "설산 마을",
+    "en": "Snow Village"
+  },
+  {
+    "id": 326,
+    "file": "main.js",
+    "ko": "우주 기지",
+    "en": "Space Base"
+  },
+  {
+    "id": 327,
+    "file": "main.js",
+    "ko": "우주왕 몽글",
+    "en": "Space King Mongle"
+  },
+  {
+    "id": 328,
+    "file": "main.js",
+    "ko": "동네 반장 두리",
+    "en": "Neighborhood Chief Duri"
+  },
+  {
+    "id": 329,
+    "file": "main.js",
+    "ko": "수확대장 밀리",
+    "en": "Harvest Captain Milly"
+  },
+  {
+    "id": 330,
+    "file": "main.js",
+    "ko": "탐사로봇 모모",
+    "en": "Explorer Robot Momo"
+  },
+  {
+    "id": 331,
+    "file": "main.js",
+    "ko": "왕실 비품은 칼로리에서 제외해 다오!",
+    "en": "Royal property does not count as calories!"
+  },
+  {
+    "id": 332,
+    "file": "main.js",
+    "ko": "잘한다! 이 정도면 별도 소화하겠구나.",
+    "en": "Well done! You could digest a star now."
+  },
+  {
+    "id": 333,
+    "file": "main.js",
+    "ko": "허가증은 먹는 게 아니에요!",
+    "en": "The permit is not food!"
+  },
+  {
+    "id": 334,
+    "file": "main.js",
+    "ko": "광장이 넓어졌네요. 예산은 줄었고요.",
+    "en": "The plaza got bigger. The budget got smaller."
+  },
+  {
+    "id": 335,
+    "file": "main.js",
+    "ko": "주차선까지 없어지면 무료주차인가요?",
+    "en": "If you eat the parking lines, is parking free?"
+  },
+  {
+    "id": 336,
+    "file": "main.js",
+    "ko": "큰 차는 아직 무리면 남겨 둬요. 작은 물건부터!",
+    "en": "Leave big cars until you grow. Start small!"
+  },
+  {
+    "id": 337,
+    "file": "main.js",
+    "ko": "별 신호 양호. 점심 신호는 더 강합니다.",
+    "en": "Star signal strong. Lunch signal stronger."
+  },
+  {
+    "id": 338,
+    "file": "main.js",
+    "ko": "보라색은 보석, 빨간색은 수리비입니다.",
+    "en": "Purple means gems. Red means repair bills."
+  },
+  {
+    "id": 339,
+    "file": "main.js",
+    "ko": "상자 안에 상자. 포장 철학이 깊군요.",
+    "en": "Boxes in boxes. Such deep packaging philosophy."
+  },
+  {
+    "id": 340,
+    "file": "main.js",
+    "ko": "배송 완료. 주소는 회오리 뱃속입니다.",
+    "en": "Delivered. Address: the whirlwind's stomach."
+  },
+  {
+    "id": 341,
+    "file": "main.js",
+    "ko": "안전모 대신 안전거리 확보!",
+    "en": "Safety distance instead of a hard hat!"
+  },
+  {
+    "id": 342,
+    "file": "main.js",
+    "ko": "일이 빠르네요. 식당은 남겨 주세요.",
+    "en": "Fast work. Leave the cafeteria, please."
+  },
+  {
+    "id": 343,
+    "file": "main.js",
+    "ko": "자유이용권에 무한섭취는 없었는데!",
+    "en": "The unlimited pass did not include unlimited eating!"
+  },
+  {
+    "id": 344,
+    "file": "main.js",
+    "ko": "롤러코스터보다 네 배가 잘 도는구나.",
+    "en": "Your stomach spins faster than the coaster."
+  },
+  {
+    "id": 345,
+    "file": "main.js",
+    "ko": "장작은 겨울 저축이었는데!",
+    "en": "Those logs were our winter savings!"
+  },
+  {
+    "id": 346,
+    "file": "main.js",
+    "ko": "강아지들 산책길은 남겨 줘!",
+    "en": "Leave the dogs a walking path!"
+  },
+  {
+    "id": 347,
+    "file": "main.js",
+    "ko": "모래 0원. 치과 비용은 별도입니다.",
+    "en": "Sand: free. Dental work: extra."
+  },
+  {
+    "id": 348,
+    "file": "main.js",
+    "ko": "선인장에게 또 길을 묻지 않겠습니다.",
+    "en": "I shall not ask a cactus for directions again."
+  },
+  {
+    "id": 349,
+    "file": "main.js",
+    "ko": "건초는 디저트가 아니라니까!",
+    "en": "Hay is not dessert!"
+  },
+  {
+    "id": 350,
+    "file": "main.js",
+    "ko": "호박은 풍년인데 냉장고는 흉년이야!",
+    "en": "A bumper crop and an empty fridge!"
+  },
+  {
+    "id": 351,
+    "file": "main.js",
+    "ko": "눈사람 경비원, 근무지 이탈!",
+    "en": "Snowman guard has left his post!"
+  },
+  {
+    "id": 352,
+    "file": "main.js",
+    "ko": "당근의 소유권은 아직 농장에 있어요.",
+    "en": "The carrot still belongs to the farm."
+  },
+  {
+    "id": 353,
+    "file": "main.js",
+    "ko": "로켓 맛은 왕실 기밀로 해 두자.",
+    "en": "The flavor of rockets is a royal secret."
+  },
+  {
+    "id": 354,
+    "file": "main.js",
+    "ko": "모모: 추진체 대신 식욕을 사용합니다.",
+    "en": "Momo: Appetite is replacing rocket fuel."
+  },
+  {
+    "id": 355,
+    "file": "main.js",
+    "ko": "벌써 절반이다! 왕실 청소기는 이쯤에서 먼지통을 비우지. 넌 계속 먹는구나.",
+    "en": "Halfway already! The royal vacuum would empty its bag now. You keep eating."
+  },
+  {
+    "id": 356,
+    "file": "main.js",
+    "ko": "서른 개 정리됐어요! 통행증 반쪽 발급. 나머지 반쪽도 먹으면 안 돼요.",
+    "en": "Thirty cleared! Half a permit issued. Please do not eat the other half."
+  },
+  {
+    "id": 357,
+    "file": "main.js",
+    "ko": "몸집이 커졌네요. 이제 주변을 다시 살펴봐요. 아까 못 먹던 물건도 메뉴가 됐을 거예요.",
+    "en": "You have grown. Look around again. Objects that were too big may be on the menu now."
+  },
+  {
+    "id": 358,
+    "file": "main.js",
+    "ko": "보석 신호 둘 확인. 마지막도 보라색입니다. 색상 예산을 아꼈습니다.",
+    "en": "Two gem signals confirmed. The last is purple too. We saved on colors."
+  },
+  {
+    "id": 359,
+    "file": "main.js",
+    "ko": "상자 속 별 신호가 선명해졌습니다. 포장재보다 내용물이 적다는 결론입니다.",
+    "en": "The star signal is clearer. Conclusion: less content than packaging."
+  },
+  {
+    "id": 360,
+    "file": "main.js",
+    "ko": "절반 정리했어요! 현장 반장이 박수를 치려는데 장갑도 삼켰네요.",
+    "en": "Half cleared! The foreman tried to clap, but you ate his gloves."
+  },
+  {
+    "id": 361,
+    "file": "main.js",
+    "ko": "스물다섯 개! 자유이용권의 본전을 뽑는 방식이 과격하구나.",
+    "en": "Twenty-five! A rather aggressive way to get your money's worth."
+  },
+  {
+    "id": 362,
+    "file": "main.js",
+    "ko": "벌써 이만큼 자랐네! 강아지가 널 새 산책로로 착각해. 잠깐만 비켜 줘.",
+    "en": "Look how you have grown! The dogs think you are a new walking path. Step aside a moment."
+  },
+  {
+    "id": 363,
+    "file": "main.js",
+    "ko": "성장 절반 확인. 연료 없이 움직이는 운송수단이라 주유소가 긴장합니다.",
+    "en": "Halfway grown. The gas station is nervous about a vehicle that needs no fuel."
+  },
+  {
+    "id": 364,
+    "file": "main.js",
+    "ko": "이천 점! 풍년은 맞는데 수확물이 전부 네 쪽으로 가는구나.",
+    "en": "Two thousand points! A fine harvest, all heading toward you."
+  },
+  {
+    "id": 365,
+    "file": "main.js",
+    "ko": "절반 넘었어요. 눈사람이 사직서를 냈어요. 녹기 전에 처리해 달래요.",
+    "en": "Over halfway! The snowman has resigned. Please process it before he melts."
+  },
+  {
+    "id": 366,
+    "file": "main.js",
+    "ko": "별 신호 절반 복원! 모모가 네 식비를 발사 비용으로 처리했단다.",
+    "en": "Half the signal restored! Momo charged your food bill to launch expenses."
+  },
+  {
+    "id": 367,
+    "file": "main.js",
+    "ko": "작은 것부터 천천히. 오늘의 목표는 ",
+    "en": "Start small and take your time. Today's goal: "
+  },
+  {
+    "id": 368,
+    "file": "main.js",
+    "ko": "빨간 가시는 별 조각이 아니에요! 몸집을 다시 키워요. 수리비 대신 작은 물건부터.",
+    "en": "Red spikes are not star fragments! Grow again on small objects, not repair bills."
+  },
+  {
+    "id": 369,
+    "file": "main.js",
+    "ko": "보라 보석 신호를 따라가요. 빨간 가시는 두고요!",
+    "en": "Follow the purple gems. Leave the red spikes!"
+  },
+  {
+    "id": 370,
+    "file": "main.js",
+    "ko": "작은 물건을 연속으로 삼키면 점수가 더 올라요!",
+    "en": "Swallow small objects in a streak for more points!"
+  },
+  {
+    "id": 371,
+    "file": "main.js",
+    "ko": "개수가 목표예요. 큰 건물 하나보다 작은 물건 여러 개부터!",
+    "en": "Count is the goal. Many small objects beat one big building!"
+  },
+  {
+    "id": 372,
+    "file": "main.js",
+    "ko": "아까 너무 컸던 물건을 다시 살펴봐요. 작은 것부터 먹고 돌아오면 돼요!",
+    "en": "Revisit objects that were too large. Eat small things, grow, then come back!"
+  },
+  {
+    "id": 373,
+    "file": "main.js",
+    "ko": " 장소 일러스트\"><b>",
+    "en": " location illustration\"><b>"
+  },
+  {
+    "id": 374,
+    "file": "main.js",
+    "ko": "잠김",
+    "en": "Locked"
+  },
+  {
+    "id": 375,
+    "file": "main.js",
+    "ko": "장 ",
+    "en": " · "
+  },
+  {
+    "id": 376,
+    "file": "main.js",
+    "ko": "초 · 목표 ",
+    "en": "s · Goal "
+  },
+  {
+    "id": 377,
+    "file": "main.js",
+    "ko": "공원",
+    "en": "Park"
+  },
+  {
+    "id": 378,
+    "file": "main.js",
+    "ko": "<span>맵</span>",
+    "en": "<span>Map</span>"
+  },
+  {
+    "id": 379,
+    "file": "main.js",
+    "ko": "회차 · ",
+    "en": " rounds · "
+  },
+  {
+    "id": 380,
+    "file": "main.js",
+    "ko": " · 최고 ",
+    "en": " · Best "
+  },
+  {
+    "id": 381,
+    "file": "main.js",
+    "ko": "회차<br><u>크기 +",
+    "en": " rounds<br><u>Size +"
+  },
+  {
+    "id": 382,
+    "file": "main.js",
+    "ko": "m</u><u>시간 +",
+    "en": "m</u><u>Time +"
+  },
+  {
+    "id": 383,
+    "file": "main.js",
+    "ko": "초</u><u>성장 +",
+    "en": "s</u><u>Growth +"
+  },
+  {
+    "id": 384,
+    "file": "main.js",
+    "ko": "<div class=\"nrh\">다음 회차로 가져갈 보너스를 고르세요 (종류마다 최대 5번)</div><div class=\"pkw\">",
+    "en": "<div class=\"nrh\">Pick a bonus for the next round (up to 5 picks per type)</div><div class=\"pkw\">"
+  },
+  {
+    "id": 385,
+    "file": "main.js",
+    "ko": "시작 크기",
+    "en": "Start size"
+  },
+  {
+    "id": 386,
+    "file": "main.js",
+    "ko": "제한 시간",
+    "en": "Time limit"
+  },
+  {
+    "id": 387,
+    "file": "main.js",
+    "ko": "+5초",
+    "en": "+5s"
+  },
+  {
+    "id": 388,
+    "file": "main.js",
+    "ko": "성장 속도",
+    "en": "Growth rate"
+  },
+  {
+    "id": 389,
+    "file": "main.js",
+    "ko": "회차 진행이 저장되지 않았어요. 이 창에서는 계속할 수 있지만 새로고침하면 진행이 사라질 수 있어요.",
+    "en": "Round progress was not saved. You can continue in this tab, but refreshing may lose it."
+  },
+  {
+    "id": 390,
+    "file": "main.js",
+    "ko": " · 레벨 ",
+    "en": " · Level "
+  },
+  {
+    "id": 391,
+    "file": "main.js",
+    "ko": "이야기 ",
+    "en": "Story "
+  },
+  {
+    "id": 392,
+    "file": "main.js",
+    "ko": " · 별 ",
+    "en": " · Stars "
+  },
+  {
+    "id": 393,
+    "file": "main.js",
+    "ko": "초 · 지름 ",
+    "en": "s · Diameter "
+  },
+  {
+    "id": 394,
+    "file": "main.js",
+    "ko": " 장소 일러스트",
+    "en": " location illustration"
+  },
+  {
+    "id": 395,
+    "file": "main.js",
+    "ko": "목표 ",
+    "en": "Goal "
+  },
+  {
+    "id": 396,
+    "file": "main.js",
+    "ko": "초 · 탐사구역 ",
+    "en": "s · Exploration area "
+  },
+  {
+    "id": 397,
+    "file": "main.js",
+    "ko": "플레이 기록·통계·레벨과 이야기 진행을 지울까요? 회차 진행·이월 보너스·최고회차는 유지됩니다.",
+    "en": "Delete play records, statistics, levels and story progress? Rounds, carried bonuses and best round will remain."
+  },
+  {
+    "id": 398,
+    "file": "main.js",
+    "ko": "아직 방문하지 않았어요. 선택 탐험의 방향과 거리를 따라가 보세요.",
+    "en": "Not visited yet. Follow the direction and distance in the optional exploration list."
+  },
+  {
+    "id": 399,
+    "file": "main.js",
+    "ko": "초 · ",
+    "en": "s · "
+  },
+  {
+    "id": 400,
+    "file": "main.js",
+    "ko": "아직 나온 대사가 없어요. 이야기 속으로 들어가면 동료가 말을 걸어요.",
+    "en": "No dialogue yet. Start the story and your friends will speak."
+  },
+  {
+    "id": 401,
+    "file": "main.js",
+    "ko": "이번 판을 처음부터 다시 시작할까요? 저장된 기록은 유지돼요.",
+    "en": "Restart this run from the beginning? Saved records will remain."
+  },
+  {
+    "id": 402,
+    "file": "main.js",
+    "ko": "진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.",
+    "en": "End this run and return to map selection? Saved records and story progress will remain."
+  }
+]

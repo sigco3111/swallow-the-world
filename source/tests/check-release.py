@@ -48,7 +48,7 @@ class References(HTMLParser):
 def digest(path):
     return hashlib.sha256(path.read_bytes()).digest()
 
-for name in ('index.html', 'NOTICES.html'):
+for name in ('index.html', 'en/index.html', 'NOTICES.html'):
     file = dist / name
     if require(file):
         text = file.read_text(encoding='utf-8')
@@ -60,7 +60,7 @@ for name in ('index.html', 'NOTICES.html'):
                 if label not in text:
                     errors.append('notice missing: ' + label)
 
-for css in (dist / 'assets').glob('*.css'):
+for css in list((dist / 'assets').glob('*.css')) + list((dist / 'en/assets').glob('*.css')):
     for val in re.findall(r'url\([\s\'"]*([^\s)\'"]+)', css.read_text()):
         reference(css, val)
 
