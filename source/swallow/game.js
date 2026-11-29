@@ -390,6 +390,20 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   for(const url of replacementFailures)modelFailures.push({name:'replacement',url});
   const LOOSE_OBJECT=/^(box_[AB]|trash_[AB]|spaceCargo|moonRock|harborDrum)$/;
   for(const o of objs){if(o.resident||o.route)continue;o.anchored=!LOOSE_OBJECT.test(o.name||'');if(o.anchored)o.fixed=true;}
+  // Farm bales share a tight yard with coops and fences. Resolve their real
+  // footprints once before map origins are saved, without removing growth food.
+  {
+    const bales=objs.filter(o=>o.name==='haybale'),fixtures=objs.filter(o=>o.cl===8&&!bales.includes(o));
+    const bounds=o=>new THREE.Box3().setFromObject(o.m),occupied=fixtures.map(bounds),pending=new Map(bales.map(o=>[o,bounds(o)]));
+    for(const o of bales){
+      const old=pending.get(o),dx0=old.min.x-o.x,dx1=old.max.x-o.x,dz0=old.min.z-o.z,dz1=old.max.z-o.z;
+      pending.delete(o);
+      const safe=(x,z)=>x+dx0>=-15.5&&x+dx1<=15.5&&z+dz0>=-15.5&&z+dz1<=15.5&&Math.hypot(x,z)>3&&[...occupied,...pending.values()].every(b=>x+dx1+.18<=b.min.x||x+dx0-.18>=b.max.x||z+dz1+.18<=b.min.z||z+dz0-.18>=b.max.z);
+      let x=o.x,z=o.z,found=safe(x,z);
+      for(let ring=1;!found&&ring<=100;ring++){const radius=ring*.25,n=Math.max(16,Math.ceil(radius*16));for(let k=0;k<n;k++){const a=k/n*Math.PI*2,cx=o.x+Math.cos(a)*radius,cz=o.z+Math.sin(a)*radius;if(safe(cx,cz)){x=cx;z=cz;found=true;break;}}}
+      if(found){o.x=x;o.z=z;o.m.position.set(x,o.y||0,z);}occupied.push(bounds(o));
+    }
+  }
   el.updateShadow();
   // hole marker
   const hole = new THREE.Group();
