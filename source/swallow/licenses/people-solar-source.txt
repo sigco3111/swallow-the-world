@@ -26,3 +26,9 @@ inside the previous game object bounds at runtime.
 Additional KayKit model: drill_structure.gltf, packed losslessly with its buffer and textures as drill_structure.glb. Used for desert surveyRig; no geometry or material edits. Gameplay bounds fit and metadata preserved.
 
 The same solarpanel model also replaces only the solarPump panel. Its code-made pump block, support post and outlet remain. Original panel voxels are removed; the asset is re-centered/scaled onto the existing post.
+
+Carrying prop update, 2026-11-29:
+Residents' small carrying boxes reuse the already loaded KayKit City Builder
+Bits 1.0 box_A model (CC0, original license in kaykit-city-builder.txt).
+Uniformly fitted inside 0.34 x 0.28 x 0.27m and attached at the original
+carrying position. No additional model download or animation changes.

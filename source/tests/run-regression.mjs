@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='parcel-assets')return r.out.length===12&&r.out.every(x=>x.all&&x.hidden&&x.finite)&&r.work&&r.reset&&r.count;
  if(name==='people-assets')return r.out.length===3&&r.out.every(x=>x.count>=18&&x.running&&x.paused&&x.reset&&x.budget&&x.finite&&x.variants.length===4);
  if(name==='asset-replacements')return r.out.length===12&&r.out.every(x=>x.fixed&&x.reset&&x.budget&&x.fit)&&r.out.find(x=>x.id==='space').types.includes('rocket');
  if(name==='animal-assets')return r.out.length===5&&r.out.every(x=>x.running&&x.pause&&x.reset&&x.budget)&&r.out.find(x=>x.id==='park').count===4&&r.out.find(x=>x.id==='farm').count===8&&r.out.find(x=>x.id==='space').count===0;

@@ -111,3 +111,5 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 `node tests/run-regression.mjs storage-shapes` injects incomplete story/profile JSON, a non-array recent list and invalid rows into isolated storage. It checks story selection, retained valid score/XP and readable statistics. It does not recover invalid values or rewrite the source data on read; invalid recent rows are excluded from calculations. It is not a damaged real-user profile test.
 
 `node tests/run-regression.mjs storage-refresh` changes isolated stored history while a run is open, then forces a result. It checks merging a later-added run and honoring a cleared history instead of restoring a cached profile. It models storage changes in one tab, not simultaneous cross-tab writes at the same instant.
+
+`node tests/run-regression.mjs parcel-assets` checks the reused KayKit box_A carrying prop on all 12 maps, hidden/reset state, finite transforms and a work activity reached by direct simulation in the farm. Rendering is skipped during that simulation. Inspect a rendered activity frame separately; this does not prove human play or mobile performance.

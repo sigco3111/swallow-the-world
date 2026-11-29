@@ -713,7 +713,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       o.lifeDetour=null;o.lifeCooldown=0;o.lifeWait=0;o.activity=null;o.useLifeGrid=false;o.lifePath=null;o.activityPhase='walk';o.activityClock=0;o.activityIndex=0;o.localWander=!enabled;
       if(o.route&&o.kind!=='person'){o.useLifeGrid=true;o.lifeStartNode=i%o.route.length;const p=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied,2.8));o.x=p[0];o.z=p[1];o.m.position.set(o.x,0,o.z);occupied.push([o.x,o.z]);o.lifeNode=o.lifeStartNode;}
       if(o.kind!=='person')continue;
-      if(!o.parcel){o.parcel=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.27),new THREE.MeshStandardMaterial({color:0xc99c63,roughness:1}));o.parcel.position.set(0,.64,.24);o.m.add(o.parcel);}o.parcel.visible=false;
+      if(!o.parcel){const root=lib.box_A.wrap.clone(true),size=new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()),scale=Math.min(.34/size.x,.28/size.y,.27/size.z);root.scale.setScalar(scale);root.position.y=-size.y*scale/2;o.parcel=new THREE.Group();o.parcel.add(root);o.parcel.userData.assetSource='KayKit City Builder Bits 1.0';o.parcel.userData.assetFile='box_A';o.parcel.position.set(0,.64,.24);o.m.add(o.parcel);}o.parcel.visible=false;
       if(!o.handTools){
         const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1}),dark=mat(0x354557),paper=mat(0xffedbc),red=mat(0xe1684d),blue=mat(0x5b9daf);o.handTools={};
         const make=(name,parts)=>{const group=new THREE.Group();for(const [w,h,d,x,y,z,m]of parts){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;group.add(q);}group.visible=false;o.m.add(group);o.handTools[name]=group;};
