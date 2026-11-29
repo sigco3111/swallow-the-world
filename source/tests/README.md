@@ -127,3 +127,5 @@ Falling-bomb landing candidates also avoid the whole existing moving-bomb patrol
 `node tests/run-regression.mjs story-banter-second` checks all 12 existing second banter lines via forced elapsed values in isolated storage: one-time display, dialogue log, bomb/late priority, suppression with 25 seconds or less remaining and restart reset. It is handler evidence, not natural 30-second play.
 
 `node tests/run-regression.mjs chapter-focus` uses isolated unlocked chapters, focuses and activates chapter 8, then checks focus and scroll preservation, a single aria-pressed chapter and locked chapter semantics after resetting the fixture. Repeat at 568x320 and320x568. This DOM/handler test is not a physical keyboard or screen-reader test.
+
+`node tests/run-regression.mjs dashboard-focus` checks entry focus, filter focus/scroll preservation, one pressed filter, close-button return focus, reopening and unchanged records in isolated storage. Repeat at568x320 and320x568. This is programmatic handler evidence, not physical keyboard or screen-reader testing.
