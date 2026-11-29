@@ -153,3 +153,5 @@ The storage-denied test also visits all8 dashboard filters and checks that the s
 `node tests/run-regression.mjs story-return-focus` opens and leaves all12 unlocked chapter introductions. It checks title focus on entry with reading scroll at top, selected-card focus/visibility on return, and paused state. Repeat at568x320 and320x568 and inspect entry/return pixels separately. It is programmatic focus testing, not screen-reader or physical-keyboard evidence.
 
 `node tests/run-regression.mjs result-focus` forces wins in basic, story and random modes. The first result update must focus the title, later updates must preserve a deliberately focused result control and scroll, and Main must restore the current mode card into view with focus. Repeat at568x320 and320x568. This does not test a physical keyboard or a screen reader.
+
+The asset-replacements check requires all three central forest cabins to use the existing CC0 Holiday Kit cabin modules, with fixed placement, reset state and unchanged gameplay size metadata. Inspect the forest default-camera view separately.
