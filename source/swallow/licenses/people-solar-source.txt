@@ -22,3 +22,5 @@ Original Assets/LICENSE.txt preserved separately as kaykit-space-base.txt.
 Files: Assets/gltf/solarpanel.gltf, solarpanel.bin, spacebits_texture.png.
 Converted to self-contained GLB without geometry edits. Uniformly scaled
 inside the previous game object bounds at runtime.
+
+Additional KayKit model: drill_structure.gltf, packed losslessly with its buffer and textures as drill_structure.glb. Used for desert surveyRig; no geometry or material edits. Gameplay bounds fit and metadata preserved.

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 // The gameplay object and its original s/vh/h remain unchanged. Replace only
 // its visible mesh and fit it inside the original world-space silhouette.
 const replacements={
+ surveyRig:['kay-space','drill_structure'],
  parkingCone:['racing','pylon'],
  waterCistern:['industrial','detail-tank'],
  snowman:['holiday','snowman'],snowFir:['holiday','treePineSnow'],sled:['holiday','sled'],
