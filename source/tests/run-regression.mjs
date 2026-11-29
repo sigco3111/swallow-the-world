@@ -83,6 +83,7 @@ const check=(name,r)=>{
  if(name==='prop-clearance')return r.back===96&&r.out.every(x=>x.props===96&&x.overlaps===0&&x.preserved&&x.visible&&x.finite);
  if(name==='bush-classification')return r.every(x=>x.bad===0);
  if(name==='late-prop-clearance')return r.out.length===2&&r.out.every(x=>x.count===(x.id==='snow'?42:54)&&x.overlaps.length===0&&x.minGap>=.349&&x.intact&&x.hidden&&x.stable);
+ if(name==='daily-record-scope')return r.daily&&r.scope&&r.basic&&r.unchanged;
  if(name==='hay-clearance')return r.count===21&&r.overlaps.length===0&&r.minBaleGap>=.649&&r.stable;
  if(name==='hay-boundaries')return r.out.length===3&&r.out.every(x=>x.count===21&&x.grounded&&x.fixed&&x.boundary&&x.swallowed===21&&x.hidden&&x.restored);
  if(name==='map-finite')return r.every(x=>!x.bad.length);
