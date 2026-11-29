@@ -6,6 +6,9 @@ Publisher catalog: https://kenney.nl/assets/holiday-kit
 The current publisher page describes a newer remade pack. This game uses the
 older catalog archive, not a claim that these are the current remade models.
 Original archive License.txt is preserved as kenney-holiday-kit.txt.
-Selected GLBs: snowman.glb, treePineSnow.glb, sled.glb.
+Selected GLBs: snowman.glb, treePineSnow.glb, sled.glb, cabinWall.glb,
+cabinWindow.glb, cabinDoor.glb, cabinRoof.glb, cabinSide.glb, cabinFloor.glb.
+Cabin modules assembled using their original 1m grid origins, two mirrored
+roof sides and gable ends. Used for snow chalets only, not forest cabins.
 No geometry/material edits. Cloned and uniformly fitted inside previous game
 object bounds; object counts, growth values and map assignments unchanged.
