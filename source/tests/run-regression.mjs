@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='talk-explore-layout')return r.out.length===60&&r.out.every(x=>x.visible&&x.separate&&x.within&&x.listWithin);
  if(name==='story-random-pending')return ['win','selected','visible','focus','menu','kept','started','choiceAccess','picked'].every(k=>r[k]);
  if(name==='story-random-handoff')return ['win','selected','visible','focus','menu','kept','started'].every(k=>r[k]);
  if(name==='round-exit')return r.pending&&r.blocked&&r.main&&r.kept&&r.noReopen&&r.resumed&&r.picked&&r.started&&r.visible&&r.capped&&r.loss;
@@ -87,7 +88,7 @@ try{
  for(const name of names){
   if(fixtureId){await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixtureId});fixtureId=null;}
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
-  if(['story-random-handoff','round-exit','talk-log','story-retry','hud-long-goal','story-reactive','overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
+  if(['talk-explore-layout','story-random-handoff','round-exit','talk-log','story-retry','hud-long-goal','story-reactive','overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
   if(name==='daily-midnight')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`const RealDate=Date;window.__virtualDate=new RealDate(2026,10,29,23,59,50).getTime();window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:[window.__virtualDate]));}static now(){return window.__virtualDate;}};const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};localStorage.setItem('swallow-mode','3');`})).result.identifier;
   if(name==='story-random-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:4,best:3,map:'snow',seed:93,pend:true,b:{s:1,t:2,g:0}}));const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};`})).result.identifier;
   if(name==='round-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-mode','6');localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:2,b:{s:1,t:0,g:0},best:1,pend:true,map:'town',seed:37}));`})).result.identifier;
