@@ -6,7 +6,7 @@ const replacements={
  snowPlow:['polyfork','municipal-snowplough-truck'],
  surveyRig:['kay-space','drill_structure'],
  parkingCone:['racing','pylon'],
- waterCistern:['industrial','detail-tank'],
+ waterCistern:['industrial','detail-tank'],tanker:['industrial','detail-tank'],
  snowman:['holiday','snowman'],snowFir:['holiday','treePineSnow'],sled:['holiday','sled'],
  solarPanel:['kay-space','solarpanel'],
  radioDish:['spacekit','satelliteDish_detailed'],
