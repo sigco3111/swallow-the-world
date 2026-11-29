@@ -6,7 +6,6 @@
 - [English](https://sigco3111.github.io/swallow-the-world/en/index.html)
 - [Patch 등록 페이지](https://patch.gg/games/sigco3111/swallow-to-the-world-s-end)
 
-2026-11-30 06:11 KST 기준 Patch 1.0.0은 파일 검사 통과 후 플랫폼 심사 중입니다. Patch에서 플레이 가능한 상태는 아직 확인하지 못했습니다. GitHub Pages에서는 한국어·영어 실행을 확인했습니다.
 
 낮은 회오리를 움직여 물체를 삼키고 커지는 쿼터뷰 게임입니다. 브라우저에서 바로 실행되며 WebGL2가 필요합니다. 개발은 계속 진행 중입니다.
 
