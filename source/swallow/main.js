@@ -120,11 +120,11 @@ function record(s) {
   const bestS = mode === 3 ? (p.dayBest.day === day && p.dayBest.rv === cfg.rv ? p.dayBest.score : 0) : p.modeBest[mode];
   const bestT = mode === 3 ? (p.dayBest.day === day && p.dayBest.rv === cfg.rv ? p.dayBest.time : null) : p.modeTime[mode];
   if (mode === 5) { run.stage = cfg.stage; }
-  addRun(p, run); runs.push(run); const ok = store(runs) & setKey(KEYP, p);
+  addRun(p, run); runs.push(run); let ok = store(runs) & setKey(KEYP, p);
   let storyBit = '', starsHtml = '';
-  if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); setKey(STK, sd); storyBit = run.win ? (cfg.stage + 1) + '장 클리어' + (st > had && had > 0 ? ' · 별 갱신' : '') : ''; starsHtml = run.win ? '<div class="stars">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></div>' : ''; $('story').textContent = run.win ? STORY[k].outro : RETRY[k]; $('next').style.display=run.win?'inline-block':'none';$('next').textContent=k<STORY.length-1?'다음 장으로':'랜덤맵 도전으로 계속'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
+  if (mode === 5) { const sd = storyLoad(), k = cfg.stage, st = storyStars(run.win, s.time, cfg.time); const had = sd.stars[k]; sd.stars[k] = Math.max(sd.stars[k], st); sd.best[k] = Math.max(sd.best[k], run.score); ok &= setKey(STK, sd); storyBit = run.win ? (cfg.stage + 1) + '장 클리어' + (st > had && had > 0 ? ' · 별 갱신' : '') : ''; starsHtml = run.win ? '<div class="stars">' + '★'.repeat(st) + '<i>' + '★'.repeat(3 - st) + '</i></div>' : ''; $('story').textContent = run.win ? STORY[k].outro : RETRY[k]; $('next').style.display=run.win?'inline-block':'none';$('next').textContent=k<STORY.length-1?'다음 장으로':'랜덤맵 도전으로 계속'; } else { $('story').textContent = ''; $('next').style.display = 'none'; }
   let nrBit = ''; pkE.style.display = 'none'; $('again').style.display = ''; $('again').textContent = '다시 하기';
-  if (mode === 6) { if (run.win) { NR.best = Math.max(NR.best, NR.round); NR.round++; NR.pend = true; NR.map = MAPLIST[(Math.random() * MAPLIST.length) | 0].id; NR.seed = 1 + ((Math.random() * 996) | 0); nrBit = (NR.round - 1) + '회차 클리어'; if (['s', 't', 'g'].every((k) => NR.b[k] >= NRCAP)) NR.pend = false; pkE.style.display = NR.pend ? 'block' : 'none'; $('again').style.display = ''; $('again').textContent = NR.pend?'보너스 선택 후 계속':'다음 랜덤맵으로'; } else { nrBit = NR.round + '회차에서 종료 · 최고 ' + NR.best + '회차'; const keep = NR.best, kb = NR.b; NR = nrNew(); NR.best = keep; NR.b = kb; $('again').textContent = '새 랜덤맵 도전'; } nrSave(); nrRefresh(); }
+  if (mode === 6) { if (run.win) { NR.best = Math.max(NR.best, NR.round); NR.round++; NR.pend = true; NR.map = MAPLIST[(Math.random() * MAPLIST.length) | 0].id; NR.seed = 1 + ((Math.random() * 996) | 0); nrBit = (NR.round - 1) + '회차 클리어'; if (['s', 't', 'g'].every((k) => NR.b[k] >= NRCAP)) NR.pend = false; pkE.style.display = NR.pend ? 'block' : 'none'; $('again').style.display = ''; $('again').textContent = NR.pend?'보너스 선택 후 계속':'다음 랜덤맵으로'; } else { nrBit = NR.round + '회차에서 종료 · 최고 ' + NR.best + '회차'; const keep = NR.best, kb = NR.b; NR = nrNew(); NR.best = keep; NR.b = kb; $('again').textContent = '새 랜덤맵 도전'; } ok &= nrSave(); nrRefresh(); }
   $('end').classList.toggle('nr-result',mode===6);
   const bits = [];
   if (run.score > bestS) bits.push('최고 점수 갱신!');
@@ -287,7 +287,7 @@ else {
   NR = {v:1, round:Math.max(1,count(NR.round,1)), best:count(NR.best,0), pend:NR.pend===true, map:MAPLIST.some(q=>q.id===NR.map)?NR.map:fallback.map, seed:Number.isInteger(NR.seed)&&NR.seed>=1&&NR.seed<=996?NR.seed:fallback.seed, b:Object.fromEntries(['s','t','g'].map(k=>[k,Math.min(NRCAP,count(NR.b?.[k],0))]))};
   if (Object.values(NR.b).every(n=>n===NRCAP)) NR.pend = false;
 }
-const nrSave = () => { try { localStorage.setItem(NRK, JSON.stringify(NR)); } catch {} };
+const nrSave = () => setKey(NRK, NR);
 const nrGoal = () => Math.min(12, 8 + Math.floor((NR.round - 1) / 2));
 const nrMod = () => ({ n: NR.round + '회차 · ' + MAPLIST.find((q) => q.id === NR.map).n, startR: 0.9 + 0.12 * NR.b.s, grow: 1 + 0.06 * NR.b.g });
 const nrSub = () => '회차 ' + NR.round + ' · 최고 ' + NR.best + '회차<br><u>크기 +' + (NR.b.s * 0.24).toFixed(2) + 'm</u><u>시간 +' + NR.b.t * 5 + '초</u><u>성장 +' + NR.b.g * 6 + '%</u>';
