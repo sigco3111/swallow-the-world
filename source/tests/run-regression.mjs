@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='shadow-removal')return r.length===3&&r.every(x=>x.removed&&x.coalesced&&x.idle&&x.pause&&x.reset&&x.expired);
  if(name==='work-grip')return r.out.length===6&&r.out.every(x=>x.found&&x.maxError<.001&&x.travel>.025&&x.pause&&x.reset&&x.finite);
  if(name==='pause-escape-repeat')return ['opened','focus','held','closed','returned','clicked','resumed'].every(k=>r[k]);
  if(name==='worker-visibility')return r.out.length===5&&r.out.every(x=>x.cases===15&&x.bad===0&&x.far&&x.restored&&x.fixed)&&r.out.reduce((n,x)=>n+x.extra,0)>0&&r.park;

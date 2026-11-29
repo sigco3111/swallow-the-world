@@ -171,3 +171,5 @@ The asset-replacements check requires all three central forest cabins to use the
 The asset-replacements check includes six snow rescue cabins built from the
 already-shipped Holiday Kit modules. The district-spacing and district-workers
 checks cover recomputed fixture positions and routes, not unchanged paths.
+
+`node tests/run-regression.mjs shadow-removal` forces three fixed objects to finish ingestion together on park, snow and space. It checks one shadow invalidation per simulation step, no invalidation on the following idle step or pause, restart restoration, and expired falling-bomb removal. It does not measure shadow-render cost on phones or natural campaign play.
