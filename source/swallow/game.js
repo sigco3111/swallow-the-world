@@ -705,6 +705,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       if(!found)return null;const path=[];let k=end;while(k!==start&&k>=0){path.push(point(k));k=prev[k];}path.reverse();path.unshift(point(start));return path;
     };return {route,boxes,point,cell};
   };
+  const ensureParcel=o=>{if(!o.parcel){const root=lib.box_A.wrap.clone(true),size=new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()),scale=Math.min(.34/size.x,.28/size.y,.27/size.z);root.scale.setScalar(scale);root.position.y=-size.y*scale/2;o.parcel=new THREE.Group();o.parcel.add(root);o.parcel.userData.assetSource='KayKit City Builder Bits 1.0';o.parcel.userData.assetFile='box_A';o.parcel.position.set(0,.54,.30);o.m.add(o.parcel);}o.parcel.visible=false;};
   const configureActivities=(id)=>{
     const enabled=['park','plaza','lot','town','harbor'].includes(id);
     const fixtures=objs.filter(q=>!q.off&&!q.resident&&!q.ext);for(const q of fixtures){q.m.position.set(q.x,q.y||0,q.z);if(q.shape)q.m.scale.set(q.sx,q.sy,q.sx);else q.m.scale.setScalar(q.sc);}lifeGrid=buildLifeGrid(fixtures);
@@ -713,7 +714,7 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
       o.lifeDetour=null;o.lifeCooldown=0;o.lifeWait=0;o.activity=null;o.useLifeGrid=false;o.lifePath=null;o.activityPhase='walk';o.activityClock=0;o.activityIndex=0;o.localWander=!enabled;
       if(o.route&&o.kind!=='person'){o.useLifeGrid=true;o.lifeStartNode=i%o.route.length;const p=lifeGrid.point(lifeGrid.cell(...o.route[o.lifeStartNode],occupied,2.8));o.x=p[0];o.z=p[1];o.m.position.set(o.x,0,o.z);occupied.push([o.x,o.z]);o.lifeNode=o.lifeStartNode;}
       if(o.kind!=='person')continue;
-      if(!o.parcel){const root=lib.box_A.wrap.clone(true),size=new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3()),scale=Math.min(.34/size.x,.28/size.y,.27/size.z);root.scale.setScalar(scale);root.position.y=-size.y*scale/2;o.parcel=new THREE.Group();o.parcel.add(root);o.parcel.userData.assetSource='KayKit City Builder Bits 1.0';o.parcel.userData.assetFile='box_A';o.parcel.position.set(0,.54,.30);o.m.add(o.parcel);}o.parcel.visible=false;
+      ensureParcel(o);
       if(!o.handTools){
         const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1}),dark=mat(0x354557),paper=mat(0xffedbc),red=mat(0xe1684d),blue=mat(0x5b9daf);o.handTools={};
         const make=(name,parts)=>{const group=new THREE.Group();for(const [w,h,d,x,y,z,m]of parts){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;group.add(q);}group.visible=false;o.m.add(group);o.handTools[name]=group;};
@@ -768,11 +769,12 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
     const fixtures=objs.filter(o=>!o.off&&!o.route&&o.fixed);
     for(const o of fixtures){o.m.position.set(o.x,o.y||0,o.z);if(o.shape)o.m.scale.set(o.sx,o.sy,o.sx);else o.m.scale.setScalar(o.sc);}
     const lim=g.mapLimit,grid=buildLifeGrid(fixtures,-lim,Math.floor(2*lim/.7)+1);
-    for(const o of MAP_GROUPS.extensions.filter(o=>!o.off&&o.route)){
+    for(const [i,o]of MAP_GROUPS.extensions.filter(o=>!o.off&&o.route).entries()){
       o.districtRoute||=o.route.map(p=>[...p]);const points=o.districtRoute.map(p=>grid.point(grid.cell(...p))),start=points[0];o.route=[start,...points.slice(1).filter(p=>{const path=grid.route(start,p);return path&&path.length>1;})];if(!o.route.some(p=>Math.hypot(p[0]-start[0],p[1]-start[1])>.7)){let found=false;for(let ring=1;!found&&ring<=12;ring++)for(let k=0;k<16;k++){const a=k/16*Math.PI*2,p=grid.point(grid.cell(start[0]+Math.cos(a)*ring*.7,start[1]+Math.sin(a)*ring*.7)),path=grid.route(start,p);if(path&&path.length>2&&Math.hypot(p[0]-start[0],p[1]-start[1])>.7){o.route=[start,p];found=true;break;}}}
       if(o.route.length===1){let found=false;for(let ring=1;!found&&ring<=10;ring++)for(let k=0;k<16;k++){const a=k/16*Math.PI*2,p=grid.point(grid.cell(start[0]+Math.cos(a)*ring*.7,start[1]+Math.sin(a)*ring*.7));for(const [dx,dz]of [[1.4,0],[-1.4,0],[0,1.4],[0,-1.4]]){const q=grid.point(grid.cell(p[0]+dx,p[1]+dz)),path=grid.route(p,q);if(path&&path.length>=3&&Math.hypot(q[0]-p[0],q[1]-p[1])>1){o.route=[p,q];found=true;break;}}if(found)break;}}
       o.useLifeGrid=true;o.walkGrid=grid;o.lifeStartNode=o.route.length>1?1:0;o.lifeNode=o.lifeStartNode;o.lifePath=null;o.lifeCooldown=0;o.lifeWait=0;o.lifeDetour=null;o.activity=null;o.activityPhase='walk';
       [o.x,o.z]=o.route[0];o.m.position.set(o.x,o.y||0,o.z);
+      ensureParcel(o);const point=o.route.at(-1),site=districtPlan(MAP.id)[i];o.activityNode=o.route.length-1;o.activity={x:point[0],z:point[1],face:Math.atan2(site.x-point[0],site.z-point[1]),pose:'work',label:site.label,dwell:3+i,anchor:null};
     }
   };
   const animateActivity=(o,dt)=>{
