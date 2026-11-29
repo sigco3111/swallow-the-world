@@ -81,6 +81,7 @@ const check=(name,r)=>{
  if(name==='rain-clearance')return r.blocked&&r.recovered&&r.out.length===12&&r.out.every(x=>x.bad===0&&x.spawned>0&&x.pool===3&&x.count);
  if(name==='pickup-clearance')return r.length===36&&r.every(x=>x.bad===0&&x.deterministic&&x.finite&&x.preserved&&x.n===(['farm','snow','space'].includes(x.id)?14:24));
  if(name==='prop-clearance')return r.back===96&&r.out.every(x=>x.props===96&&x.overlaps===0&&x.preserved&&x.visible&&x.finite);
+ if(name==='midmap-prop-clearance')return r.out.length===8&&r.back===96&&r.out.every(x=>x.props===(x.id==='amusement'?100:96)&&x.overlaps===0&&x.preserved&&x.visible&&x.finite);
  if(name==='forest-desert-clearance')return r.out.length===8&&r.back===96&&r.out.every(x=>x.props===96&&x.overlaps===0&&x.preserved&&x.visible&&x.finite);
  if(name==='bush-classification')return r.every(x=>x.bad===0);
  if(name==='late-prop-clearance')return r.out.length===2&&r.out.every(x=>x.count===(x.id==='snow'?42:54)&&x.overlaps.length===0&&x.minGap>=.349&&x.intact&&x.hidden&&x.stable);

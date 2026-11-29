@@ -437,8 +437,8 @@ export async function startGame(canvas, { onProgress, onStats, dtCap = 0.05, pix
   // Preserve the pool and scale, but move only small scenery whose real footprint
   // intersects another fixture. The old scatter rules checked centre points only.
   const tidyProps = () => {
-    if (!['park','plaza','lot','town','harbor','forest','desert'].includes(MAP.id)) return;
-    const props=MAP_GROUPS.props.filter(o=>!o.mh&&/^(bench|bush|box_[AB]|trash_[AB]|firehydrant)$/.test(o.name));
+    if (!['park','plaza','lot','town','harbor','construction','amusement','forest','desert'].includes(MAP.id)) return;
+    const props=MAP_GROUPS.props.concat(MAP.id==='amusement'?MAP_GROUPS.cl5:[]).filter(o=>!o.mh&&/^(bench|bush|box_[AB]|trash_[AB]|firehydrant)$/.test(o.name));
     const footprint=o=>{const scale=o.m.scale.clone(),position=o.m.position.clone();o.m.scale.setScalar(o.sc);o.m.position.set(o.x,o.y||0,o.z);const b=new THREE.Box3().setFromObject(o.m);o.m.scale.copy(scale);o.m.position.copy(position);return [b.min.x-o.x,b.min.z-o.z,b.max.x-o.x,b.max.z-o.z];};
     const occupied=objs.filter(o=>!o.mh&&!o.resident&&!o.ext&&!props.includes(o)&&!['orb','gem','bomb','mag'].includes(o.cat)).map(o=>{const b=footprint(o);return [o.x+b[0],o.z+b[1],o.x+b[2],o.z+b[3]];});
     for(const o of props){
