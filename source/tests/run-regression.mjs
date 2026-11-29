@@ -62,6 +62,7 @@ const check=(name,r)=>{
  if(name.startsWith('startup-'))return r.ok;
  if(name==='storage-shapes')return r.length===4&&r.every(x=>x.ok);
  if(name==='storage-refresh')return r.merge&&r.best&&r.clear;
+ if(name==='result-focus')return r.out.length===3&&r.out.every(x=>x.entered&&x.stable&&x.returned&&x.visible);
  if(name==='story-return-focus')return r.out.length===12&&r.out.every(x=>x.entered&&x.top&&x.returned&&x.visible&&x.paused);
  if(name==='bonus-capped-focus')return JSON.stringify(r.disabled)==='[true,false,true]'&&r.blocked&&r.focus&&r.picked;
  if(name==='bonus-save-denied')return r.out.length===2&&r.out.every(x=>x.warning&&x.same&&x.proceed)&&r.applied&&r.recovered&&r.otherHidden&&r.back;
@@ -101,7 +102,7 @@ try{
  for(const name of names){
   if(fixtureId){await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixtureId});fixtureId=null;}
   // Reload without preserving test-generated saves. Nothing reads or changes a person's browser profile.
-  if(['bonus-save-denied','progress-save-denied','result-field-notes','discovery-notice','story-banter-second','talk-explore-layout','story-random-handoff','round-exit','talk-log','story-retry','hud-long-goal','story-reactive','overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
+  if(['result-focus','bonus-save-denied','progress-save-denied','result-field-notes','discovery-notice','story-banter-second','talk-explore-layout','story-random-handoff','round-exit','talk-log','story-retry','hud-long-goal','story-reactive','overlay-input','result-repeat','round-flow','record-lifetime','storage-denied','storage-refresh'].includes(name))fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:'const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};'})).result.identifier;
   if(name==='bonus-capped-focus')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:12,best:11,map:'park',seed:37,pend:false,b:{s:5,t:0,g:5}}));const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};`})).result.identifier;
   if(name==='daily-midnight')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`const RealDate=Date;window.__virtualDate=new RealDate(2026,10,29,23,59,50).getTime();window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:[window.__virtualDate]));}static now(){return window.__virtualDate;}};const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};localStorage.setItem('swallow-mode','3');`})).result.identifier;
   if(name==='story-random-pending')fixtureId=(await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('swallow-nr-v1',JSON.stringify({v:1,round:4,best:3,map:'snow',seed:93,pend:true,b:{s:1,t:2,g:0}}));const raf=requestAnimationFrame;window.requestAnimationFrame=fn=>{window.__testFrame=fn;return raf(fn)};`})).result.identifier;
