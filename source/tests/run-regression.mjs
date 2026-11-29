@@ -23,6 +23,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id,t=setTimeout(()=>{pending.delete(n);reject(Error('CDP timeout: '+method));},45000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}));});
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(JSON.stringify(r.result.exceptionDetails));return r.result.result.value;};
 const check=(name,r)=>{
+ if(name==='pause-return-focus')return r.records&&r.out.length===3&&r.out.every(x=>x.restart&&x.returned&&x.visible&&x.paused&&x.start);
  if(name==='dashboard-keyboard')return [r.start,r.result].every(x=>x.wraps&&x.back&&x.interior&&x.closed&&x.returned)&&r.start.paused&&r.unchanged&&r.records&&r.semantics;
  if(name==='shadow-removal')return r.length===3&&r.every(x=>x.removed&&x.coalesced&&x.idle&&x.pause&&x.reset&&x.expired&&x.noncasting);
  if(name==='work-grip')return r.out.length===6&&r.out.every(x=>x.found&&x.maxError<.001&&x.travel>.025&&x.pause&&x.reset&&x.finite);

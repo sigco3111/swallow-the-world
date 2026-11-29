@@ -325,8 +325,8 @@ const renderTalkLog=()=>{$('talklog').hidden=mode!==5;$('talklog').open=false;co
 const menu=(open)=>{if(!g||g.state!=='play')return;g.pause(open);if(open){org=null;renderFieldNotes();renderTalkLog();}$('pausemenu').hidden=!open;(open?$('resume'):$('pausebtn')).focus({preventScroll:true});};
 $('exploretoggle').onclick=()=>{const open=$('explorelist').hidden;$('explorelist').hidden=!open;$('exploretoggle').setAttribute('aria-expanded',String(open));if(open&&$('flash').classList.contains('discovery')){$('flash').className='';$('flash').dataset.msg='';}renderExplore();};
 $('pausebtn').onclick=()=>menu(true);$('resume').onclick=()=>menu(false);
-$('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 시작할까요? 저장된 기록은 유지돼요.'))return;apply();saved=false;maxCombo=0;g.restart();renderExplore();$('pausemenu').hidden=true;storyGate();};
-$('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.'))return;g.pause(true);$('pausemenu').hidden=true;$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;$('talk').hidden=true;showMode();};
+$('pauserestart').onclick=()=>{if(!confirm('이번 판을 처음부터 다시 시작할까요? 저장된 기록은 유지돼요.'))return;apply();saved=false;maxCombo=0;g.restart();renderExplore();$('pausemenu').hidden=true;storyGate();if(mode!==5)$('pausebtn').focus({preventScroll:true});};
+$('pausemaps').onclick=()=>{if(!confirm('진행 중인 이번 판은 종료하고 맵 선택으로 갈까요? 저장된 기록과 이야기 진행은 유지돼요.'))return;g.pause(true);$('pausemenu').hidden=true;$('start').style.display='flex';$('hud').hidden=true;$('pausebtn').hidden=true;$('talk').hidden=true;showMode();const selected=document.querySelector('.md[data-m="'+mode+'"]');selected?.scrollIntoView({block:'center'});selected?.focus({preventScroll:true});};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.repeat&&g&&g.state==='play'&&$('start').style.display==='none'&&$('chapterintro').hidden)menu(!g.paused);});
 const up = () => { org = null; if (g) { g.inX = 0; g.inY = 0; } };
 const pointerEnd=e=>{if(org&&e.pointerId===org[2])up();};
